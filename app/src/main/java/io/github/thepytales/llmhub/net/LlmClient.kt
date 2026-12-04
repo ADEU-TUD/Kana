@@ -35,6 +35,7 @@ import kotlinx.serialization.json.putJsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -208,9 +209,13 @@ class LlmClient(private val settings: SettingsStore, private val usage: UsageSto
         }
         val (url, key) = if (provider != null) provider.baseUrl to provider.apiKey else s.baseUrl to s.apiKey
         if (key.isBlank()) throw ApiException(401, tr("Kein API-Key hinterlegt. Bitte in den Einstellungen eintragen."))
-        return Request.Builder()
+        val builder = Request.Builder()
             .url(url.trimEnd('/') + path)
             .header("Authorization", "Bearer $key")
+        // Anthropic answers /chat/completions OpenAI-compatibly with the Bearer key, but its /models is the native
+        // endpoint: it needs x-api-key and anthropic-version, else "HTTP 400: anthropic-version: header is required".
+        if (isAnthropic(url)) builder.header("x-api-key", key).header("anthropic-version", ANTHROPIC_VERSION)
+        return builder
     }
 
     private fun errorMessage(code: Int, body: String?): String {
@@ -246,7 +251,7 @@ class LlmClient(private val settings: SettingsStore, private val usage: UsageSto
     }
 
     private fun listModelsOf(provider: ApiProvider?): List<String> =
-        http.newCall(request("/models", provider).get().build()).execute().use { resp ->
+        http.newCall(request(modelsPath(provider?.baseUrl ?: settings.current.baseUrl), provider).get().build()).execute().use { resp ->
             val body = resp.body?.string()
             if (!resp.isSuccessful) throw ApiException(resp.code, errorMessage(resp.code, body))
             JSON.parseToJsonElement(body ?: "{}").jsonObject["data"]?.jsonArray
@@ -762,6 +767,16 @@ class LlmClient(private val settings: SettingsStore, private val usage: UsageSto
         private val THINKING_PARAM_ERROR = Regex("reasoning|chat_template_kwargs|thinking|extra_forbidden|extra (inputs|fields)", RegexOption.IGNORE_CASE)
     }
 }
+
+/** Version of the native Anthropic API (sent to api.anthropic.com, needed for its /models). */
+internal const val ANTHROPIC_VERSION = "2023-06-01"
+
+/** True for the Claude API of Anthropic (its OpenAI-compatible endpoint is https://api.anthropic.com/v1/). */
+internal fun isAnthropic(baseUrl: String): Boolean =
+    baseUrl.toHttpUrlOrNull()?.host?.let { it == "api.anthropic.com" || it.endsWith(".anthropic.com") } == true
+
+/** Path of the model list: Anthropic pages it (20 by default), so ask for all at once. */
+internal fun modelsPath(baseUrl: String): String = if (isAnthropic(baseUrl)) "/models?limit=1000" else "/models"
 
 private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
