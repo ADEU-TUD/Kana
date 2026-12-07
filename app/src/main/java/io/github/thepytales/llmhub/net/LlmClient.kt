@@ -445,6 +445,7 @@ class LlmClient(private val settings: SettingsStore, private val usage: UsageSto
         onUpdate: (StreamUpdate) -> Unit,
     ): ChatResult = withContext(Dispatchers.IO) {
         val provider = providerFor(model)
+        if (provider != null && isOpenAi(provider.baseUrl)) return@withContext streamResponses(model, messages, tools, thinking, provider, onUpdate)
         val body = buildJsonObject {
             put("model", model)
             put("stream", true)
@@ -550,6 +551,79 @@ class LlmClient(private val settings: SettingsStore, private val usage: UsageSto
             handle?.dispose()
         }
     }
+
+    /**
+     * A chat at OpenAI itself over the Responses API ([OpenAiResponses]): its newer models call tools only there while they
+     * think. Without a verified organization OpenAI refuses the summary of the reasoning; then the answer comes without it.
+     */
+    private suspend fun streamResponses(
+        model: String,
+        messages: List<ChatMessage>,
+        tools: JsonArray?,
+        thinking: ThinkingLevel,
+        provider: ApiProvider,
+        onUpdate: (StreamUpdate) -> Unit,
+    ): ChatResult {
+        val effort = when (thinking) {
+            ThinkingLevel.AUTO -> null
+            ThinkingLevel.OFF -> "none"
+            else -> thinking.effort
+        }
+        val summary = noReasoningSummary.none { it == model || it == provider.id }
+        val body = OpenAiResponses.body(model, messages, tools, effort, summary)
+        val call = streamHttp.newCall(
+            request("/responses", provider, model)
+                .header("Accept", "text/event-stream")
+                .post(body.toString().toRequestBody(JSON_TYPE))
+                .build()
+        )
+        @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
+        val handle = coroutineContext[Job]?.invokeOnCompletion(onCancelling = true, invokeImmediately = true) { if (it != null) call.cancel() }
+        try {
+            call.execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    val wait = resp.header("retry-after")?.trim()?.toLongOrNull()
+                    val text = resp.body?.string()
+                    if (summary && resp.code in 400..422 && text.orEmpty().contains("summar", ignoreCase = true)) {
+                        // Not verified (the whole key) or a model without reasoning (this model): no summary from now on.
+                        noReasoningSummary += if (text.orEmpty().contains("verif", ignoreCase = true)) provider.id else model
+                        return streamResponses(model, messages, tools, thinking, provider, onUpdate)
+                    }
+                    throw ApiException(resp.code, errorMessage(resp.code, text), wait)
+                }
+                val stream = OpenAiResponses.Stream()
+                val source = resp.body!!.source()
+                var lastEmit = 0L
+                try {
+                    while (true) {
+                        coroutineContext.ensureActive()
+                        val line = source.readUtf8Line() ?: break
+                        if (!line.startsWith("data:")) continue
+                        val data = line.removePrefix("data:").trim()
+                        if (data == "[DONE]") break
+                        if (data.isEmpty()) continue
+                        val event = runCatching { JSON.parseToJsonElement(data).jsonObject }.getOrNull() ?: continue
+                        stream.accept(event)
+                        val now = System.currentTimeMillis()
+                        if (now - lastEmit > 50) {
+                            lastEmit = now
+                            onUpdate(StreamUpdate(stream.content.toString(), stream.reasoning.toString(), stream.toolCalls))
+                        }
+                    }
+                } finally {
+                    recordChat(model, messages, stream.content.length + stream.reasoning.length + stream.toolCalls.sumOf { it.arguments.length }, stream.usage)
+                }
+                val result = ChatResult(stream.content.toString(), stream.reasoning.toString(), stream.toolCalls, stream.finishReason, stream.usage)
+                onUpdate(StreamUpdate(result.content, result.reasoning, result.toolCalls))
+                return result
+            }
+        } finally {
+            handle?.dispose()
+        }
+    }
+
+    /** Models (or providers, by id) that get no summary of the reasoning (OpenAI refused it). */
+    private val noReasoningSummary = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     /** Generates images and returns the raw image bytes. */
     suspend fun generateImage(model: String, prompt: String, size: String): List<ByteArray> =
