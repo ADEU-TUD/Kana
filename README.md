@@ -1172,6 +1172,10 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
   Google AI Studio eintragen. Dann stehen **Gemini 3.8 Flash**, **3.6 Flash** und **3.5 Flash** (die besten Modelle des
   kostenlosen API-Plans) bei den empfohlenen Modellen – unter denen von ScaDS.AI, das der Standard bleibt. Weitere
   Gemini-Modelle stehen unter „Weitere Modelle“. Auch andere OpenAI-kompatible Anbieter lassen sich eintragen.
+  **OpenAI** (*Anderer Anbieter*, Basis-URL `https://api.openai.com/v1`, z. B. mit dem API-Guthaben eines ChatGPT-Abos):
+  Chats gehen dort über die Responses API (`/v1/responses`), weil die neueren GPT-Modelle Werkzeuge nur dort benutzen,
+  während sie nachdenken. Nichts bleibt bei OpenAI gespeichert (`store: false`). Den Gedankengang zeigt OpenAI nur
+  verifizierten Organisationen; sonst kommt die Antwort ohne ihn.
 - **Web**: Websuche (DuckDuckGo), Nachrichtensuche (Bing News/Google News), Webseiten lesen und Literatur prüfen.
 - **Dokumente erstellen**: PDF, Word (.docx), PowerPoint (.pptx), HTML, Markdown und Text. PDFs werden über HTML/CSS gerendert:
   Stile *Modern*, *Kräftig*, *Elegant*, *Klassisch*, *Schlicht*, frei wählbare Akzentfarbe, Fußzeile, Hinweisboxen
