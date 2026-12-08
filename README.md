@@ -1148,11 +1148,15 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
   er den Text an die passenden Stellen neben die Beschriftungen. Optional „abgeflacht“ (Felder danach nicht mehr änderbar).
   Unterschriftsfelder bleiben leer. Vorlage *Allgemein › PDF-Formular ausfüllen* oder einfach „Fülle das Formular aus“.
 - **Dienstreiseantrag (AP-156)**: Das offizielle TUD-Formular „Beantragung einer Dienstreise“ (D2.3/32, Stand
-  02.03.2023) liegt unverändert in der App (`resources/formulare/dienstreiseantrag.pdf`, `docs/BundledForms.kt`). Vorlage
-  *Erstellen › TUD-Dokumente › Dienstreiseantrag (offizielles Formular)* oder „Mach mir einen Dienstreiseantrag“: Kana füllt den Teil für
-  Antragstellende (Nr. 1–13, Abschlag Nr. 18 nur auf Wunsch) mit `read_pdf_form`/`fill_pdf` (`file="Dienstreiseantrag"`,
-  ohne Anhang) aus; Nr. 14–17 und Unterschriften bleiben leer. Neue Formulare: PDF nach `resources/formulare/`, Eintrag in
-  `BundledForms.all`, Vorlage in `data/FormTemplates.kt`.
+  02.03.2023) liegt unverändert in der App (`resources/formulare/dienstreiseantrag.pdf`, `docs/BundledForms.kt`). Kana
+  sagen „Ich brauche einen Dienstreiseantrag für die GEBF in Halle“ oder *Erstellen › TUD-Dokumente › Dienstreiseantrag
+  (offizielles Formular)* wählen: Es öffnet sich ein Chat ohne Formular-Dialog. Was schon gesagt wurde, *Meine Angaben* aus
+  den Einstellungen und das Gedächtnis werden übernommen; das Fehlende fragt Kana in höchstens drei Runden mit
+  Antwortknöpfen nach (Rahmen → Termine und Kosten → persönliche Angaben) und füllt dann das PDF mit
+  `read_pdf_form`/`fill_pdf` (`file="Dienstreiseantrag"`, ohne Anhang) vollständig aus. Nur der Teil für Antragstellende;
+  Nr. 14–17 und Unterschriften bleiben leer. Änderungswünsche danach füllt Kana neu aus; Personalnummer, Anschrift usw.
+  merkt sie sich nur nach Rückfrage. Neue Formulare: PDF nach `resources/formulare/`, Eintrag in `BundledForms.all`,
+  Vorlage mit Zuordnung der Feldnamen in `data/FormTemplates.kt`.
 - **Modelle vergleichen**: Zwei Modelle beantworten dieselbe Frage nebeneinander, mit Antwortzeit, Tokens und
   Tokens/s; eine Seite lässt sich als Chat fortsetzen.
 - **Verbrauch**: Anfragen und Tokens pro Tag (Diagramm), nach Modell und Art; nur lokal gezählt.

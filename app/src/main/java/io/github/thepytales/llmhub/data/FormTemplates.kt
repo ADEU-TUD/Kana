@@ -1,63 +1,125 @@
 package io.github.thepytales.llmhub.data
 
+import io.github.thepytales.llmhub.agent.AskUserTool
+import io.github.thepytales.llmhub.agent.TemplateInterview
 import io.github.thepytales.llmhub.ui.trLater
 
 /**
  * Templates that fill an official form of the TU Dresden that comes with the app (docs/BundledForms). Kept apart from
  * BuiltInTemplates.kt: the form itself stays exactly as published, Kana only fills its fields.
+ *
+ * They start as a conversation (AP-156): no form dialog – Kana takes what the user already said (e.g. „Dienstreise zur
+ * GEBF nach Halle“), asks the rest in a few rounds with answer buttons and then fills the PDF completely.
  */
 internal object FormTemplates {
-    private const val HONEST = "Erfinde keine Angaben – vor allem keine persönlichen Daten, Kostenstellen, Zeiten oder " +
-        "Beträge. Fehlen Pflichtangaben, frage zuerst kurz und gezielt nach (höchstens drei Fragen) und fülle erst danach aus. "
+    const val TRAVEL_ID = TemplateLibrary.BUILT_IN + "tud_travel_form"
 
-    /** Fields of „Beantragung einer Dienstreise“ (D2.3/32) that the traveller fills in, by section of the form. */
-    private const val TRAVEL_FIELDS = "Felder des Formulars (Namen exakt wie in read_pdf_form): Kopf: „Struktureinheit“, " +
-        "Optionsfeld „Reiseart“ (Dienstreise, Reise im dienstlichen Interesse der TUD, Aus-/Fortbildungsreise). " +
-        "1. Reisende:r: „Reisender Name Vorname“, „InstDez SGRow1“, „Telefon dienstlRow1“, „PersonalNr TUD“, " +
-        "„Adresse der Wohnung“ (a), „Adresse weitere Wohnung“ (b), „Adresse vorübergehender Aufenthaltsort“ (c), " +
-        "Optionsfeld „Tätigkeitsart“, „Weitere Teilnehmer“ (nein/ja). 2. „Reiseziele“. 3. „Reisezweck“. " +
-        "4. Ankreuzfeld „verpflegung“ (nur wenn Verpflegung unentgeltlich gestellt wird) mit „unentgeltliche Verpflegung " +
-        "Grund“. 5. „Übernachtung“ (nein/ja), „Kosten Übernachtung“, „unentgeltliche Übernachtung Grund“, „Kosten in " +
-        "EUR/Nacht“, „Kosten Frühstück“. 6. Reiseverlauf: je Ort (Wohnung a, Wohnung b, Dienststelle, vorübergehender " +
-        "Aufenthaltsort) Ankreuzfeld plus Datum und Uhr für Beginn der Reise, Beginn und Ende des Dienstgeschäfts und Ende " +
-        "der Reise – nur die Zeile des Ortes füllen, an dem die Reise beginnt bzw. endet; Datum hier TT.MM.JJ (z.B. 10.03.27, das " +
-        "Formular ist so eingestellt), Uhr HH:MM; alle übrigen Datumsfelder TT.MM.JJJJ. " +
-        "7. Beförderungsmittel je „… Hinfahrt“ und „… Rückfahrt“ ankreuzen (Bahn, Bus / ÖPNV, privates KFZ, Mietwagen, " +
-        "Mitfahrt, Dienst-KFZ, Flugzeug, Sonstiges); BahnCard: „BahnCard“, „BahnCard Klasse“, „BahnCard Art“, „BCNr“, " +
-        "„BahnCard gültigkeit“; „Persönliche Zeitkarte“ mit „Strecke von“/„Strecke nach“; „Bonusprogramm“ mit " +
+    private const val HONEST = "Erfinde keine Angaben – vor allem keine persönlichen Daten, Kostenstellen, Zeiten oder " +
+        "Beträge; was der Nutzer nicht weiß, bleibt leer und steht in der Liste offener Felder. "
+
+    /**
+     * Where the answers go in „Beantragung einer Dienstreise“ (D2.3/32). Field names exactly as in the PDF – some are
+     * named oddly (the date „Ende der Reise an Dienststelle“ is „Datum Ende Dienstgeschäft an Dienststelle“).
+     */
+    private const val TRAVEL_FIELDS = "ZUORDNUNG (Feldnamen exakt so): Kopf: „Struktureinheit“; Optionsfeld „Reiseart“. " +
+        "1. Reisende:r: „Reisender Name Vorname“ (Nachname, Vorname), „InstDez SGRow1“, „Telefon dienstlRow1“, " +
+        "„PersonalNr TUD“, „Adresse der Wohnung“, „Adresse weitere Wohnung“, „Adresse vorübergehender Aufenthaltsort“, " +
+        "Optionsfeld „Tätigkeitsart“, „Weitere Teilnehmer“ (nein/ja). 2. „Reiseziele“ (Ort, ggf. Einrichtung). " +
+        "3. „Reisezweck“ (Veranstaltung und eigene Rolle, z.B. Vortrag). 4. Verpflegung nur, wenn sie unentgeltlich " +
+        "gestellt wird: „verpflegung“ und „unentgeltliche Verpflegung Grund“. 5. „Übernachtung“ (nein/ja); bei ja " +
+        "„Kosten Übernachtung“ (unentgeltlich / nicht unentgeltlich), bei unentgeltlich „unentgeltliche Übernachtung " +
+        "Grund“, sonst „Kosten in EUR/Nacht“ (nur die Zahl) und „Kosten Frühstück“ (inklusive/ohne). " +
+        "6. Reiseverlauf – die Zeile ist der Ort, an dem die Reise beginnt; Beginn und Ende des Dienstgeschäfts stehen in " +
+        "derselben Zeile: Wohnung a: „Check Box - Reiseverlauf“, „Datum Beginn Reise Wohnung A_af_date“, „Beginn der " +
+        "Reise Uhr Wohnung A“, „Datum Beginn Dienstgeschäft Wohnung A“, „Beginn Dienstgeschäft Uhr Wohnung A“, „Datum " +
+        "Ende Dienstgeschäft Wohnung A“, „Ende Dienstgeschäft Uhr Wohnung A“. Dienststelle: „Check Box Reiseverlauf3“, " +
+        "„Datum Beginn Reise Dienststelle_af_date“, „Beginn der Reise Uhr Dienststelle“, „Datum Beginn Dienstgeschäft " +
+        "Dienststelle“, „Beginn Dienstgeschäft Uhr Dienststelle“, „Datum Ende Dienstgeschäft Dienststelle“, „Ende " +
+        "Dienstgeschäft Uhr Dienststelle“. Ende der Reise (rechte Spalte, Zeile = Ort, an dem sie endet): Wohnung a: " +
+        "„Check Box - Reiseverlauf5“, „Datum Ende Reise Wohnung A“, „Ende der Reise Uhr Wohnung A“; Dienststelle: " +
+        "„Check Box Reiseverlauf7“, „Datum Ende Dienstgeschäft an Dienststelle“, „Ende der Reise Uhr Dienststelle“. " +
+        "(Wohnung b und vorübergehender Aufenthaltsort entsprechend mit „Wohnung B“ bzw. „vorübergehender " +
+        "Aufenthaltsort“ im Namen.) Datum in Abschnitt 6 als TT.MM.JJ (z.B. 10.03.27 – so ist das Formular eingestellt), " +
+        "Uhr als HH:MM; alle anderen Datumsfelder TT.MM.JJJJ. Ist das Dienstgeschäft mehrtägig, Beginn = erster, Ende = " +
+        "letzter Tag. 7. Beförderungsmittel je Richtung ankreuzen: „Bahn Hinfahrt“/„Bahn Rückfahrt“, „Bus / ÖPNV " +
+        "Hinfahrt“/„Bus / ÖPNV Rückfahrt“, „privates KFZ → ggf. Nr. 8 Hinfahrt“/„… Rückfahrt“, „Mietwagen → Nr. 8 " +
+        "Hinfahrt“/„… Rückfahrt“, „Mitfahrt im privaten KFZ/ Mietwagen / Dienst-KFZ Hinfahrt“/„… Rückfahrt“, " +
+        "„Dienst-KFZ Hinfahrt“/„Dienst-KFZ Rückfahrt“, „Flugzeug → Nr. 9 Hinfahrt“, „Flugzeug → Nr. 9  Rückfahrt“ (zwei " +
+        "Leerzeichen), „Sonstiges (z.B. Taxi, Fahrrad) Hinfahrt“, „Sonstiges (z.B. Taxi, Fahrrad)  Rückfahrt“ (zwei " +
+        "Leerzeichen). BahnCard: „BahnCard“ (BahnCard/BahnCard Business), „BahnCard Klasse“, „BahnCard Art“ (25/50/100), " +
+        "„BCNr“, „BahnCard gültigkeit“; „Persönliche Zeitkarte“ mit „Strecke von“/„Strecke nach“; „Bonusprogramm“ mit " +
         "„Bezeichnung Bonusprogramm“. 8. Privates Kfz/Mietwagen: „Triftige Gründe privates KFZ“ und „Begründung privates " +
         "KFZ / Mietwagen“. 9. Flugzeug: „Erstattung Flugkosten“, „Begründung“, „Meilengutschriften“. 10. Privatreise: " +
         "„Datum privatreise_af_date“ (von), „Datum6_af_date“ (bis), „Nach“. 12. „Weitere Erläuterungen z B Angaben über " +
-        "Kostenerstattung durch Dritte“. 13. „Datum Antrag_af_date“. 18. Abschlag nur auf ausdrücklichen Wunsch: " +
-        "„Abschlagsbeantragung“, „IBAN“, „BIC“, „Geldinstitut“ und die Kalkulation. "
+        "Kostenerstattung durch Dritte“. 13. „Datum Antrag_af_date“ = heute. 18. Abschlag nur auf ausdrücklichen " +
+        "Wunsch: „Abschlagsbeantragung“, „IBAN“, „BIC“, „Geldinstitut“, Kalkulation. "
+
+    /** The conversation: what is asked in which round, so that a few questions are enough. */
+    private const val TRAVEL_ROUNDS = "ABLAUF: Nimm zuerst alles, was der Nutzer schon gesagt hat, was unter „Meine Angaben“ " +
+        "steht und was du aus dem Gedächtnis über ihn weißt – danach fragst du nicht noch einmal. Frage dann das Fehlende " +
+        "mit ask_user, höchstens drei Runden mit je bis zu " + AskUserTool.MAX_QUESTIONS + " Fragen, mit Knöpfen wo möglich. " +
+        "Runde 1 (Rahmen): Reiseart (Knöpfe „Dienstreise“, „Fortbildung (teilweise dienstlich)“, „Im Interesse der TUD " +
+        "(Dritte)“); Beginn und Ende der Reise (Knöpfe „Ab/bis Wohnung“, „Ab/bis Dienststelle“, „Ab Wohnung, zurück zur " +
+        "Dienststelle“); Verkehrsmittel (multi: „Bahn“, „ÖPNV“, „Privates Auto“, „Flugzeug“, „Mietwagen“, „Dienstwagen“); " +
+        "Übernachtung (Knöpfe „Keine“, „Hotel, selbst bezahlt“, „Unentgeltlich (gestellt)“). " +
+        "Runde 2 (Termine und Kosten, nur was fehlt): Abfahrt und Rückkehr mit Datum und Uhrzeit, Beginn und Ende des " +
+        "Dienstgeschäfts (Programm); bei Hotel Preis pro Nacht und ob mit Frühstück; bei Bahn die BahnCard (Knöpfe " +
+        "„Keine“, „BahnCard 25“, „BahnCard 50“, „BahnCard 100“, „Business“); bei Auto, Mietwagen oder Flugzeug kurz der " +
+        "Grund (z.B. Gepäck, Zeitersparnis, Kosten). " +
+        "Runde 3 (nur wenn Pflichtangaben fehlen): Name, Struktureinheit, dienstliche Telefonnummer, Personalnummer, " +
+        "Wohnanschrift, Beschäftigung (Knöpfe „Arbeitnehmer/in“, „Beamter/Beamtin“, „SHK/WHK“, „Student/in“); dazu eine " +
+        "Sammelfrage „Sonst noch etwas?“ (multi: „Nein“, „Privataufenthalt verbunden“, „Kosten zahlt ein Dritter“, " +
+        "„Abschlag beantragen“). Nach Zusatzangaben, die nicht genannt wurden (Bonusprogramm, Zeitkarte), fragst du nicht. " +
+        "Sind die Angaben da, fülle OHNE weitere Bestätigung aus: read_pdf_form mit file=\"Dienstreiseantrag\", dann " +
+        "fill_pdf mit file=\"Dienstreiseantrag\", allen Feldern auf einmal und file_name=\"Dienstreiseantrag <Ort> " +
+        "<TT.MM.JJJJ der Abreise>\". Werte von Options- und Ankreuzfeldern genau so, wie read_pdf_form sie nennt. " +
+        "Wünscht der Nutzer danach eine Änderung, fülle das Formular mit fill_pdf neu aus (wieder file=\"Dienstreiseantrag\", " +
+        "alle Angaben mit der Änderung). "
+
+    private const val TRAVEL_RULES = "Nur der Teil für Antragstellende: Nr. 14–17 („Nicht vom Antragsteller " +
+        "auszufüllen“) und alle Unterschriftsfelder bleiben leer, ebenso nicht zutreffende Felder; nicht abflachen. " +
+        "ZUM SCHLUSS: eine kurze Tabelle | Angabe | eingetragen |, die offenen Felder, und der Hinweis: Antrag prüfen, " +
+        "unterschreiben und mit Einladung/Programm auf dem Dienstweg einreichen. Bei Übernachtung über 70 EUR/Nacht im " +
+        "Inland: Zusatzvordruck „Anerkennung/Erstattung von Übernachtungskosten“ beifügen; bei privatem Kfz: Hinweis auf " +
+        "Seite 2 des Formulars. Rechtliche Bewertungen (Erstattungshöhe, Anerkennung) triffst du nicht. Biete am Ende " +
+        "einmal an, dir Struktureinheit, Telefon, Personalnummer, Anschrift, Beschäftigung und BahnCard für den nächsten " +
+        "Antrag zu merken (remember, nur nach seinem Ja; nie IBAN). " + HONEST
 
     val all: List<Template> = listOf(
         Template(
-            id = TemplateLibrary.BUILT_IN + "tud_travel_form",
+            id = TRAVEL_ID,
             name = trLater("Dienstreiseantrag (offizielles Formular)"),
             kind = TemplateKind.PROMPT,
             category = TemplateCategory.TUD.name,
-            description = trLater("Offizielles TUD-Formular „Beantragung einer Dienstreise“ – Kana füllt es aus"),
+            description = trLater("Kana fragt kurz nach und füllt das offizielle TUD-Formular „Beantragung einer Dienstreise“ aus"),
             content = """
-                Reiseart: {{Reiseart|Dienstreise, Reise im dienstlichen Interesse der TUD oder Aus-/Fortbildungsreise}}
-                Reiseziel und Zweck: {{Reiseziel und Zweck|z.B. Halle (Saale), Vortrag auf der GEBF-Tagung}}
-                Zeitraum: {{Zeitraum|Beginn und Ende der Reise und des Dienstgeschäfts mit Uhrzeit, ab/bis Wohnung oder Dienststelle}}
-                Verkehrsmittel: {{Verkehrsmittel|z.B. Bahn hin und zurück, BahnCard 50 2. Klasse}}
-                Übernachtung und Verpflegung: {{Übernachtung|optional, z.B. 2 Nächte, 95 EUR/Nacht inkl. Frühstück}}
-                Meine Angaben: {{Meine Angaben|Name, Struktureinheit, Telefon, Personalnummer, Anschrift, Beschäftigungsart}}
-                Weiteres: {{Weiteres|optional, z.B. Privataufenthalt danach, Kostenübernahme durch Dritte, Abschlag}}
+                Anliegen: {{Anliegen|z.B. Vortrag auf der GEBF-Tagung in Halle, 10.–12.03.}}
+                Reiseart: {{Reiseart|Dienstreise, Fortbildung oder Reise im Interesse der TUD}}
+                Zeitraum: {{Zeitraum|Abfahrt und Rückkehr, Beginn und Ende des Dienstgeschäfts, jeweils mit Uhrzeit}}
+                Start und Ziel der Fahrt: {{Start und Ziel|ab/bis Wohnung oder Dienststelle}}
+                Verkehrsmittel: {{Verkehrsmittel|z.B. Bahn hin und zurück, BahnCard 50}}
+                Übernachtung: {{Übernachtung|z.B. 2 Nächte, 95 EUR/Nacht mit Frühstück}}
+                Meine Angaben: {{Meine Angaben|Name, Struktureinheit, Telefon, Personalnummer, Anschrift, Beschäftigung}}
+                Weiteres: {{Weiteres|optional, z.B. Privataufenthalt, Kostenübernahme durch Dritte, Abschlag}}
             """.trimIndent(),
-            instructions = "Fülle das mitgelieferte offizielle Formular der TU Dresden „Beantragung einer Dienstreise“ " +
-                "(D2.3/32) aus: zuerst read_pdf_form mit file=\"Dienstreiseantrag\", dann fill_pdf mit " +
-                "file=\"Dienstreiseantrag\" und file_name=\"Dienstreiseantrag <Reiseziel> <Datum>\". Werte von " +
-                "Options- und Ankreuzfeldern genau so, wie read_pdf_form sie nennt. " + TRAVEL_FIELDS +
-                "Nur der Teil für Antragstellende (Nr. 1–13, Nr. 18 nur auf Wunsch): Nr. 14–17 („Nicht vom Antragsteller " +
-                "auszufüllen“: Sichtvermerk, Mittelfreigabe, Vorprüfung, Anordnung) und alle Unterschriftsfelder bleiben " +
-                "leer, ebenso nicht zutreffende Felder. Das Formular wird nicht abgeflacht. Ist eine Übernachtung über 70 " +
-                "EUR/Nacht im Inland geplant, weise auf den Zusatzvordruck zur Anerkennung von Übernachtungskosten hin; bei " +
-                "privatem Kfz oder Flugzeug auf die nötige Begründung. Danach eine kurze Tabelle | Feld | eingetragen |, " +
-                "die offenen Felder und den Hinweis, den Antrag zu prüfen, zu unterschreiben und mit Einladung/Programm " +
-                "auf dem Dienstweg einzureichen. Rechtliche Bewertungen (Erstattungshöhe, Anerkennung) triffst du nicht. " + HONEST,
+            instructions = "Fülle mit dem Nutzer das mitgelieferte offizielle Formular der TU Dresden „Beantragung einer " +
+                "Dienstreise“ (D2.3/32) vollständig aus. " + TRAVEL_ROUNDS + TRAVEL_FIELDS + TRAVEL_RULES,
         ),
     )
+
+    /** Templates that start as a conversation right away, without the form dialog. */
+    fun startsAsConversation(t: Template): Boolean = t.id == TRAVEL_ID
+
+    /** The visible first message: what the user wants, in their words if Kana passed them on. */
+    fun request(t: Template, wish: String): String =
+        wish.trim().ifEmpty { if (t.id == TRAVEL_ID) "Ich möchte einen Dienstreiseantrag stellen." else TemplateInterview.request(t) }
+
+    /** Hidden instructions: the template as a round of questions, with the sender details and the user's wish. */
+    fun instructions(t: Template, sender: String, wish: String): String {
+        val known = buildMap {
+            if (sender.isNotBlank()) put("Meine Angaben", sender.trim())
+            if (wish.isNotBlank()) put("Anliegen", wish.trim())
+        }
+        return TemplateInterview.instructions(t, known)
+    }
 }

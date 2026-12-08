@@ -405,6 +405,8 @@ internal fun openTarget(t: AppTarget, go: (String) -> Unit, text: String = "") {
             go("chat")
         }
         t.route.startsWith("template:") -> {
+            // What the user asked Kana for goes along (into the input; forms that start as a conversation take it as the wish).
+            if (text.isNotBlank()) ChatHandoff.pending.value = ChatHandoff.Content(text, emptyList())
             LoraFlight.start(LoraFlight.Landing.CHAT)
             go(chatRoute(persona = t.route.removePrefix("template:")))
         }

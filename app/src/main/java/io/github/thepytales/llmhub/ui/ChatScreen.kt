@@ -208,6 +208,18 @@ fun ChatScreen(
         if (t.id == io.github.thepytales.llmhub.research.Excerpts.TEMPLATE_ID && vm.state.value?.mode == null) pendingMode = io.github.thepytales.llmhub.agent.ChatModes.EXCERPT.id
         when {
             t.kind == TemplateKind.PERSONA -> vm.setSystemPrompt(t.content, t.name)
+            // Official forms (AP-156): Kana asks in a few rounds and fills the PDF; what Kana passed on (in the input) is the wish.
+            io.github.thepytales.llmhub.data.FormTemplates.startsAsConversation(t) && !running -> {
+                val wish = input.trim()
+                input = ""
+                follow.value = true
+                vm.send(
+                    io.github.thepytales.llmhub.data.FormTemplates.request(t, wish), images.toList(), files.toList(),
+                    instructions = io.github.thepytales.llmhub.data.FormTemplates.instructions(t, c.settings.current.senderInfo, wish),
+                )
+                images.clear()
+                files.clear()
+            }
             t.fields.isNotEmpty() -> fillingId = t.id
             else -> {
                 input = if (input.isBlank()) t.content else t.content + "\n\n" + input
