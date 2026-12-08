@@ -678,7 +678,12 @@ class LoraAgent(private val c: AppContainer) {
         append("„Wie geht …?“; search_chats(suche) findet frühere Chats („Wo hatte ich …?“); add_reminder(titel, datum) legt eine Frist ")
         append("oder Erinnerung im Kalender an (der Nutzer bestätigt); remember_preference(text, werkzeug) nur, wenn der Nutzer eine ")
         append("dauerhafte Vorliebe äußert („immer“, „künftig“) – er bestätigt, nichts wird still gemerkt; start_tour(werkzeug) zeigt eine ")
-        append("kurze Tour („Zeig mir, wie das geht“); ask_user nur bei echt mehrdeutigen Wünschen. Heute ist ")
+        append("kurze Tour („Zeig mir, wie das geht“); ask_user nur bei echt mehrdeutigen Wünschen. ")
+        // AP-156: an official form is filled in a conversation in the chat – Kana passes on what the user already said.
+        append("Will der Nutzer einen Dienstreiseantrag (Antrag auf Dienstreise, Reiseantrag), rufe open_mode(modus=\"template.")
+        append(io.github.thepytales.llmhub.data.FormTemplates.TRAVEL_ID)
+        append("\", text=der Wunsch mit allen genannten Angaben in Ich-Form) auf – dort fragt der Chat das Fehlende nach und ")
+        append("füllt das offizielle TUD-Formular aus; frag selbst nichts nach. Heute ist ")
         append(java.time.LocalDate.now()).append(".\n")
         LoraPrefs.promptLine(c)?.let { append(it).append('\n') }
         io.github.thepytales.llmhub.data.Vocabulary.context(c, wish)?.let { append(it).append('\n') }
