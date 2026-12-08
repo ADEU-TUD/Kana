@@ -1147,6 +1147,12 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
   gibt es als neue PDF zurück – Textfelder, Ankreuzfelder, Options- und Auswahlfelder; bei PDFs ohne Formularfelder setzt
   er den Text an die passenden Stellen neben die Beschriftungen. Optional „abgeflacht“ (Felder danach nicht mehr änderbar).
   Unterschriftsfelder bleiben leer. Vorlage *Allgemein › PDF-Formular ausfüllen* oder einfach „Fülle das Formular aus“.
+- **Dienstreiseantrag (AP-156)**: Das offizielle TUD-Formular „Beantragung einer Dienstreise“ (D2.3/32, Stand
+  02.03.2023) liegt unverändert in der App (`resources/formulare/dienstreiseantrag.pdf`, `docs/BundledForms.kt`). Vorlage
+  *Erstellen › TUD-Dokumente › Dienstreiseantrag (offizielles Formular)* oder „Mach mir einen Dienstreiseantrag“: Kana füllt den Teil für
+  Antragstellende (Nr. 1–13, Abschlag Nr. 18 nur auf Wunsch) mit `read_pdf_form`/`fill_pdf` (`file="Dienstreiseantrag"`,
+  ohne Anhang) aus; Nr. 14–17 und Unterschriften bleiben leer. Neue Formulare: PDF nach `resources/formulare/`, Eintrag in
+  `BundledForms.all`, Vorlage in `data/FormTemplates.kt`.
 - **Modelle vergleichen**: Zwei Modelle beantworten dieselbe Frage nebeneinander, mit Antwortzeit, Tokens und
   Tokens/s; eine Seite lässt sich als Chat fortsetzen.
 - **Verbrauch**: Anfragen und Tokens pro Tag (Diagramm), nach Modell und Art; nur lokal gezählt.

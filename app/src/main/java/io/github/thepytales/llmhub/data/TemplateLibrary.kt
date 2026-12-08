@@ -15,8 +15,8 @@ object TemplateLibrary {
     /** Id prefix of built-in templates. */
     const val BUILT_IN = "b_"
 
-    /** The templates that come with the app (see BuiltInTemplates.kt). */
-    val builtIn: List<Template> get() = BuiltInTemplates.all
+    /** The templates that come with the app (see BuiltInTemplates.kt; official forms in FormTemplates.kt). */
+    val builtIn: List<Template> by lazy { BuiltInTemplates.all + FormTemplates.all }
 
     /** Start screen of a new chat while the user has no favourites. */
     private val SUGGESTED = listOf("tud_letter", "mail", "summary", "teach_session", "teach_feedback", "res_abstract").map { BUILT_IN + it }

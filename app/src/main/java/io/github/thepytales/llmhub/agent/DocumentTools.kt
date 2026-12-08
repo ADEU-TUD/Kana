@@ -6,6 +6,7 @@ import io.github.thepytales.llmhub.data.Contact
 import io.github.thepytales.llmhub.data.ListStore
 import io.github.thepytales.llmhub.data.LogoStore
 import io.github.thepytales.llmhub.data.SettingsStore
+import io.github.thepytales.llmhub.docs.BundledForms
 import io.github.thepytales.llmhub.docs.DocFormat
 import io.github.thepytales.llmhub.docs.Contrast
 import io.github.thepytales.llmhub.docs.DocStyle
@@ -186,14 +187,14 @@ class DocumentTools(
             "read_pdf_form",
             "Liest ein vom Nutzer angehängtes PDF-Formular: die ausfüllbaren Felder mit Typ, erlaubten Werten und " +
                 "Beschriftung – oder bei PDFs ohne Felder die Textzeilen mit Position, um Text daneben zu setzen. Vor fill_pdf aufrufen.",
-            listOf(Param("file", "Dateiname des angehängten PDFs (Standard: das zuletzt angehängte)", required = false)),
+            listOf(Param("file", "Dateiname des angehängten PDFs (Standard: das zuletzt angehängte) oder Name eines mitgelieferten Formulars, z.B. Dienstreiseantrag", required = false)),
         ),
         ToolDef(
             "fill_pdf",
             "Füllt ein angehängtes PDF aus und speichert es als neue Datei, die der Nutzer öffnen, teilen und speichern kann. " +
                 "Formularfelder über fields; bei PDFs ohne Felder Text über texts an Positionen setzen.",
             listOf(
-                Param("file", "Dateiname des angehängten PDFs (Standard: das zuletzt angehängte)", required = false),
+                Param("file", "Dateiname des angehängten PDFs (Standard: das zuletzt angehängte) oder Name eines mitgelieferten Formulars, z.B. Dienstreiseantrag", required = false),
                 Param(
                     "fields", "Formularfelder als JSON-Objekt {\"Feldname\": \"Wert\"}; Ankreuzfelder mit \"ja\"/\"nein\", " +
                         "Options- und Auswahlfelder mit einem der erlaubten Werte", required = false, type = "object",
@@ -734,13 +735,21 @@ class DocumentTools(
         )
     }
 
-    /** The attached PDF named in [args] (or the newest one) whose copy still exists. */
+    /**
+     * The attached PDF named in [args] (or the newest one) whose copy still exists – or a form that comes with the app
+     * ([BundledForms], e.g. file = "Dienstreiseantrag") when no attachment has that name.
+     */
     private fun pdf(args: JsonObject, ctx: RepoContext): Pair<FileAttachment, File> {
         val wanted = args.s("file")?.trim()?.takeIf { it.isNotEmpty() }
         val att = if (wanted == null) ctx.pdfs.firstOrNull()
         else ctx.pdfs.firstOrNull { it.name.equals(wanted, ignoreCase = true) } ?: ctx.pdfs.firstOrNull { it.name.contains(wanted, ignoreCase = true) }
+        if (att == null) BundledForms.find(wanted)?.let { form ->
+            val file = BundledForms.copy(form, File(context.cacheDir, "formulare"))
+            return FileAttachment(name = form.name + ".pdf", mime = "application/pdf", text = "", path = file.absolutePath) to file
+        }
         att ?: throw IllegalArgumentException(
-            if (ctx.pdfs.isEmpty()) "In diesem Chat ist kein PDF angehängt. Bitte den Nutzer, das Formular als PDF anzuhängen."
+            if (ctx.pdfs.isEmpty()) "In diesem Chat ist kein PDF angehängt. Bitte den Nutzer, das Formular als PDF anzuhängen " +
+                "oder ein mitgeliefertes Formular zu nutzen (${BundledForms.all.joinToString { it.name }})."
             else "PDF „$wanted“ nicht gefunden. Angehängt: ${ctx.pdfs.joinToString(", ") { it.name }}."
         )
         val file = File(att.path!!)
@@ -903,6 +912,7 @@ class DocumentTools(
         append("Hängt der Nutzer ein PDF-Formular an (im Anhang als ausfuellbar markiert) und möchte es ausgefüllt haben: erst ")
         append("read_pdf_form, dann fill_pdf mit den Angaben aus dem Chat; fehlen Pflichtangaben, frage vorher nach, und ")
         append("erfinde keine persönlichen Daten. Nenne danach kurz, was eingetragen wurde und was offen ist. ")
+        append(BundledForms.help())
         append("Eingebaute Logos für eigenes HTML: <img src=\"logo:${TudBrand.LOGO_NAME}\"> ")
         append("(blau) und <img src=\"logo:${TudBrand.LOGO_WHITE_NAME}\"> (weiß, für blaue Flächen). ")
         val all = logos.current
