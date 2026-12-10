@@ -117,13 +117,14 @@ class BundledFormsTest {
     fun everyFillableFormCanBeFilledAndReadBack() {
         BundledForms.all.filter { it.fillable }.forEach { f ->
             val src = BundledForms.copy(f, out)
-            val field = PdfForms.inspect(context, src).fields.first { it.type == "Text" && !it.readOnly }
-            val target = File(out, "${f.name} (Test).pdf")
-            val report = PdfForms.fill(context, src, target, mapOf(field.name to "Musterfrau"), emptyList(), flatten = false)
+            // Every text field, so that a field PDFBox cannot draw shows up (fonts missing in the form).
+            val fields = PdfForms.inspect(context, src).fields.filter { it.type == "Text" && !it.readOnly }
+            val target = File(out, "${f.id}-test.pdf")
+            val report = PdfForms.fill(context, src, target, fields.associate { it.name to "M" }, emptyList(), flatten = false)
             assertTrue(report.problems.isEmpty(), "${f.name}: ${report.problems}")
             Loader.loadPDF(target).use { doc ->
                 assertFalse(doc.isEncrypted, "${f.name}: ausgefüllte Kopie ohne Schutz")
-                assertEquals("Musterfrau", doc.documentCatalog.acroForm.getField(field.name).valueAsString, f.name)
+                fields.forEach { assertEquals("M", doc.documentCatalog.acroForm.getField(it.name).valueAsString, "${f.name}: ${it.name}") }
             }
         }
     }

@@ -3,6 +3,7 @@ package io.github.thepytales.llmhub.docs
 import android.content.Context
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.cos.COSBase
+import org.apache.pdfbox.cos.COSName
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.apache.pdfbox.pdmodel.font.PDType1Font
@@ -146,7 +147,13 @@ object PdfForms {
             is PDTextField -> {
                 var text = if (field.isMultiline) value else value.replace(Regex("\\s*\\n\\s*"), ", ")
                 if (field.maxLen in 1 until text.length) text = text.take(field.maxLen)
-                field.setValue(text)
+                // Some official forms name a font for the field that the PDF does not contain (Feuerwehr.pdf of the
+                // TU Dresden, AP-157): PDFBox cannot draw it, so the value goes in directly and the viewer draws it.
+                try {
+                    field.setValue(text)
+                } catch (e: java.io.IOException) {
+                    field.cosObject.setString(COSName.V, text)
+                }
             }
             else -> field.setValue(value)
         }

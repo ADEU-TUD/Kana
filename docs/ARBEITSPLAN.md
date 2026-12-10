@@ -132,9 +132,9 @@ Fassung); `data/FormTemplates.kt` macht daraus je eine Vorlage im neuen Bereich 
 Gespräch: Kana liest die Felder mit `read_pdf_form`, fragt das Fehlende in höchstens drei Runden mit Knöpfen nach und füllt
 mit `fill_pdf` aus – nur den Teil für Antragstellende, Unterschriften leer, am Ende Stand des Formulars und Hinweis zum
 Einreichen. Kana im Panel öffnet die passende Vorlage („Ich will Elternzeit beantragen“ → *Antrag auf Elternzeit*).
-Ausgefüllte Kopien haben keinen Kennwortschutz mehr (wie bei AP-156); die digitale Signatur der TUD-Vorlage gilt in der
+Nennt ein Formular für ein Feld eine Schrift, die es nicht enthält (`Feuerwehr.pdf`), trägt `PdfForms` den Wert direkt ein und der Betrachter zeichnet ihn (vorher: Fehler). Ausgefüllte Kopien haben keinen Kennwortschutz mehr (wie bei AP-156); die digitale Signatur der TUD-Vorlage gilt in der
 Kopie nicht mehr. Größe: rund 21 MB mehr in APK und Windows-Paket. Test: `BundledFormsTest` (Prüfsummen, jeder Name
-eindeutig, jedes Formular öffnet sich, jedes ausfüllbare lässt sich ausfüllen und zurücklesen, jede Vorlage startet als
+eindeutig, jedes Formular öffnet sich, jedes Textfeld jedes ausfüllbaren lässt sich ausfüllen und zurücklesen, jede Vorlage startet als
 Gespräch). Prüfung am Gerät offen (ein echter Durchlauf mit Modell, z.B. Elternzeit und Unfallanzeige). Neue Fassungen
 eines Formulars: PDF ersetzen, Stand im Titel und Prüfsumme im Test anpassen.
 

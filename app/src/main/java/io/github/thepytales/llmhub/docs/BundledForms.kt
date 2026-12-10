@@ -78,7 +78,7 @@ object BundledForms {
         trLater("Lehrauftrag / Unterrichtsauftrag"),
         trLater("Angaben der oder des Lehrbeauftragten für einen Lehr- oder Unterrichtsauftrag"),
         "z.B. Lehrauftrag Seminar Unterrichtsplanung im SoSe 2027 für Dr. Max Muster",
-        listOf("Unterrichtsauftrag", "Lehrbeauftragte", "Lehrbeauftragter", "Teaching assignment"),
+        listOf("Unterrichtsauftrag", "Lehrbeauftragte", "Lehrbeauftragter"),
         english = "Lehrauf3_US.pdf", englishAliases = listOf("Teaching assignment"),
     ) + tud(
         "Befristungsdauer", "Beschaeftigungsverhaeltnisse.pdf",
@@ -302,11 +302,14 @@ object BundledForms {
     /** The English reading version of [form], if there is one. */
     fun englishOf(form: Form): Form? = all.firstOrNull { it.englishOf == form.name }
 
-    /** Copy of [form] in [dir] (kept if it is already there and complete), to be read or filled like an attachment. */
+    /**
+     * Copy of [form] in [dir] (kept if it is already there and complete), to be read or filled like an attachment. Named
+     * like the resource (ASCII), so it works where file names cannot hold umlauts; the chat shows [Form.name].
+     */
     fun copy(form: Form, dir: File): File {
         val bytes = bytes(form)
         dir.mkdirs()
-        val out = File(dir, form.name + ".pdf")
+        val out = File(dir, form.resource)
         if (!out.exists() || out.length() != bytes.size.toLong()) out.writeBytes(bytes)
         return out
     }
