@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bookmarks
@@ -75,6 +76,7 @@ import kotlinx.coroutines.launch
 
 fun categoryIcon(category: TemplateCategory): ImageVector = when (category) {
     TemplateCategory.TUD -> Icons.Outlined.Description
+    TemplateCategory.FORMS -> Icons.AutoMirrored.Outlined.Assignment
     TemplateCategory.TEACHING -> Icons.Outlined.School
     TemplateCategory.THESES -> Icons.Outlined.HistoryEdu
     TemplateCategory.RESEARCH -> Icons.Outlined.Science

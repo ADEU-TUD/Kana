@@ -2,6 +2,7 @@ package io.github.thepytales.llmhub.data
 
 import io.github.thepytales.llmhub.agent.AskUserTool
 import io.github.thepytales.llmhub.agent.TemplateInterview
+import io.github.thepytales.llmhub.docs.BundledForms
 import io.github.thepytales.llmhub.ui.trLater
 
 /**
@@ -9,10 +10,15 @@ import io.github.thepytales.llmhub.ui.trLater
  * BuiltInTemplates.kt: the form itself stays exactly as published, Kana only fills its fields.
  *
  * They start as a conversation (AP-156): no form dialog – Kana takes what the user already said (e.g. „Dienstreise zur
- * GEBF nach Halle“), asks the rest in a few rounds with answer buttons and then fills the PDF completely.
+ * GEBF nach Halle“), asks the rest in a few rounds with answer buttons and then fills the PDF completely. The
+ * Dienstreiseantrag has its own field map; every other form of the TU Dresden's form page (AP-157) gets a template
+ * from [BundledForms] that reads the fields first and then asks for them.
  */
 internal object FormTemplates {
     const val TRAVEL_ID = TemplateLibrary.BUILT_IN + "tud_travel_form"
+
+    /** Prefix of the templates of the other bundled forms (+ [BundledForms.Form.id]). */
+    const val FORM_PREFIX = TemplateLibrary.BUILT_IN + "form_"
 
     private const val HONEST = "Erfinde keine Angaben – vor allem keine persönlichen Daten, Kostenstellen, Zeiten oder " +
         "Beträge; was der Nutzer nicht weiß, bleibt leer und steht in der Liste offener Felder. "
@@ -85,12 +91,53 @@ internal object FormTemplates {
         "einmal an, dir Struktureinheit, Telefon, Personalnummer, Anschrift, Beschäftigung und BahnCard für den nächsten " +
         "Antrag zu merken (remember, nur nach seinem Ja; nie IBAN). " + HONEST
 
+    /** How every other bundled form is filled: fields from read_pdf_form, a few rounds of questions, then fill_pdf. */
+    private fun formInstructions(f: BundledForms.Form): String = buildString {
+        append("Fülle mit dem Nutzer das mitgelieferte offizielle Formular „${f.title}“")
+        if (f.issuer != "TU Dresden") append(" (herausgegeben von: ${f.issuer})")
+        append(" vollständig aus. ABLAUF: Rufe zuerst read_pdf_form mit file=\"${f.name}\" auf – so kennst du alle Felder mit ")
+        append("Beschriftung, Typ und erlaubten Werten. Nimm dann alles, was der Nutzer schon gesagt hat, was unter „Meine Angaben“ ")
+        append("steht und was du aus dem Gedächtnis über ihn weißt – danach fragst du nicht noch einmal. Frage das Fehlende mit ")
+        append("ask_user, höchstens drei Runden mit je bis zu ${AskUserTool.MAX_QUESTIONS} Fragen, in der Reihenfolge des Formulars und ")
+        append("mit Knöpfen, wo das Formular Auswahl- oder Ankreuzfelder hat. Frage nur, was für den Antrag nötig ist; Felder für ")
+        append("Sonderfälle, die nicht zutreffen, bleiben leer. Sind die Angaben da, fülle OHNE weitere Bestätigung aus: fill_pdf mit ")
+        append("file=\"${f.name}\", allen Feldern auf einmal (Feldnamen exakt wie in read_pdf_form, Werte von Options- und ")
+        append("Ankreuzfeldern genau wie dort genannt) und file_name=\"${f.name} <Stichwort> <TT.MM.JJJJ>\". Datumsfelder TT.MM.JJJJ, ")
+        append("wenn das Feld nichts anderes verlangt. Wünscht der Nutzer danach eine Änderung, fülle das Formular mit fill_pdf neu aus ")
+        append("(wieder file=\"${f.name}\", alle Angaben mit der Änderung). ")
+        BundledForms.englishOf(f)?.let { en ->
+            append("Schreibt der Nutzer Englisch, frage auf Englisch; die englische Lesefassung „${en.name}“ hilft beim Erklären, ")
+            append("ausgefüllt und eingereicht wird aber das deutsche Formular. ")
+        }
+        append("Nur der Teil für Antragstellende: Abschnitte für Vorgesetzte, Verwaltung, Prüfvermerke („Vom … auszufüllen“, ")
+        append("„Nicht vom Antragsteller auszufüllen“) und alle Unterschriftsfelder bleiben leer; nicht abflachen. ")
+        append("ZUM SCHLUSS: eine kurze Tabelle | Angabe | eingetragen |, die offenen Felder, der Stand des Formulars und der Hinweis: ")
+        append("prüfen, unterschreiben und an die im Formular genannte Stelle senden (die aktuelle Fassung steht auf der ")
+        append("Formularseite der TU Dresden). Rechtliche Bewertungen triffst du nicht. Biete am Ende einmal an, dir wiederkehrende ")
+        append("Angaben (Struktureinheit, Telefon, Anschrift) für das nächste Formular zu merken (remember, nur nach seinem Ja; nie ")
+        append("Bankdaten, Gesundheitsangaben oder Steuer-ID). ").append(HONEST)
+    }
+
+    private fun formTemplate(f: BundledForms.Form): Template = Template(
+        id = FORM_PREFIX + f.id,
+        name = f.label!!,
+        kind = TemplateKind.PROMPT,
+        category = TemplateCategory.FORMS.name,
+        description = f.about,
+        content = """
+            Anliegen: {{Anliegen|${f.example}}}
+            Meine Angaben: {{Meine Angaben|Name, Struktureinheit, Telefon, E-Mail, Anschrift}}
+            Weiteres: {{Weiteres|optional}}
+        """.trimIndent(),
+        instructions = formInstructions(f),
+    )
+
     val all: List<Template> = listOf(
         Template(
             id = TRAVEL_ID,
             name = trLater("Dienstreiseantrag (offizielles Formular)"),
             kind = TemplateKind.PROMPT,
-            category = TemplateCategory.TUD.name,
+            category = TemplateCategory.FORMS.name,
             description = trLater("Kana fragt kurz nach und füllt das offizielle TUD-Formular „Beantragung einer Dienstreise“ aus"),
             content = """
                 Anliegen: {{Anliegen|z.B. Vortrag auf der GEBF-Tagung in Halle, 10.–12.03.}}
@@ -105,14 +152,22 @@ internal object FormTemplates {
             instructions = "Fülle mit dem Nutzer das mitgelieferte offizielle Formular der TU Dresden „Beantragung einer " +
                 "Dienstreise“ (D2.3/32) vollständig aus. " + TRAVEL_ROUNDS + TRAVEL_FIELDS + TRAVEL_RULES,
         ),
-    )
+    ) + BundledForms.all.filter { it.label != null }.map(::formTemplate)
 
     /** Templates that start as a conversation right away, without the form dialog. */
-    fun startsAsConversation(t: Template): Boolean = t.id == TRAVEL_ID
+    fun startsAsConversation(t: Template): Boolean = t.id == TRAVEL_ID || t.id.startsWith(FORM_PREFIX)
 
     /** The visible first message: what the user wants, in their words if Kana passed them on. */
-    fun request(t: Template, wish: String): String =
-        wish.trim().ifEmpty { if (t.id == TRAVEL_ID) "Ich möchte einen Dienstreiseantrag stellen." else TemplateInterview.request(t) }
+    fun request(t: Template, wish: String): String = wish.trim().ifEmpty {
+        when {
+            t.id == TRAVEL_ID -> "Ich möchte einen Dienstreiseantrag stellen."
+            t.id.startsWith(FORM_PREFIX) -> "Ich möchte das Formular „${t.name}“ ausfüllen."
+            else -> TemplateInterview.request(t)
+        }
+    }
+
+    /** Short list for Kana: which template opens which form. */
+    fun overview(): String = all.joinToString("; ") { "${it.name} = template.${it.id}" }
 
     /** Hidden instructions: the template as a round of questions, with the sender details and the user's wish. */
     fun instructions(t: Template, sender: String, wish: String): String {

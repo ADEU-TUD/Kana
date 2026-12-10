@@ -31,7 +31,7 @@ class RolesTest {
 
     @Test
     fun templatesStartPageAndPacksFollowTheRoles() {
-        assertEquals(listOf(TemplateCategory.TUD, TemplateCategory.COMMUNICATION), Roles.categories(setOf(Role.ADMIN)).take(2))
+        assertEquals(listOf(TemplateCategory.TUD, TemplateCategory.FORMS, TemplateCategory.COMMUNICATION), Roles.categories(setOf(Role.ADMIN)).take(3))
         assertEquals(TemplateCategory.entries.size, Roles.categories(setOf(Role.ADMIN, Role.RESEARCH)).size)
         assertEquals(listOf("lehramt-tud"), Roles.packs(setOf(Role.STUDY)))
         assertTrue(Roles.packs(setOf(Role.ADMIN)).isEmpty())

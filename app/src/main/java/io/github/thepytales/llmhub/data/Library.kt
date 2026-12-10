@@ -62,6 +62,8 @@ enum class TemplateKind(val label: String) {
 /** Sections of the template library, in the order they are shown. */
 enum class TemplateCategory(val label: String, val description: String) {
     TUD("TUD-Dokumente", trLater("Briefe, Protokolle, Formulare und Bescheinigungen als PDF im Corporate Design der TU Dresden")),
+    /** Official forms that come with the app (AP-156/AP-157): Kana asks and fills the original PDF. */
+    FORMS(trLater("Formulare"), trLater("Offizielle Formulare der TU Dresden: Kana fragt kurz nach und füllt das Original-PDF aus")),
     TEACHING(trLater("Lehre"), trLater("Seminare und Sitzungen planen, Lernziele, Prüfungsaufgaben, Feedback")),
     THESES(trLater("Betreuung & Prüfung"), trLater("Abschlussarbeiten, Exposés, Gutachten, mündliche Prüfungen")),
     RESEARCH(trLater("Forschung"), trLater("Fragestellung, Instrumente, Auswertung, Publikation und Anträge")),

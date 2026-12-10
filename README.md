@@ -1149,14 +1149,26 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
   Unterschriftsfelder bleiben leer. Vorlage *Allgemein › PDF-Formular ausfüllen* oder einfach „Fülle das Formular aus“.
 - **Dienstreiseantrag (AP-156)**: Das offizielle TUD-Formular „Beantragung einer Dienstreise“ (D2.3/32, Stand
   02.03.2023) liegt unverändert in der App (`resources/formulare/dienstreiseantrag.pdf`, `docs/BundledForms.kt`). Kana
-  sagen „Ich brauche einen Dienstreiseantrag für die GEBF in Halle“ oder *Erstellen › TUD-Dokumente › Dienstreiseantrag
+  sagen „Ich brauche einen Dienstreiseantrag für die GEBF in Halle“ oder *Erstellen › Formulare › Dienstreiseantrag
   (offizielles Formular)* wählen: Es öffnet sich ein Chat ohne Formular-Dialog. Was schon gesagt wurde, *Meine Angaben* aus
   den Einstellungen und das Gedächtnis werden übernommen; das Fehlende fragt Kana in höchstens drei Runden mit
   Antwortknöpfen nach (Rahmen → Termine und Kosten → persönliche Angaben) und füllt dann das PDF mit
   `read_pdf_form`/`fill_pdf` (`file="Dienstreiseantrag"`, ohne Anhang) vollständig aus. Nur der Teil für Antragstellende;
   Nr. 14–17 und Unterschriften bleiben leer. Änderungswünsche danach füllt Kana neu aus; Personalnummer, Anschrift usw.
-  merkt sie sich nur nach Rückfrage. Neue Formulare: PDF nach `resources/formulare/`, Eintrag in `BundledForms.all`,
-  Vorlage mit Zuordnung der Feldnamen in `data/FormTemplates.kt`.
+  merkt sie sich nur nach Rückfrage.
+- **Alle Formulare der TU Dresden (AP-157)**: Die Formulare der
+  [Formularseite der TU Dresden](https://tu-dresden.de/tu-dresden/kontakte-services/formulare) kommen unverändert mit
+  der App (Stand 10.12.2026, `resources/formulare/`): Elternzeit, Lehrauftrag, Befristungsdauer/Promotionszeiten,
+  ausländischer Abschluss, Aufnahmevereinbarung (Aufenthaltserlaubnis), werdende Mutter, Unfallanzeigen (Beschäftigte bis
+  bzw. über 3 Tage, Studierende, Dienstunfall Beamte, drittverschuldete Ereignisse), Befreiung von der RV-Pflicht im
+  Minijob, Raumanträge (Lehrräume, Räume und Flächen, Rektorat), Ausstellung/Flyer, Plakatwerbung, studentische
+  Veranstaltung, Meroform, Leihschein Medientechnik, Rundmail-Freigabe, Geld- und Sachspende, Exportbeschränkungen,
+  betriebliche Feuerwehr, Brandmelder abschalten, Schweißerlaubnis, Erdarbeiten/Container, Baubedarfsblatt – dazu 13
+  englische Lesefassungen. Jedes hat eine Vorlage unter *Erstellen › TU Vorlagen › Formulare*; Kana fragt kurz nach (aus
+  den Feldern des PDFs) und füllt das Original aus. Einfach Kana sagen, z.B. „Ich muss einen Unfall melden“.
+  Neue Formulare: PDF nach `resources/formulare/`, Eintrag in `BundledForms.all` (mit `label`, `about`, `example` gibt es
+  die Vorlage von selbst), Prüfsumme in `BundledFormsTest`; eine feste Zuordnung der Feldnamen wie beim Dienstreiseantrag
+  nur, wenn die Felder unklar benannt sind.
 - **Modelle vergleichen**: Zwei Modelle beantworten dieselbe Frage nebeneinander, mit Antwortzeit, Tokens und
   Tokens/s; eine Seite lässt sich als Chat fortsetzen.
 - **Verbrauch**: Anfragen und Tokens pro Tag (Diagramm), nach Modell und Art; nur lokal gezählt.

@@ -35,7 +35,7 @@ object Roles {
         val first = buildList {
             if (Role.TEACHING in roles) addAll(listOf(TemplateCategory.TEACHING, TemplateCategory.THESES))
             if (Role.RESEARCH in roles) addAll(listOf(TemplateCategory.RESEARCH, TemplateCategory.THESES))
-            if (Role.ADMIN in roles) addAll(listOf(TemplateCategory.TUD, TemplateCategory.COMMUNICATION))
+            if (Role.ADMIN in roles) addAll(listOf(TemplateCategory.TUD, TemplateCategory.FORMS, TemplateCategory.COMMUNICATION))
             if (Role.STUDY in roles) add(TemplateCategory.GENERAL)
         }.distinct()
         return first + TemplateCategory.entries.filter { it !in first }
