@@ -244,8 +244,8 @@ fun BoxScope.LoraTourLayer(c: AppContainer) {
         content = {
             AnimatedVisibility(
                 visible,
-                enter = Motion.sheetIn(4),
-                exit = Motion.sheetOut(4),
+                enter = slideInVertically(tween(260)) { it / 4 } + fadeIn(tween(200)),
+                exit = slideOutVertically(tween(200)) { it / 4 } + fadeOut(tween(160)),
             ) {
                 TourCard(c, offer, active)
             }

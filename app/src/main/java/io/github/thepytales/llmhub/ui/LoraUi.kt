@@ -156,7 +156,7 @@ fun WorkingCard(
                     }
                     AnimatedContent(
                         targetState = step ?: tr("Bereitet die Antwort vor …"),
-                        transitionSpec = { (fadeIn(Motion.enter(Motion.SHORT)) + slideInVertically(Motion.move(Motion.SHORT)) { it / 3 }) togetherWith fadeOut(Motion.exit()) },
+                        transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 3 }) togetherWith fadeOut(tween(150)) },
                         label = "step",
                     ) { text ->
                         Text(
@@ -354,7 +354,7 @@ private fun IdeaBubble(ideas: List<LoraIdea>, index: Int, enabled: Boolean, onUs
             ) {
                 AnimatedContent(
                     targetState = index,
-                    transitionSpec = { fadeIn(Motion.enter(Motion.SHORT)) togetherWith fadeOut(Motion.exit()) using SizeTransform(clip = false) },
+                    transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(180)) using SizeTransform(clip = false) },
                     modifier = Modifier.weight(1f, fill = false),
                     label = "idea",
                 ) { i ->

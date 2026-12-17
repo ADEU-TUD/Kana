@@ -8144,6 +8144,3 @@ Antrag für Erdarbeiten und Container	Request for earthworks and containers
 Erdarbeiten, Leitungen im Boden, Baustelleneinrichtungen oder Container auf dem Gelände beantragen	Request earthworks, underground lines, site facilities or containers on the grounds
 Baubedarfsblatt (Umwidmung von Räumen)	Building requirements sheet (change of room use)
 Bauliche Anforderungen anmelden, wenn Räume anders genutzt werden sollen	Register structural requirements when rooms are to be used differently
-# Bewegung aus einem Guss, Systemeinstellung „Animationen reduzieren“ (APD-20)
-Ist an, weil Animationen im System ausgeschaltet sind: Kana bleibt ruhig, und die Oberfläche blendet nur kurz über, statt zu gleiten.	On because animations are turned off in the system: Kana stays calm, and the interface only fades briefly instead of sliding.
-Kana läuft, tanzt, fliegt und dreht sich nicht, und die Oberfläche blendet nur kurz über, statt zu gleiten. Schaltet sich von selbst ein, wenn Animationen im System aus sind.	Kana doesn't walk, dance, fly or spin, and the interface only fades briefly instead of sliding. Turns on by itself when animations are off in the system.

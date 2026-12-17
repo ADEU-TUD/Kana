@@ -332,21 +332,20 @@ fun AppRoot(c: AppContainer, openChat: MutableStateFlow<String?>, openRoute: Mut
         SideEffect { widths.fitTo(windowWidth) }
         if (wide) {
             Row(Modifier.fillMaxSize()) {
-                AnimatedVisibility(if (wideScreen) wideMenu else sidebar, enter = Motion.sidePanelIn(), exit = Motion.sidePanelOut()) {
+                AnimatedVisibility(if (wideScreen) wideMenu else sidebar, enter = expandHorizontally(), exit = shrinkHorizontally()) {
                     Row(Modifier.fillMaxHeight()) {
                         menu()
                         // The line beside the side menu: drag for wider or narrower (240–520 dp), double-click resets.
                         PanelResizer(widths.menu, panelLeft = true, label = tr("Breite der Seitenleiste ändern"))
                     }
                 }
-                // A new screen fades in and rises 16 dp (APD-20, ui/Motion.kt); the old one is gone at once.
-                Box(Modifier.weight(1f).appearOn(entry.id)) { screen() }
+                Box(Modifier.weight(1f)) { screen() }
                 // The browser beside the chat (AP-14) and Kana's panel; the app gets narrower instead of covered.
                 BrowserSidePanel(c)
                 LoraSidePanel(c)
             }
         } else {
-            ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = onChat, drawerContent = menu) { Box(Modifier.appearOn(entry.id)) { screen() } }
+            ModalNavigationDrawer(drawerState = drawer, gesturesEnabled = onChat, drawerContent = menu) { screen() }
             BrowserOverlay(c)
             LoraSheet(c)
         }

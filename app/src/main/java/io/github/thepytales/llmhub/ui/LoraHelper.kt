@@ -253,13 +253,7 @@ fun LoraHelperHost(c: AppContainer, go: (String) -> Unit) {
     val s by c.settings.settings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val agent = remember { LoraAgent(c) }
-    // Ruhigere Bewegungen: die Einstellung der App oder die des Systems (APD-20, ui/Motion.kt).
-    val systemCalm = rememberSystemReducedMotion()
-    androidx.compose.runtime.SideEffect {
-        Motion.calm = s.loraCalm
-        Motion.system = systemCalm
-    }
-    LoraMotion.calm = s.loraCalm || systemCalm
+    LoraMotion.calm = s.loraCalm
     LoraHost.send = { text -> sendToLora(c, agent, scope, text, go) }
     LoraHost.choose = { step, label -> chooseInLora(agent, scope, step, label, go) }
     LoraHost.go = go
@@ -436,7 +430,7 @@ fun LoraSidePanel(c: AppContainer) {
     val open by LoraHelper.isOpen.collectAsStateWithLifecycle()
     val width = remember { PanelWidths.of(c).lora }
     LoraLayout.docked = true
-    AnimatedVisibility(open, enter = Motion.sidePanelIn(), exit = Motion.sidePanelOut()) {
+    AnimatedVisibility(open, enter = expandHorizontally(tween(260)) + fadeIn(tween(260)), exit = shrinkHorizontally(tween(220)) + fadeOut(tween(180))) {
         Row(Modifier.fillMaxHeight()) {
             PanelResizer(width, panelLeft = false, label = tr("Breite von Kanas Bereich ändern"))
             Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.width(width.value).fillMaxHeight()) {
@@ -451,7 +445,7 @@ fun LoraSidePanel(c: AppContainer) {
 fun BoxScope.LoraSheet(c: AppContainer) {
     val open by LoraHelper.isOpen.collectAsStateWithLifecycle()
     LoraLayout.docked = false
-    AnimatedVisibility(open, enter = fadeIn(Motion.enter(Motion.SHORT)), exit = fadeOut(Motion.exit()), modifier = Modifier.matchParentSize()) {
+    AnimatedVisibility(open, enter = fadeIn(tween(200)), exit = fadeOut(tween(200)), modifier = Modifier.matchParentSize()) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -461,8 +455,8 @@ fun BoxScope.LoraSheet(c: AppContainer) {
     }
     AnimatedVisibility(
         open,
-        enter = Motion.sheetIn(),
-        exit = Motion.sheetOut(),
+        enter = slideInVertically(tween(280)) { it } + fadeIn(tween(200)),
+        exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(160)),
         modifier = Modifier.align(Alignment.BottomCenter),
     ) {
         Surface(
@@ -736,8 +730,7 @@ private fun Welcome(name: String, place: String, suggestions: List<LoraSense.Sug
                     suggestions.forEachIndexed { i, sg ->
                         if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), modifier = Modifier.padding(start = 44.dp))
                         Row(
-                            // The suggestions appear one after the other (APD-20, ui/Motion.kt).
-                            Modifier.staggerIn(i).fillMaxWidth().clickable { onSuggest(sg) }.padding(horizontal = 12.dp, vertical = 11.dp),
+                            Modifier.fillMaxWidth().clickable { onSuggest(sg) }.padding(horizontal = 12.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = LocalChatLook.current.brand, modifier = Modifier.size(18.dp))
@@ -1307,7 +1300,7 @@ fun LoraSettings(c: AppContainer) {
         OutlinedButton(onClick = { LoraHelper.open() }) { Text(tr("Kana jetzt fragen")) }
     }
     Section(tr("Verhalten")) {
-        SwitchRow(tr("Ruhigere Bewegungen"), if (Motion.system) tr("Ist an, weil Animationen im System ausgeschaltet sind: Kana bleibt ruhig, und die Oberfläche blendet nur kurz über, statt zu gleiten.") else tr("Kana läuft, tanzt, fliegt und dreht sich nicht, und die Oberfläche blendet nur kurz über, statt zu gleiten. Schaltet sich von selbst ein, wenn Animationen im System aus sind."), s.loraCalm || Motion.system, spot = "lora.calm") { v ->
+        SwitchRow(tr("Ruhigere Bewegungen"), tr("Kana läuft, tanzt, fliegt und dreht sich nicht – sie liest, schreibt und denkt nur."), s.loraCalm, spot = "lora.calm") { v ->
             c.settings.update { it.copy(loraCalm = v) }
         }
         SwitchRow(tr("Hinweise erlaubt"), tr("Kana darf einmal je Bereich auf etwas hinweisen, z. B. dass es für PDFs ein Werkzeug gibt. Sie unterbricht nie."), s.loraHints, spot = "lora.hints") { v ->

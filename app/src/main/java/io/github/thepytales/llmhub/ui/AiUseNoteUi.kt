@@ -68,7 +68,7 @@ fun AiUseNoteSuggestion(c: AppContainer, conv: Conversation, running: Boolean, o
     val done by AiUseNoteOffers.done.collectAsStateWithLifecycle()
     val offer = remember(conv.messages.size, running) { !running && !conv.temporary && AiUseNote.shouldOffer(conv) }
     val work = remember(conv.messages.size) { AiUseNote.workIn(conv.messages.filter { it.role == "user" }.joinToString(" ") { it.content } + " " + conv.title) }
-    AnimatedVisibility(settings.aiUseHint && offer && conv.id !in done, enter = Motion.revealIn()) {
+    AnimatedVisibility(settings.aiUseHint && offer && conv.id !in done, enter = fadeIn() + expandVertically()) {
         Surface(
             color = LocalChatLook.current.card,
             border = BorderStroke(1.dp, LocalChatLook.current.brand.copy(alpha = 0.4f)),
