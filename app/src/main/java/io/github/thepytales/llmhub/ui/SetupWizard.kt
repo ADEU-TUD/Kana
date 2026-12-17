@@ -1,6 +1,7 @@
 package io.github.thepytales.llmhub.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -189,7 +190,15 @@ fun SetupWizard(c: AppContainer, onClose: () -> Unit, onNavigate: (String) -> Un
                         Text(tr("Schritt {0} von {1}", pos, shown.size), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         LinearProgressIndicator(progress = { pos.toFloat() / shown.size }, modifier = Modifier.fillMaxWidth())
                     }
-                    AnimatedContent(targetState = page, label = "einrichtung") { p ->
+                    AnimatedContent(
+                        targetState = page,
+                        // Forward from the right, back from the left (APD-20, ui/Motion.kt).
+                        transitionSpec = {
+                            val forward = pages.indexOf(targetState) >= pages.indexOf(initialState)
+                            Motion.stepIn(forward) togetherWith Motion.stepOut(forward)
+                        },
+                        label = "einrichtung",
+                    ) { p ->
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             when (p) {
                                 SetupPage.WELCOME -> WelcomePage(c)

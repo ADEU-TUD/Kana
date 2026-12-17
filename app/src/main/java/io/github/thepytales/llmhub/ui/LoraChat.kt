@@ -151,7 +151,7 @@ fun LoraTypingHint(c: AppContainer, input: String, onUsed: () -> Unit) {
             LoraSense.typingHint(input, AppMap.build(TemplateLibrary.all(c.templates.items.value), IS_ANDROID))
         }
     }
-    AnimatedVisibility(hint != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+    AnimatedVisibility(hint != null, enter = Motion.revealIn(), exit = Motion.revealOut()) {
         val t = hint ?: return@AnimatedVisibility
         Surface(
             shape = RoundedCornerShape(12.dp),

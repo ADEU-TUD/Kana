@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
@@ -67,15 +68,40 @@ fun Spot(id: String, modifier: Modifier = Modifier, content: @Composable () -> U
         }
     }
     val shape = RoundedCornerShape(14.dp)
-    val glow = if (active) {
+    // The frame pulses only without reduced motion (APD-20); otherwise it stays fully visible.
+    val glow = if (!active) 0f else if (Motion.loops) {
         val pulse = rememberInfiniteTransition(label = "spot")
         pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "spotAlpha").value
-    } else 0f
+    } else 1f
     val color = MaterialTheme.colorScheme.primary
+    // When the frame appears: one ring runs outward from it (dk11-puls in the design prototype), never with reduced motion.
+    val ring = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(active) {
+        if (active && !Motion.reduced) {
+            ring.snapTo(0f)
+            ring.animateTo(1f, tween(560, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f)))
+        } else ring.snapTo(1f)
+    }
+    val ringWidth = with(androidx.compose.ui.platform.LocalDensity.current) { 2.5.dp.toPx() }
+    val ringReach = with(androidx.compose.ui.platform.LocalDensity.current) { 14.dp.toPx() }
+    val ringCorner = with(androidx.compose.ui.platform.LocalDensity.current) { 14.dp.toPx() }
     Box(
         modifier
             .bringIntoViewRequester(requester)
             .onGloballyPositioned { Spotlight.bounds[id] = it.boundsInRoot() }
+            .then(
+                if (active && ring.value < 1f) Modifier.drawWithContent {
+                    drawContent()
+                    val grow = ringReach * ring.value
+                    drawRoundRect(
+                        color = color.copy(alpha = 0.9f * (1f - ring.value)),
+                        topLeft = androidx.compose.ui.geometry.Offset(-grow, -grow),
+                        size = androidx.compose.ui.geometry.Size(size.width + 2 * grow, size.height + 2 * grow),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(ringCorner + grow),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(ringWidth),
+                    )
+                } else Modifier,
+            )
             .then(
                 if (active) Modifier
                     .border(3.dp, color.copy(alpha = glow), shape)
