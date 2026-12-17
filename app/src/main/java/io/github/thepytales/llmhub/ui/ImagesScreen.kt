@@ -120,12 +120,12 @@ fun ImagesScreen(c: AppContainer, onBack: () -> Unit, onOpenChat: () -> Unit = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 navigationIcon = { BackButton(onBack) },
-                title = {
+                title = { ScreenHeading {
                     Text(
                         if (galleryView) tr("Galerie") else chats.firstOrNull { it.key == vm.chat }?.title ?: tr("Neuer Bilder-Chat"),
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                },
+                } },
                 actions = {
                     if (!galleryView) {
                         IconButton(onClick = vm::newChat, enabled = !vm.busy && turns.isNotEmpty()) {

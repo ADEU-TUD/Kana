@@ -67,10 +67,11 @@ fun Spot(id: String, modifier: Modifier = Modifier, content: @Composable () -> U
         }
     }
     val shape = RoundedCornerShape(14.dp)
-    val glow = if (active) {
+    // With "Ruhigere Bewegungen" (or animations off in the system) the frame stays fully visible instead of pulsing (APD-18).
+    val glow = if (!active) 0f else if (!LoraMotion.calm) {
         val pulse = rememberInfiniteTransition(label = "spot")
         pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "spotAlpha").value
-    } else 0f
+    } else 1f
     val color = MaterialTheme.colorScheme.primary
     Box(
         modifier

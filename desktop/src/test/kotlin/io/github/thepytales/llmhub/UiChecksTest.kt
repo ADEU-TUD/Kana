@@ -34,9 +34,21 @@ class UiChecksTest {
                 "onPrimary/primary" to contrast(s.onPrimary, s.primary),
             )
             pairs.filter { it.second < min }.forEach { failures += "${style.name}${if (dark) " dunkel" else ""}: ${it.first} = ${"%.2f".format(it.second)}" }
-            // Secondary text (hints, timestamps) at least 3:1.
-            val variant = contrast(s.onSurfaceVariant, s.surface)
-            if (variant < 3.0) failures += "${style.name}${if (dark) " dunkel" else ""}: onSurfaceVariant/surface = ${"%.2f".format(variant)}"
+            // Secondary text (hints, timestamps, subtitles) is text too: WCAG AA 4.5:1 on every neutral surface (APD-18).
+            val name = "${style.name}${if (dark) " dunkel" else ""}"
+            val surfaces = listOf(
+                "background" to s.background, "surfaceContainerLowest" to s.surfaceContainerLowest, "surfaceContainerLow" to s.surfaceContainerLow,
+                "surfaceContainer" to s.surfaceContainer, "surfaceContainerHigh" to s.surfaceContainerHigh, "surfaceContainerHighest" to s.surfaceContainerHighest,
+            )
+            surfaces.forEach { (n, c) ->
+                val v = contrast(s.onSurfaceVariant, c)
+                if (v < min) failures += "$name: onSurfaceVariant/$n = ${"%.2f".format(v)}"
+            }
+            // Borders of fields and controls (outline) at least 3:1 to what is around them (WCAG 1.4.11).
+            listOf("background" to s.background, "surfaceContainerLowest" to s.surfaceContainerLowest).forEach { (n, c) ->
+                val o = contrast(s.outline, c)
+                if (o < 3.0) failures += "$name: outline/$n = ${"%.2f".format(o)}"
+            }
         }
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }

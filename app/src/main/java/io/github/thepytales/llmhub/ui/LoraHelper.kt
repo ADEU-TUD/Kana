@@ -253,7 +253,9 @@ fun LoraHelperHost(c: AppContainer, go: (String) -> Unit) {
     val s by c.settings.settings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val agent = remember { LoraAgent(c) }
-    LoraMotion.calm = s.loraCalm
+    // Ruhigere Bewegungen: die Einstellung der App oder „Animationen aus“ im System (APD-18, ui/MotionPlatform.kt).
+    val systemCalm = rememberSystemReducedMotion()
+    LoraMotion.calm = s.loraCalm || systemCalm
     LoraHost.send = { text -> sendToLora(c, agent, scope, text, go) }
     LoraHost.choose = { step, label -> chooseInLora(agent, scope, step, label, go) }
     LoraHost.go = go
@@ -1300,7 +1302,8 @@ fun LoraSettings(c: AppContainer) {
         OutlinedButton(onClick = { LoraHelper.open() }) { Text(tr("Kana jetzt fragen")) }
     }
     Section(tr("Verhalten")) {
-        SwitchRow(tr("Ruhigere Bewegungen"), tr("Kana läuft, tanzt, fliegt und dreht sich nicht – sie liest, schreibt und denkt nur."), s.loraCalm, spot = "lora.calm") { v ->
+        val systemCalm = rememberSystemReducedMotion()
+        SwitchRow(tr("Ruhigere Bewegungen"), if (systemCalm) tr("Ist an, weil Animationen im System ausgeschaltet sind: Kana läuft, tanzt, fliegt und dreht sich nicht, und Leuchtrahmen pulsieren nicht.") else tr("Kana läuft, tanzt, fliegt und dreht sich nicht, und Leuchtrahmen pulsieren nicht. Schaltet sich von selbst ein, wenn Animationen im System aus sind."), s.loraCalm || systemCalm, spot = "lora.calm") { v ->
             c.settings.update { it.copy(loraCalm = v) }
         }
         SwitchRow(tr("Hinweise erlaubt"), tr("Kana darf einmal je Bereich auf etwas hinweisen, z. B. dass es für PDFs ein Werkzeug gibt. Sie unterbricht nie."), s.loraHints, spot = "lora.hints") { v ->

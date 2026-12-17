@@ -131,7 +131,7 @@ fun ServerTerminalScreen(
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Server-Terminal")) },
+                title = { ScreenHeading { Text(tr("Server-Terminal")) } },
                 actions = {
                     if (state.connected) {
                         TextButton(onClick = { showFiles = !showFiles }) {

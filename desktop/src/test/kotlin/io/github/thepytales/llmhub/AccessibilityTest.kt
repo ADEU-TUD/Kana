@@ -35,7 +35,9 @@ import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Text
 import io.github.thepytales.llmhub.ui.GroupLabel
+import io.github.thepytales.llmhub.ui.ScreenHeading
 import io.github.thepytales.llmhub.ui.Section
 import io.github.thepytales.llmhub.ui.Segmented
 import io.github.thepytales.llmhub.ui.SwitchRow
@@ -101,6 +103,38 @@ class AccessibilityTest {
             assertEquals(1, layouts.size)
             assertTrue(!layouts.first().hasVisualOverflow, "„$label“ wird bei großer Schrift abgeschnitten")
         }
+    }
+
+    /** "Animationen aus" in the system is read without failing where there is no Windows, macOS or GNOME (APD-18). */
+    @Test
+    fun systemReducedMotionIsReadSafely() {
+        io.github.thepytales.llmhub.ui.SystemMotion.animationsOff()
+    }
+
+    /** The title of every screen is a heading, so NVDA (H) and TalkBack jump to it (APD-18, WCAG 2.4.6). */
+    @Test
+    fun screenTitlesAreHeadings() = runComposeUiTest {
+        setContent { ScreenHeading { Text("Literatur") } }
+        onNodeWithText("Literatur").assert(isHeading())
+    }
+
+    @Test
+    fun everyTopBarTitleIsAHeading() {
+        val missing = mutableListOf<String>()
+        listOf(File("../app/src/main/java"), File("src/main/kotlin")).forEach { root ->
+            root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
+                val src = f.readText()
+                Regex("""(?<![\w.])(Medium|Large)?TopAppBar\(""").findAll(src).forEach { m ->
+                    val args = src.substring(m.range.last, closing(src, m.range.last + 1, '(', ')'))
+                    val title = Regex("""\btitle = \{""").find(args) ?: return@forEach
+                    val body = args.substring(title.range.last, closing(args, title.range.last + 1, '{', '}'))
+                    if ("ScreenHeading" !in body && "heading()" !in body) {
+                        missing += "${f.path}:${src.substring(0, m.range.first).count { it == '\n' } + 1}"
+                    }
+                }
+            }
+        }
+        assertTrue(missing.isEmpty(), "Titel in der Kopfleiste brauchen ScreenHeading { … }:\n" + missing.joinToString("\n"))
     }
 
     /** Icon-only buttons need a contentDescription, otherwise a screen reader only says "button". */

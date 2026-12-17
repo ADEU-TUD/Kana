@@ -179,14 +179,14 @@ fun TranscriptsScreen(c: AppContainer, onBack: () -> Unit, onOpen: (String) -> U
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 navigationIcon = { BackButton(onBack) },
-                title = {
+                title = { ScreenHeading {
                     if (searching) {
                         OutlinedTextField(
                             query, { query = it }, placeholder = { Text(tr("Transkripte durchsuchen")) }, singleLine = true,
                             shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
                         )
                     } else Text(tr("Transkription"))
-                },
+                } },
                 actions = {
                     IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
                         Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, contentDescription = if (searching) tr("Suche schließen") else tr("Suchen"))

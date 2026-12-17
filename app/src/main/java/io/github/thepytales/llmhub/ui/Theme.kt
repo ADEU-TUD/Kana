@@ -297,7 +297,7 @@ private fun styledScheme(style: AppStyle, accent: Accent, dark: Boolean, dynamic
                 n = listOf(Color(0xFF131C2B), Color(0xFF101827), Color(0xFF1A2434), Color(0xFF212C3D), Color(0xFF2A3647)),
             ) else base.withNeutrals(
                 background = Color(0xFFF4F6F9), onSurface = Color(0xFF0F1A2A), onSurfaceVariant = Color(0xFF566371),
-                outline = Color(0xFF8A96A3),
+                outline = Color(0xFF808D9B),
                 n = listOf(Color.White, Color(0xFFEEF1F5), Color(0xFFE9EDF2), Color(0xFFE2E7ED), Color(0xFFD9DFE6)),
             )
         }
@@ -315,7 +315,7 @@ private fun styledScheme(style: AppStyle, accent: Accent, dark: Boolean, dynamic
             }
             if (dark) base.withNeutrals(
                 background = Color(0xFF1F1F1F), onSurface = Color(0xFFFFFFFF), onSurfaceVariant = Color(0xFFD6D6D6),
-                outline = Color(0xFF666666),
+                outline = Color(0xFF747474),
                 n = listOf(Color(0xFF292929), Color(0xFF242424), Color(0xFF2E2E2E), Color(0xFF383838), Color(0xFF424242)),
             ) else base.withNeutrals(
                 background = Color(0xFFFAFAFA), onSurface = Color(0xFF242424), onSurfaceVariant = Color(0xFF616161),
@@ -351,12 +351,12 @@ private fun styledScheme(style: AppStyle, accent: Accent, dark: Boolean, dynamic
             val base = seedScheme(chosen ?: ClaudeOrange, dark).let { if (chosen == null) it.monochrome(dark) else it }
                 .copy(tertiary = ClaudeOrange, onTertiary = Color.White)
             if (dark) base.withNeutrals(
-                background = Color(0xFF262624), onSurface = Color(0xFFF5F4EE), onSurfaceVariant = Color(0xFFA6A39A),
-                outline = Color(0xFF6E6C66),
+                background = Color(0xFF262624), onSurface = Color(0xFFF5F4EE), onSurfaceVariant = Color(0xFFB1AEA6),
+                outline = Color(0xFF73716B),
                 n = listOf(Color(0xFF1F1E1D), Color(0xFF2A2927), Color(0xFF30302E), Color(0xFF393937), Color(0xFF42413E)),
             ) else base.withNeutrals(
-                background = Color(0xFFFAF9F5), onSurface = Color(0xFF141413), onSurfaceVariant = Color(0xFF73726C),
-                outline = Color(0xFFA3A199),
+                background = Color(0xFFFAF9F5), onSurface = Color(0xFF141413), onSurfaceVariant = Color(0xFF62615C),
+                outline = Color(0xFF918E85),
                 n = listOf(Color.White, Color(0xFFF5F4EF), Color(0xFFF0EEE6), Color(0xFFE8E6DC), Color(0xFFE0DED5)),
             )
         }
@@ -368,7 +368,7 @@ private fun styledScheme(style: AppStyle, accent: Accent, dark: Boolean, dynamic
                 n = listOf(Color(0xFF171717), Color(0xFF1B1B1B), Color(0xFF262626), Color(0xFF2F2F2F), Color(0xFF383838)),
             ) else base.withNeutrals(
                 background = Color.White, onSurface = Color(0xFF0D0D0D), onSurfaceVariant = Color(0xFF5D5D5D),
-                outline = Color(0xFFADADAD),
+                outline = Color(0xFF929292),
                 n = listOf(Color.White, Color(0xFFF9F9F9), Color(0xFFF4F4F4), Color(0xFFEDEDED), Color(0xFFE6E6E6)),
             )
         }

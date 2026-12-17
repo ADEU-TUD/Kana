@@ -156,7 +156,7 @@ fun CompareScreen(c: AppContainer, onBack: () -> Unit, onOpenChat: (String) -> U
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Modelle vergleichen")) },
+                title = { ScreenHeading { Text(tr("Modelle vergleichen")) } },
                 actions = {
                     IconButton(onClick = { vm.clear() }) { Icon(Icons.Outlined.DeleteSweep, contentDescription = tr("Leeren")) }
                 },

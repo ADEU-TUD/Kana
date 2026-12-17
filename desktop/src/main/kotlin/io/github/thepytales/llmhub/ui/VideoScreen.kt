@@ -228,7 +228,7 @@ private fun VideoScreenBody(c: AppContainer, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Videoeditor")) },
+                title = { ScreenHeading { Text(tr("Videoeditor")) } },
                 actions = { ExportQueueChip() },
             )
         },

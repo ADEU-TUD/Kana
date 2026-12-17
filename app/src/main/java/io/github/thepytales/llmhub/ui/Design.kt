@@ -133,6 +133,15 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
     }
 }
 
+/**
+ * Titel eines Bildschirms in der Kopfleiste (`TopAppBar(title = { ScreenHeading { Text(…) } })`): für Screenreader eine
+ * Überschrift, die man mit H (NVDA) bzw. der Überschriften-Navigation (TalkBack) anspringt (APD-18, WCAG 2.4.6).
+ */
+@Composable
+fun ScreenHeading(content: @Composable () -> Unit) {
+    Box(Modifier.semantics(mergeDescendants = true) { heading() }) { content() }
+}
+
 /** Name a screen reader reads for an element without visible text of its own, e.g. a switch beside its label (AP-30). */
 fun Modifier.a11yLabel(text: String): Modifier = semantics { contentDescription = text }
 

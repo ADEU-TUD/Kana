@@ -71,7 +71,7 @@ fun LocalModelsScreen(c: AppContainer, onBack: () -> Unit, onTry: (String) -> Un
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Modelle auf diesem Gerät")) },
+                title = { ScreenHeading { Text(tr("Modelle auf diesem Gerät")) } },
             )
         },
     ) { pad ->
