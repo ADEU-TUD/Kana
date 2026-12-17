@@ -267,6 +267,11 @@ fun AppRoot(c: AppContainer, openChat: MutableStateFlow<String?>, openRoute: Mut
             navController = nav,
             startDestination = "chat?id={id}&model={model}&persona={persona}",
             modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            // Bewegung aus einem Guss (APD-20, ui/Motion.kt): the new screen rises 16 dp, the old one fades quickly.
+            enterTransition = { Motion.pageIn() },
+            exitTransition = { Motion.pageOut() },
+            popEnterTransition = { Motion.pageIn() },
+            popExitTransition = { Motion.pageOut() },
         ) {
             composable(
                 "chat?id={id}&model={model}&persona={persona}",

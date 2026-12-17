@@ -85,7 +85,7 @@ Gilt als Abnahme jedes Pakets. Je Bildschirm:
 
 | Abschnitt | Pakete |
 | --- | --- |
-| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐ (wartet auf Freigabe)** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☐ (wartet auf Freigabe)** · **APD-22 Kernaufgaben messen ☐** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
+| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ◐** · **APD-22 Kernaufgaben messen ☐** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
 | **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ◐** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☐** · **APD-17b Videoeditor übersichtlich ☐** |
 | **Später** (14.11.2026, Werkzeug-Analyse) | APD-18 und APD-19 seit 17.12.2026 unter *Jetzt* |
 | **Erledigt** | APD-01 Umfassendes UI-Review (13.11.2026; Pakete daraus verworfen) · Grundlage: AP-123 *Bedienelemente aus einem Guss* (allgemeiner Arbeitsplan, 1.0.71) |
@@ -121,11 +121,10 @@ wächst nichts mehr, Inhalte blenden nur kurz über, nichts pulsiert (WCAG 2.3.3
 `NavHost`, PC `appearOn`), Kanas Bereich und Blatt, Touren, Hinweise beim Tippen, KI-Hinweis, Browser, Seitenleiste,
 Einrichtung (vor und zurück), Kanas Arbeitskarte, Vorschläge „Das passt hier“ (gestaffelt), Leuchtrahmen (Ring,
 Puls nur ohne reduzierte Bewegung). *Ruhigere Bewegungen* erklärt, dass sie sich mit dem System einschaltet.
-**Wartet auf Freigabe (17.12.2026)**: Der Hauptnutzer entscheidet die Bewegungen anhand einer HTML-Vorschau
-(`kana-bewegungen-vorschau.html` in den Projektdateien: sieben Übergänge heute/neu, elf Anlässe für Kana heute/neu,
-Schalter für reduzierte Bewegung). Der Code von Stufe 1 ist deshalb wieder herausgenommen (Commit 1991669, zurück mit
-`git revert` des Commits „Bewegungen erst nach Freigabe“); nur die Systemeinstellung „Animationen reduzieren“ kam als
-Barrierefreiheit mit APD-18. Gebaut wurde in der Cloud nicht (Google Maven gesperrt).
+**Freigegeben (18.12.2026)**: Der Hauptnutzer hat die Bewegungen anhand der HTML-Vorschau
+(`kana-bewegungen-vorschau.html` in den Projektdateien) freigegeben („die neuen Bewegungen gehen klar“). Der Code von
+Stufe 1 (Commit 1991669) kommt damit zurück; die Systemeinstellung kam schon mit APD-18 (#109). Getestet wird über den
+PR-Check auf GitHub (in der Cloud ist Google Maven gesperrt).
 
 ### APD-21 ☐ Kanas Bewegungen aus dem Design-Prototyp · M–L (Vorschläge B2 bis B4)
 Aus `ADEU-TUD/Design_Lehr_Lerntool` (`animationen/README.md`, Runde 11 bis 11d) in `ui/LoraFigure.kt` nachbauen, nicht

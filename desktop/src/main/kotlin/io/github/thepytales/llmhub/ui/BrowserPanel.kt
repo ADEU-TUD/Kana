@@ -171,7 +171,7 @@ class PanelUriHandler(private val fallback: UriHandler, private val enabled: () 
 @Composable
 fun BrowserSidePanel(c: AppContainer) {
     val width = remember { PanelWidths.of(c).browser }
-    AnimatedVisibility(Browser.open, enter = expandHorizontally(tween(240)) + fadeIn(tween(240)), exit = shrinkHorizontally(tween(200)) + fadeOut(tween(160))) {
+    AnimatedVisibility(Browser.open, enter = Motion.sidePanelIn(), exit = Motion.sidePanelOut()) {
         Row(Modifier.fillMaxHeight()) {
             PanelResizer(width, panelLeft = false, label = tr("Breite des Browsers ändern"))
             Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.width(width.value).fillMaxHeight()) {
