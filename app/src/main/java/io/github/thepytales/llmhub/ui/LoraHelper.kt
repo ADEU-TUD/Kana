@@ -706,7 +706,9 @@ private fun PanelHeader(status: String, busy: Boolean, canReset: Boolean, onRese
                     else -> director.play(LoraAction.WAVE)
                 }
             }
-            LoraFigure(Modifier.size(60.dp, 42.dp), label = tr("Kana"), director = director, hint = if (busy) listOf(LoraAction.SEARCH, LoraAction.BINOCULARS) else emptyList(), hintEvery = 1)
+            // While she is out in the app (ui/LoraFlight), her place here stays empty: one Kana at a time (APD-21).
+            val away by LoraFlight.away.collectAsStateWithLifecycle()
+            LoraFigure(Modifier.size(60.dp, 42.dp).alpha(if (away) 0f else 1f), label = tr("Kana"), director = director, hint = if (busy) listOf(LoraAction.SEARCH, LoraAction.BINOCULARS) else emptyList(), hintEvery = 1)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

@@ -46,6 +46,13 @@ object Spotlight {
     @Volatile
     var hold: Boolean = false
 
+    /** Kana tapped on a spot while pointing at it (APD-21, stage 2): its id and when (System.nanoTime). */
+    val tapped = MutableStateFlow<Pair<String, Long>?>(null)
+
+    fun tap(id: String) {
+        tapped.value = id to System.nanoTime()
+    }
+
     /** Where each spot is on screen (root coordinates), so Kana can fly there (ui/LoraFlight). */
     val bounds: MutableMap<String, androidx.compose.ui.geometry.Rect> = java.util.concurrent.ConcurrentHashMap()
 }
@@ -81,6 +88,15 @@ fun Spot(id: String, modifier: Modifier = Modifier, content: @Composable () -> U
             ring.snapTo(0f)
             ring.animateTo(1f, tween(560, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f)))
         } else ring.snapTo(1f)
+    }
+    // Kana taps on the frame (APD-21, stage 2): it answers with a smaller ring.
+    val tap by Spotlight.tapped.collectAsStateWithLifecycle()
+    LaunchedEffect(tap) {
+        val (who, _) = tap ?: return@LaunchedEffect
+        if (who == id && active && !Motion.reduced) {
+            ring.snapTo(0.45f)
+            ring.animateTo(1f, tween(380, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f)))
+        }
     }
     val ringWidth = with(androidx.compose.ui.platform.LocalDensity.current) { 2.5.dp.toPx() }
     val ringReach = with(androidx.compose.ui.platform.LocalDensity.current) { 14.dp.toPx() }

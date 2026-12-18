@@ -85,7 +85,7 @@ Gilt als Abnahme jedes Pakets. Je Bildschirm:
 
 | Abschnitt | Pakete |
 | --- | --- |
-| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ◐** · **APD-22 Kernaufgaben messen ☐** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
+| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☐** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
 | **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ◐** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☐** · **APD-17b Videoeditor übersichtlich ☐** |
 | **Später** (14.11.2026, Werkzeug-Analyse) | APD-18 und APD-19 seit 17.12.2026 unter *Jetzt* |
 | **Erledigt** | APD-01 Umfassendes UI-Review (13.11.2026; Pakete daraus verworfen) · Grundlage: AP-123 *Bedienelemente aus einem Guss* (allgemeiner Arbeitsplan, 1.0.71) |
@@ -126,7 +126,7 @@ Puls nur ohne reduzierte Bewegung). *Ruhigere Bewegungen* erklärt, dass sie sic
 Stufe 1 (Commit 1991669) kommt damit zurück; die Systemeinstellung kam schon mit APD-18 (#109). Getestet wird über den
 PR-Check auf GitHub (in der Cloud ist Google Maven gesperrt).
 
-### APD-21 ◐ Kanas Bewegungen aus dem Design-Prototyp · M–L (Vorschläge B2 bis B4)
+### APD-21 ☑ Kanas Bewegungen aus dem Design-Prototyp · M–L (Vorschläge B2 bis B4)
 Aus `ADEU-TUD/Design_Lehr_Lerntool` (`animationen/README.md`, Runde 11 bis 11d) in `ui/LoraFigure.kt` nachbauen, nicht
 als Lottie (Kotlin 2.0.21 und JediTerm-Schalter, siehe `CLAUDE.md`; Kana in der App hat Gegenstände und Blick):
 - **Ruhelagen und Anschlüsse** statt Überblenden: steht, schwebt, zeigt, trägt, döst; jede Bewegung beginnt und endet
@@ -152,6 +152,21 @@ ein, vor allem anderen wacht sie auf, Aufwachen wird nie abgeschnitten; ein Tipp
 Startseite: aufwachen und strecken. Die Gesten springen kaum und sind alle „ruhig“ (*Ruhigere Bewegungen* lässt sie
 zu). Offen für Stufe 2: Ruhelagen in der Luft (schwebt, zeigt, trägt) beim Flug zu einer Stelle, `zeigen`/`tippen`
 für Touren und Leuchtrahmen.
+☑ *18.12.2026, Stufe 2*: **Ruhelagen in der Luft** (`LoraRest`: steht, schwebt, zeigt, trägt, döst) mit den Bewegungen
+aus Runde 11 des Design-Kits: HOVER (schweben), POINTING (zeigen, mit tippen und zeigen-blick als Zwischenspielen),
+CARRY (tragen) und die Wege TAKE_OFF (losfliegen), FLIGHT (flug), FLY_HOME (heimfliegen), FLY_TO_POINT (hin-zeigen),
+POINT_ON/POINT_OFF (zeigen-an/-ab), TAP (tippen), GRAB (greifen), BRING (bringen). Jede Bewegung beginnt in der
+Ruhelage, in der die vorige endet: `LoraDirector` setzt fehlende Zwischenschritte selbst davor (`bridge`, damit auch
+die Regeln zum Einnicken und Aufwachen); in der Luft nickt Kana nicht ein; die Wege werden nie abgeschnitten.
+**Leuchtrahmen und Touren** (`ui/LoraFlight`): Kana fliegt in einem Zug neben die Stelle, die Hand am Rahmen (links
+davon, am linken Rand von rechts), tippt zweimal darauf – der Rahmen antwortet jedes Mal mit einem kleinen Ring
+(`Spotlight.tap`) –, zeigt, solange er leuchtet (mit Tippen und einem Blick zu dir), nimmt den Arm zurück und fliegt
+heim in ihren Bereich; beim nächsten Tour-Schritt fliegt sie von dort weiter (zeigen-ab, flug, zeigen-an). Eine
+**Frage an den Chat** nimmt sie mit beiden Händen und trägt sie als Kärtchen über dem Kopf zum Eingabefeld. Solange sie
+unterwegs ist, bleibt ihr Platz im Bereich leer (eine Kana zur Zeit), in der Luft hat sie keinen Schatten.
+*Ruhigere Bewegungen*/System: kein Flug, sie blendet neben der Stelle ein und aus. Tests: `LoraFigureTest` (Ruhelagen,
+Brücken, Wege, Hand am Rahmen, jede Bewegung im Bild), `KanaFlightLookTest` (Szenen und Vorher-Vergleich unter
+`build/apd21/`, mit `KANA_FILM=1` als Einzelbilder für Videos).
 
 ### APD-22 ☐ Kernaufgaben messen · M (Vorschlag A4)
 8 bis 10 typische Aufgaben (Brief in TU-Vorlage, Formular ausfüllen, Interview transkribieren, Literatur suchen und
