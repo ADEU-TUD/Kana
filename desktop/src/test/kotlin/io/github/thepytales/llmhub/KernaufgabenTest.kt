@@ -31,9 +31,13 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.thepytales.llmhub.ui.AppRoot
+import io.github.thepytales.llmhub.ui.ChatHandoff
+import io.github.thepytales.llmhub.ui.DesignHandoff
+import io.github.thepytales.llmhub.ui.DocsHandoff
 import io.github.thepytales.llmhub.ui.LlmHubTheme
 import io.github.thepytales.llmhub.ui.LoraHelper
 import io.github.thepytales.llmhub.ui.Navigation
+import io.github.thepytales.llmhub.ui.PdfHandoff
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.math.hypot
@@ -99,6 +103,16 @@ class KernaufgabenTest {
     private var ways = 0
 
     /** A fresh app for every way, so nothing of the last way (open panels, chats, settings) helps or hinders. */
+    /**
+     * Kana and the requests other tests may have left for the app (open a chat, a document, a PDF, a design): these live
+     * in objects for the whole JVM and AppRoot would follow them on start (in the full suite: „Dokument nicht gefunden“).
+     */
+    private fun forget() {
+        LoraHelper.close(); LoraHelper.reset()
+        Navigation.openRoute.value = null; Navigation.openChat.value = null; Navigation.wide.value = false; Navigation.wideMenu.value = false
+        ChatHandoff.open.value = null; DocsHandoff.request.value = null; PdfHandoff.request.value = null; DesignHandoff.request.value = null
+    }
+
     private fun freshApp(): AppContainer {
         val home = File(base, "app${ways++}")
         return AppContainer(android.content.Context(File(home, "files").apply { mkdirs() }, File(home, "cache").apply { mkdirs() }))
@@ -119,7 +133,7 @@ class KernaufgabenTest {
         val results = try {
             TASKS.flatMap { t -> t.ways.map { w -> measure(t, w) } }
         } finally {
-            LoraHelper.close(); LoraHelper.reset(); Navigation.openRoute.value = null; Navigation.openChat.value = null
+            forget()
             freshApp().settings.update { found }
             folder.listFiles().orEmpty().filter { it !in files }.forEach { it.deleteRecursively() }
         }
@@ -163,7 +177,7 @@ class KernaufgabenTest {
             }
             mainClock.autoAdvance = false
             task.setup(c)
-            LoraHelper.close(); LoraHelper.reset(); Navigation.openRoute.value = null; Navigation.openChat.value = null
+            forget()
             setContent {
                 CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                     LlmHubTheme(c.settings.current) {
