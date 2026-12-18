@@ -179,6 +179,8 @@ class KernaufgabenTest {
                 problem = runCatching { step(s) }.exceptionOrNull()?.let { "${describe(s)}: ${it.message?.lineSequence()?.first()}" }
                 if (problem != null) break
             }
+            // What was on the screen when a way got stuck without a known finding: in the test's output for the build machine.
+            if (problem != null && way.finding == null) println("APD-22 ${task.title}/${way.name}: $problem\n${dump()}\n")
             val result = Result(task.title, way.name, clicks, keys, scrolls, typed, views, mouse.toInt(), problem == null, problem, idle.toList(), interruptions.toList())
             // Only for the pictures: what is behind a dialog that came last.
             if (trace) { interrupt(); snap("Ende"); File(dir, "labels.txt").writeText(dump()) }
@@ -260,7 +262,8 @@ class KernaufgabenTest {
         fun <T> wait(missing: String = "nicht gefunden", what: () -> T): T {
             repeat(120) { i ->
                 runCatching(what).getOrNull()?.let { return it }
-                ui.mainClock.advanceTimeBy(100); Thread.sleep(25)
+                // Real time grows after a while: the first screen of a JVM is slow on a busy build machine (~9 s in all).
+                ui.mainClock.advanceTimeBy(100); Thread.sleep(if (i < 40) 25 else 100)
                 if (i % 10 == 9) interrupt()
             }
             return runCatching(what).getOrElse { error(missing) }
