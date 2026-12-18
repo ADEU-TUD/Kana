@@ -1,6 +1,6 @@
 # Design-Arbeitsplan Kana (bis 1.0.77 „Lora“, APD)
 
-Stand: 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
+Stand: 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
 APD-17 Videoeditor; Wunsch des Hauptnutzers, nur die Editoren; die Funktionen dazu stehen im allgemeinen Arbeitsplan als
 AP-125 bis AP-130) · 13.11.2026 (APD-01 Review durchgeführt; die Pakete APD-02 bis APD-14 daraus wurden verworfen, ihre
 Nummern bleiben unbenutzt) · Lebendes Dokument: Status hier pflegen,
@@ -85,7 +85,7 @@ Gilt als Abnahme jedes Pakets. Je Bildschirm:
 
 | Abschnitt | Pakete |
 | --- | --- |
-| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☐** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
+| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☑** · **APD-25 Strg+K und Kana finden alles ☐** · **APD-26 Platz bei 1366 × 768 ☐** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
 | **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ◐** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☐** · **APD-17b Videoeditor übersichtlich ☐** |
 | **Später** (14.11.2026, Werkzeug-Analyse) | APD-18 und APD-19 seit 17.12.2026 unter *Jetzt* |
 | **Erledigt** | APD-01 Umfassendes UI-Review (13.11.2026; Pakete daraus verworfen) · Grundlage: AP-123 *Bedienelemente aus einem Guss* (allgemeiner Arbeitsplan, 1.0.71) |
@@ -168,11 +168,62 @@ unterwegs ist, bleibt ihr Platz im Bereich leer (eine Kana zur Zeit), in der Luf
 Brücken, Wege, Hand am Rahmen, jede Bewegung im Bild), `KanaFlightLookTest` (Szenen und Vorher-Vergleich unter
 `build/apd21/`, mit `KANA_FILM=1` als Einzelbilder für Videos).
 
-### APD-22 ☐ Kernaufgaben messen · M (Vorschlag A4)
+### APD-22 ☑ Kernaufgaben messen · M (Vorschlag A4)
 8 bis 10 typische Aufgaben (Brief in TU-Vorlage, Formular ausfüllen, Interview transkribieren, Literatur suchen und
 exzerpieren, Mail beantworten, PDF schwärzen …) als UI-Tests: Klicks, Tastendrücke und Wege messen, Ziel je Aufgabe;
 dazu ein Leitfaden für einen kleinen Test mit Kolleg:innen (lautes Denken, SUS). Ergebnis steuert APD-23, APD-24 und
 die Reihenfolge der offenen Pakete (A3).
+
+☑ 18.12.2026: `KernaufgabenTest` startet die ganze App im Fenster der Hauptplattform (1366 × 768 bei 150 %), wie nach
+der Installation (Einführung fertig, Kana Befehle nicht geladen, PDF und Mail eingeschaltet, wo die Aufgabe sie
+braucht), und klickt **10 Aufgaben** auf bis zu drei Wegen durch: über das **Menü**, über **Strg+K** und über **Kana**
+(Strg+L). Gezählt werden Klicks, Tasten (Kürzel, Enter), Scrollen, getippte Zeichen (getrennt), Ansichten und der
+Mausweg; dazu automatisch Schritte **ohne Wirkung** und **Unterbrechungen** (Dialoge, die sich dazwischenschieben).
+Jede Aufgabe hat ein Ziel (Schritte); Ergebnis in `build/apd22/kernaufgaben.md` und `.json`, mit `KANA_TRACE=1` ein
+Bild je Schritt. Der Test fällt durch, wenn ein Weg ohne bekannten Befund nicht mehr ans Ziel kommt – oder wenn ein
+bekannter Befund behoben ist (dann Befund streichen, Ziel neu messen). Erste Messung: `docs/KERNAUFGABEN-MESSUNG.md`;
+Leitfaden für den Test mit Kolleg:innen (lautes Denken, Einzelfrage je Aufgabe, SUS, Auswertung):
+`docs/KERNAUFGABEN-LEITFADEN.md`.
+
+**Ergebnis (25 Wege):** 22 kommen an, 3 nicht (alle über Strg+K); 12 innerhalb des Ziels. Im Ziel: Frage stellen,
+Transkription, Datei wiederfinden, Mail und Aushang über das Menü; Brief, Dienstreiseantrag, Transkription, PDF, Mail
+und Ruhigere Bewegungen über Kana. **Über dem Ziel** (10) liegen vor allem die Wege durch *Erstellen › TU Vorlagen*
+(7 statt 4 Schritte: Vorlagen erst unten auf der Seite, dann ein Vorschau-Dialog), an den Rand des Fensters
+(Literatursuche, PDF unter „Mehr“, Ruhigere Bewegungen) und über Strg+K (Enter ohne Wirkung, dann Kana). Die Befunde:
+
+1. **Strg+K findet fast nichts** (nur feste Bereiche): „Brief“ → Einstellungen › Dokumente & Logos; „Dienstreise“,
+   „transkribieren“, „schwärzen“, „ruhigere Bewegungen“, Dateinamen → „Nichts gefunden“; „Postfach“ → Chat-Modus
+   Postfach statt *Mail & Kalender*. **Enter tut dann nichts**,
+   obwohl „Kana fragen: …“ oben steht. Ohne Kana Befehle (55 MB) sucht Strg+K nicht in Kanas Karte (`AppMap`). → APD-25.
+2. **Kana ohne Sprachmodell schlägt zuerst das Falsche vor**, das Richtige steht darunter (halb verdeckt): „Literatur
+   zu Feedback suchen“ → *Automatisch nach Updates suchen* (das Thema geht nicht mit), „Mail beantworten“ →
+   *Mailserver statt Outlook*, „Aushang gestalten“ → Chat-Modus *Gestalten* (statt der Vorlage Aushang),
+   „schwärzen“ → *Helligkeit*. → APD-25.
+3. **„Kana versteht Befehle sofort“ unterbricht** bei jedem ersten Kana-Wunsch nach dem Start als Dialog (in 13 von
+   25 Wegen). → APD-23 (als Angebot in der Stelle für laufende Arbeiten statt Dialog) oder APD-25.
+4. **Platz bei 1366 × 768**: Werkzeuge unter „Mehr“ in der Seitenleiste, „Literatursuche starten“ und die TU Vorlagen
+   auf *Erstellen* liegen unter dem Bildrand; in der Gestaltung steht „Exportieren“ senkrecht (ein Buchstabe je
+   Zeile); Kana öffnet *Einstellungen › Kana* am Seitenende statt an der gesuchten Stelle. → APD-26.
+5. Ohne Schlüssel/Modell endet die Chatfrage in einer Fehlerkarte (Einrichtung öffnen, Erneut versuchen) – passt zu
+   APD-24.
+
+**Folgen für die Reihenfolge (A3):** Vor den offenen Paketen des allgemeinen Arbeitsplans zuerst **APD-25** und
+**APD-26** (kleine Eingriffe, große Wirkung auf alle Aufgaben), dann wie geplant A3, APD-19, Editoren, APD-23,
+APD-24. Nach APD-25/26 den Test erneut laufen lassen und die Messung in `docs/KERNAUFGABEN-MESSUNG.md` fortschreiben;
+den Test mit Kolleg:innen nach dem Leitfaden danach.
+
+### APD-25 ☐ Strg+K und Kana finden alles · S–M (aus APD-22)
+Strg+K sucht auch ohne Kana Befehle in Kanas Karte (`AppMap`: Einstellungen, TU Vorlagen, Werkzeuge, Modi) und in
+Dateinamen; Enter nimmt immer den obersten sichtbaren Eintrag (auch „Kana fragen“). Kanas Suche ohne Sprachmodell
+gewichtet Verben und Werkzeuge vor Wörtern aus Einstellungen („suchen“ ≠ Updates, „schwärzen“ ≠ Helligkeit, „Aushang“
+→ Vorlage). Das Angebot „Kana Befehle laden“ nicht mehr als Dialog mitten im Wunsch. Prüfung: `KernaufgabenTest`
+(Befunde 1–3 streichen, Strg+K-Wege ≤ Ziel), `CommandCorpus`-Tests bleiben grün.
+
+### APD-26 ☐ Platz bei 1366 × 768 · S (aus APD-22, Prüfmaßstab 10)
+Seitenleiste: eingeschaltete Werkzeuge ohne Scrollen erreichbar; Literatur: „Literatursuche starten“ im Bild (oder
+oben neben dem Thema); Erstellen: TU Vorlagen ohne Scrollen auffindbar (Sprungmarke oder Suche oben); Gestalten:
+Kopfzeile mit „Exportieren“ nicht gestaucht; Kana bringt die gesuchte Einstellung ins Bild. Prüfung:
+`KernaufgabenTest` (Menü-Wege ≤ Ziel), Bilder vorher/nachher.
 
 ### APD-23 ☐ Eine Stelle für laufende Arbeiten · S–M (Vorschlag A7)
 Transkription, Stapel, Downloads, Kana/Agent und Updates mit Fortschritt, Abbrechen und Fertig-Hinweis an einem Ort.

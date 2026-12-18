@@ -153,4 +153,4 @@ quellen: /desktop/src/main/resources/lizenzen/** /desktop/src/main/resources/ico
 tests: AccountsTest UpdatesTest ExtensionsTest ExtraWindowsTest ZoomTest PanelResizerTest MacClickFixTest AppShortcutsTest
 tests: NewToolsLookTest Round2EndLookTest BrowserLiveTest ConnectionsTest ServerStatusTest ProposalTest GamesAndAiNoteTest
 tests: ChatFoldersTest LoraHelpTest BedienungReviewTest HoverLookTest LoraPanelLookTest ToolsAndDrawerTest
-tests: DeviceChecksTest NothingLostTest MotionTest
+tests: DeviceChecksTest NothingLostTest MotionTest KernaufgabenTest
