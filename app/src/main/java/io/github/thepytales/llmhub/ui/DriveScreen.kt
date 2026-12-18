@@ -522,7 +522,7 @@ fun DriveScreen(c: AppContainer, onBack: () -> Unit, onOpenDoc: (String) -> Unit
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Dateien")) },
+                title = { ScreenHeading { Text(tr("Dateien")) } },
                 actions = {
                     // Details-Spalte (AP-66), on wide windows.
                     IconButton(onClick = { details = !details }) {

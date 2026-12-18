@@ -175,7 +175,7 @@ fun DocsListScreen(c: AppContainer, onBack: () -> Unit, onOpen: (String) -> Unit
     Scaffold(
         topBar = {
             TopAppBar(
-                navigationIcon = { BackButton(onBack) }, title = { Text(tr("Dokumente")) },
+                navigationIcon = { BackButton(onBack) }, title = { ScreenHeading { Text(tr("Dokumente")) } },
                 actions = {
                     TextButton(onClick = importFile) {
                         Icon(Icons.Outlined.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))

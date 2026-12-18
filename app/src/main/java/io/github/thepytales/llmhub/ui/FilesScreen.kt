@@ -217,7 +217,7 @@ fun FilesScreen(c: AppContainer, onBack: () -> Unit, onOpenDoc: (String) -> Unit
 
     Scaffold(
         topBar = {
-            TopAppBar(navigationIcon = { BackButton(onBack) }, title = { Text(tr("Dateien")) })
+            TopAppBar(navigationIcon = { BackButton(onBack) }, title = { ScreenHeading { Text(tr("Dateien")) } })
         },
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.TopCenter) {

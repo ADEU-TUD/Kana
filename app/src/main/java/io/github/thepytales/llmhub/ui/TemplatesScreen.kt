@@ -55,7 +55,7 @@ fun TemplatesScreen(c: AppContainer, onBack: () -> Unit, onUse: (Template) -> Un
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Erstellen")) },
+                title = { ScreenHeading { Text(tr("Erstellen")) } },
                 actions = {
                     IconButton(onClick = { importing = true }) { Icon(Icons.Outlined.ContentPaste, contentDescription = tr("TU Vorlagen importieren")) }
                     IconButton(enabled = own.isNotEmpty(), onClick = {

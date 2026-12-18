@@ -59,7 +59,7 @@ fun LocalSetupScreen(c: AppContainer, onBack: () -> Unit, onNavigate: (String) -
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(::later) },
-                title = { Text(tr("Alles lokal einrichten")) },
+                title = { ScreenHeading { Text(tr("Alles lokal einrichten")) } },
                 actions = { TextButton(onClick = ::later) { Text(tr("Später")) } },
             )
         },

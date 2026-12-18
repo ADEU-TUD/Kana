@@ -96,7 +96,7 @@ fun TasksScreen(c: AppContainer, onBack: () -> Unit, onEdit: (String) -> Unit, o
     val chats by c.chats.conversations.collectAsStateWithLifecycle()
     val context = LocalContext.current
     Scaffold(
-        topBar = { TopAppBar(navigationIcon = { BackButton(onBack) }, title = { Text(tr("Geplante Aufgaben")) }) },
+        topBar = { TopAppBar(navigationIcon = { BackButton(onBack) }, title = { ScreenHeading { Text(tr("Geplante Aufgaben")) } }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onEdit("new") },
@@ -265,7 +265,7 @@ fun TaskEditScreen(c: AppContainer, id: String, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(if (existing == null) tr("Neue Aufgabe") else tr("Aufgabe bearbeiten")) },
+                title = { ScreenHeading { Text(if (existing == null) tr("Neue Aufgabe") else tr("Aufgabe bearbeiten")) } },
                 actions = {
                     if (existing != null) IconButton(onClick = { showDelete = true }) { Icon(Icons.Outlined.Delete, contentDescription = tr("Löschen")) }
                     TextButton(enabled = task.name.isNotBlank() && task.prompt.isNotBlank(), onClick = { save() }) { Text(tr("Speichern")) }

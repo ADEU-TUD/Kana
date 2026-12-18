@@ -93,7 +93,7 @@ internal fun SwitchRow(title: String, subtitle: String, checked: Boolean, spot: 
 @Composable
 fun SettingsScreen(c: AppContainer, section: String?, onBack: () -> Unit, onNavigate: (String) -> Unit) {
     Scaffold(
-        topBar = { TopAppBar(navigationIcon = { BackButton(onBack) }, title = { Text(settingsTitle(section)) }) },
+        topBar = { TopAppBar(navigationIcon = { BackButton(onBack) }, title = { ScreenHeading { Text(settingsTitle(section)) } }) },
         // Kana schläft unten rechts – ein Tipp weckt sie (AP-07).
         floatingActionButton = { LoraHelperButton(c) },
     ) { pad ->

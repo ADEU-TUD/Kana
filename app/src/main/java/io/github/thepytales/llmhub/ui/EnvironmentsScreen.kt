@@ -56,7 +56,7 @@ fun EnvironmentsScreen(c: AppContainer, onBack: () -> Unit, onEdit: (String) -> 
     val envs by c.environments.items.collectAsStateWithLifecycle()
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     Scaffold(
-        topBar = { TopAppBar(navigationIcon = { BackButton(onBack) }, title = { Text(tr("Umgebungen")) }) },
+        topBar = { TopAppBar(navigationIcon = { BackButton(onBack) }, title = { ScreenHeading { Text(tr("Umgebungen")) } }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onEdit("new") },
@@ -135,7 +135,7 @@ fun EnvironmentEditScreen(c: AppContainer, id: String, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(if (existing == null) tr("Neue Umgebung") else tr("Umgebung bearbeiten")) },
+                title = { ScreenHeading { Text(if (existing == null) tr("Neue Umgebung") else tr("Umgebung bearbeiten")) } },
                 actions = {
                     if (existing != null) IconButton(onClick = { showDelete = true }) { Icon(Icons.Outlined.Delete, contentDescription = tr("Löschen")) }
                     TextButton(enabled = nameError == null, onClick = { save() }) { Text(if (existing == null) tr("Erstellen") else tr("Speichern")) }

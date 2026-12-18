@@ -86,6 +86,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -196,7 +197,7 @@ private fun TranscriptScreenBody(c: AppContainer, id: String, onBack: () -> Unit
 
     val current = tr
     if (current == null) {
-        Scaffold(topBar = { TopAppBar(navigationIcon = { BackButton(onBack) }, title = { Text(tr("Transkript")) }) }) { pad ->
+        Scaffold(topBar = { TopAppBar(navigationIcon = { BackButton(onBack) }, title = { ScreenHeading { Text(tr("Transkript")) } }) }) { pad ->
             Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
                 if (loaded) HintText(tr("Das Transkript gibt es nicht mehr."))
                 else Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -319,7 +320,7 @@ private fun TranscriptScreenBody(c: AppContainer, id: String, onBack: () -> Unit
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                     navigationIcon = { IconButton(onClick = { searching = false; query = "" }) { Icon(Icons.Outlined.Close, contentDescription = tr("Suche schließen")) } },
-                    title = {
+                    title = { ScreenHeading {
                         TextField(
                             query, { query = it; hitIndex = 0 },
                             placeholder = { Text(tr("Im Transkript suchen")) },
@@ -329,7 +330,7 @@ private fun TranscriptScreenBody(c: AppContainer, id: String, onBack: () -> Unit
                             colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent),
                             modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
                         )
-                    },
+                    } },
                     actions = {
                         Text(if (query.isBlank()) "" else if (hits.isEmpty()) "0" else "${hitIndex + 1}/${hits.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
                         IconButton(enabled = hits.isNotEmpty(), onClick = { hitIndex = (hitIndex - 1 + hits.size) % hits.size }) { Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = tr("Voriger Treffer")) }
@@ -340,7 +341,7 @@ private fun TranscriptScreenBody(c: AppContainer, id: String, onBack: () -> Unit
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                     navigationIcon = { BackButton(onBack) },
-                    title = { Text(current.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clickable { rename = true }) },
+                    title = { Text(current.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }.clickable(onClickLabel = tr("Umbenennen")) { rename = true }) },
                     actions = {
                         if (undo != null) TextButton(onClick = vm::undoLast) { Text(tr("Rückgängig")) }
                         IconButton(onClick = ::openSearch) { Icon(Icons.Outlined.Search, contentDescription = tr("Suchen (Strg+F)")) }

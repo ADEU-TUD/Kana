@@ -152,7 +152,7 @@ fun ScanScreen(c: AppContainer, onBack: () -> Unit, onNavigate: (String) -> Unit
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(if (pages.isEmpty()) tr("Scannen") else tr("Scannen · {0} Seite(n)", pages.size)) },
+                title = { ScreenHeading { Text(if (pages.isEmpty()) tr("Scannen") else tr("Scannen · {0} Seite(n)", pages.size)) } },
                 actions = {
                     if (pages.isNotEmpty() && saving == null) Spot("scan.save") {
                         Button(onClick = { saveOpen = true }) {

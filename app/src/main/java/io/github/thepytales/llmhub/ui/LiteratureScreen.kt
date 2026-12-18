@@ -102,7 +102,7 @@ fun LiteratureScreen(c: AppContainer, onBack: () -> Unit, onOpenChat: () -> Unit
     Scaffold(
         topBar = {
             Column {
-                TopAppBar(navigationIcon = { BackButton(onBack) }, title = { Text(tr("Literatur")) })
+                TopAppBar(navigationIcon = { BackButton(onBack) }, title = { ScreenHeading { Text(tr("Literatur")) } })
                 TabRow(selectedTabIndex = tab) {
                     Tab(selected = tab == TAB_SEARCH, onClick = { tab = TAB_SEARCH }, text = { Text(tr("Suche")) })
                     Tab(selected = tab == TAB_COLLECTION, onClick = { tab = TAB_COLLECTION }, text = { Text(tr("Sammlung")) })

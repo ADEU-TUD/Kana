@@ -101,7 +101,7 @@ fun ProposalScreen(c: AppContainer, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = { if (open != null) IconButton(onClick = { openId = null }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, tr("Zurück")) } else BackButton(onBack) },
-                title = { Text(open?.title ?: tr("Antrags-Werkstatt"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { ScreenHeading { Text(open?.title ?: tr("Antrags-Werkstatt"), maxLines = 1, overflow = TextOverflow.Ellipsis) } },
                 actions = { if (open == null) TextButton(onClick = { creating = true }) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.size(4.dp)); Text(tr("Neuer Antrag")) } },
             )
         },

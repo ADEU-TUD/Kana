@@ -1,6 +1,6 @@
 # Design-Arbeitsplan Kana (bis 1.0.77 „Lora“, APD)
 
-Stand: 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
+Stand: 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
 APD-17 Videoeditor; Wunsch des Hauptnutzers, nur die Editoren; die Funktionen dazu stehen im allgemeinen Arbeitsplan als
 AP-125 bis AP-130) · 13.11.2026 (APD-01 Review durchgeführt; die Pakete APD-02 bis APD-14 daraus wurden verworfen, ihre
 Nummern bleiben unbenutzt) · Lebendes Dokument: Status hier pflegen,
@@ -85,13 +85,73 @@ Gilt als Abnahme jedes Pakets. Je Bildschirm:
 
 | Abschnitt | Pakete |
 | --- | --- |
+| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐ (wartet auf Freigabe)** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☐ (wartet auf Freigabe)** · **APD-22 Kernaufgaben messen ☐** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
 | **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ◐** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☐** · **APD-17b Videoeditor übersichtlich ☐** |
-| **Später** (14.11.2026, Werkzeug-Analyse) | **APD-18 Barrierefreiheit der App (BITV) ☐** · **APD-19 Hilfe zur aktuellen Ansicht ☐** |
+| **Später** (14.11.2026, Werkzeug-Analyse) | APD-18 und APD-19 seit 17.12.2026 unter *Jetzt* |
 | **Erledigt** | APD-01 Umfassendes UI-Review (13.11.2026; Pakete daraus verworfen) · Grundlage: AP-123 *Bedienelemente aus einem Guss* (allgemeiner Arbeitsplan, 1.0.71) |
 
 ---
 
 ## Jetzt
+
+**Bedienbarkeit, Barrierefreiheit und Bewegung (Wunsch Hauptnutzer 17.12.2026)**: „Bedienbarkeit und Steigerung der
+Effizienz, Verbesserung der Nutzbarkeit“ und „Animationen aus den anderen Design- und Animations-Repos, die sinnvoll
+sind; die aus dem Unitool sind schon älter“. Grundlage ist die Vorschlagsliste vom 17.12.2026 (Claude Doc
+„Kana-Uni-App: Vorschläge zu Bedienbarkeit und Animationen“); gewählt: **A1 bis A8 und B1 bis B4 vollständig**, in
+dieser Reihenfolge, Bewegungen aber erst nach Freigabe anhand einer HTML-Vorschau (Hauptnutzer, 17.12.2026): APD-18 (A1, A2) → APD-20 (B1) und APD-21 (B2 bis B4) nach Freigabe → APD-22 (A4) → danach A3 (offene Pakete des
+allgemeinen Arbeitsplans abschließen), APD-19 (A5), die Editor-Pakete unten (A6), APD-23 (A7), APD-24 (A8).
+Aus `thepytales/Animationski` wird nichts übernommen (sächsischer Schulstoff für DokoWa), nur die Regeln für Kanas
+Auftritt (Hinsehen, Handeln, Wirkung, Reaktion; nicht zittern; ernste Anlässe ruhig). Tanzen, Pirouette, Jubel mit
+Funken und die Abschluss-Feier aus `ADEU-TUD/Design_Lehr_Lerntool` passen nicht zur Uni-App. Wegen der geplanten
+Einreichung (doppelt blind) bleiben Vergleichsseiten und Unterlagen privat.
+
+### APD-20 ◐ Bewegung aus einem Guss · S–M (Vorschläge A2, B1)
+**Befund**: Die Oberfläche bewegt sich uneinheitlich (gut 50 einzelne `tween`/`spring` mit Dauern zwischen 120 und
+950 ms, kein gemeinsamer Baustein); die Systemeinstellung „Animationen reduzieren“ (Windows, Android, macOS) beachtet
+die App nicht, nur ihren eigenen Schalter *Ruhigere Bewegungen*.
+**Ziel**: `ui/Motion.kt` mit festen Dauern (140, 220, 340, 420 ms) und einer Kurve aus dem Design-Prototyp
+(`werkzeuge/runde11_bewegung.css`: `cubic-bezier(.2,.8,.2,1)`, ohne die federnden Kurven); Übergänge für Seite, Menü,
+Karte, Liste (gestaffelt), Seitenleiste, Blatt, Schritt; ein kurzer Ring, wenn der Leuchtrahmen erscheint (dk11-puls).
+`ui/MotionPlatform.kt` je Plattform liest die Systemeinstellung; ist sie oder *Ruhigere Bewegungen* an, gleitet und
+wächst nichts mehr, Inhalte blenden nur kurz über, nichts pulsiert (WCAG 2.3.3).
+**Fertig, wenn**: alle bisherigen Übergänge über `Motion` laufen, die Systemeinstellung wirkt ohne Neustart,
+`MotionTest` grün, Filmstreifen vorher/nachher (`MotionLookTest`, `build/apd20/`) auf der Vergleichsseite.
+◐ *17.12.2026, Stufe 1*: `ui/Motion.kt`, `ui/MotionPlatform.kt` (Android: `ANIMATOR_DURATION_SCALE`; Windows:
+`SPI_GETCLIENTAREAANIMATION`; macOS: `reduceMotion`; GNOME: `enable-animations`); umgestellt: Seitenwechsel (Android
+`NavHost`, PC `appearOn`), Kanas Bereich und Blatt, Touren, Hinweise beim Tippen, KI-Hinweis, Browser, Seitenleiste,
+Einrichtung (vor und zurück), Kanas Arbeitskarte, Vorschläge „Das passt hier“ (gestaffelt), Leuchtrahmen (Ring,
+Puls nur ohne reduzierte Bewegung). *Ruhigere Bewegungen* erklärt, dass sie sich mit dem System einschaltet.
+**Wartet auf Freigabe (17.12.2026)**: Der Hauptnutzer entscheidet die Bewegungen anhand einer HTML-Vorschau
+(`kana-bewegungen-vorschau.html` in den Projektdateien: sieben Übergänge heute/neu, elf Anlässe für Kana heute/neu,
+Schalter für reduzierte Bewegung). Der Code von Stufe 1 ist deshalb wieder herausgenommen (Commit 1991669, zurück mit
+`git revert` des Commits „Bewegungen erst nach Freigabe“); nur die Systemeinstellung „Animationen reduzieren“ kam als
+Barrierefreiheit mit APD-18. Gebaut wurde in der Cloud nicht (Google Maven gesperrt).
+
+### APD-21 ☐ Kanas Bewegungen aus dem Design-Prototyp · M–L (Vorschläge B2 bis B4)
+Aus `ADEU-TUD/Design_Lehr_Lerntool` (`animationen/README.md`, Runde 11 bis 11d) in `ui/LoraFigure.kt` nachbauen, nicht
+als Lottie (Kotlin 2.0.21 und JediTerm-Schalter, siehe `CLAUDE.md`; Kana in der App hat Gegenstände und Blick):
+- **Ruhelagen und Anschlüsse** statt Überblenden: steht, schwebt, zeigt, trägt, döst; jede Bewegung beginnt und endet
+  in einer Ruhelage, nie zwei halbe Figuren übereinander; Zwischenspiele im Stehen (Blinzeln, Umschauen, Gewicht,
+  Wippen).
+- **Gesten für Anlässe**: `lauschen` (Diktat, Sprachmodus), `ausschau` (Literatur- und Dateisuche), `schulterzucken`
+  (nichts gefunden), `stutzen` (Fehler, Prüfung findet etwas), `idee` (Vorschlag), `nicken` (erledigt), `hinweisen`,
+  `zeigen`/`tippen` (Touren, Leuchtrahmen), `sprechen-erklaeren` (Sprechblase); ersetzen NOD, SHRUG, SCRATCH, POINT.
+- **Einnicken, Dösen, Aufwachen** mit den Regeln aus Runde 11d (nur am Platz, erste Eingabe weckt, vor jeder Arbeit
+  wacht sie auf, Blick folgt der Maus nicht, kleine z zeichnet die App); ersetzt SLEEP.
+**Fertig, wenn**: `LoraFigureTest` grün, Filmstreifen jeder neuen Bewegung vorher/nachher, *Ruhigere Bewegungen* lässt
+nur ruhige Gesten zu.
+
+### APD-22 ☐ Kernaufgaben messen · M (Vorschlag A4)
+8 bis 10 typische Aufgaben (Brief in TU-Vorlage, Formular ausfüllen, Interview transkribieren, Literatur suchen und
+exzerpieren, Mail beantworten, PDF schwärzen …) als UI-Tests: Klicks, Tastendrücke und Wege messen, Ziel je Aufgabe;
+dazu ein Leitfaden für einen kleinen Test mit Kolleg:innen (lautes Denken, SUS). Ergebnis steuert APD-23, APD-24 und
+die Reihenfolge der offenen Pakete (A3).
+
+### APD-23 ☐ Eine Stelle für laufende Arbeiten · S–M (Vorschlag A7)
+Transkription, Stapel, Downloads, Kana/Agent und Updates mit Fortschritt, Abbrechen und Fertig-Hinweis an einem Ort.
+
+### APD-24 ☐ Leere Zustände und Fehler einheitlich · S je Bereich (Vorschlag A8)
+Prüfmaßstab 6 in jedem Bereich mit `ErrorHelp`/`Notices` (AP-74); Kana nur, wo sie hilft.
 
 **Editoren wie Google Docs und Word (Wunsch Hauptnutzer 14.11.2026)**: „Die Office-Funktionen müssen noch flüssiger und
 intuitiver werden, wie in Google Docs und Word; die Oberfläche muss besser werden; dasselbe gilt für den Videoeditor.“
@@ -196,12 +256,22 @@ fragen (wie AP-121); Vorher/Nachher-Bilder; `VideoLayoutTest`, `VideoEaseTest`, 
 Aus der Werkzeug-Analyse (14.11.2026, vom Hauptnutzer übernommen); Reihenfolge nach den Editor-Paketen unter *Jetzt*,
 im allgemeinen Arbeitsplan nach AP-142.
 
-### APD-18 ☐ Barrierefreiheit der App selbst (BITV) · M–L (Analyse Q-09)
+### APD-18 ◐ Barrierefreiheit der App selbst (BITV) · M–L (Analyse Q-09)
 **Ziel**: Jedes Werkzeug ist vollständig mit der Tastatur bedienbar (sinnvolle Fokusreihenfolge, sichtbarer Fokus,
 Esc/Enter wie gewohnt) und mit dem Screenreader (NVDA unter Windows, TalkBack auf Android) verständlich – Beschriftungen,
 Rollen, Zustände. Kontraste aller Stile nach WCAG 2.1 AA. Für Kolleg:innen mit Einschränkungen und die Pflichten der TU.
 **Prüfmaßstab**: ein Durchgang je Werkzeug nur mit Tastatur und einer mit NVDA; automatischer Test für fehlende
 Beschriftungen und Kontraste (erweitert `AccessibilityTest`); Vorher/Nachher-Bilder des Fokus.
+◐ *17.12.2026, Stufe 1 (vorgezogen, Vorschläge A1 und A2)*: Bestand geprüft: Knöpfe nur mit Symbol sind beschriftet
+(`AccessibilityTest.iconButtonsHaveLabels`), Abschnitte und Gruppen sind Überschriften, Hinweise sind Live-Regionen,
+Tastatur und Fokus sind getestet. Behoben: **Titel jedes Bildschirms sind Überschriften** (`ScreenHeading` in
+`ui/Design.kt`, 29 Kopfleisten, dazu der Chat-Titel; NVDA springt mit H dorthin; Test
+`everyTopBarTitleIsAHeading`); **Nebentext mit 4,5 : 1 auf allen Flächen** (Claude hell 3,6 und dunkel 4,1 waren
+zu blass) und **Rahmen von Feldern mit 3 : 1** (WCAG 1.4.11; TU Dresden hell, Office dunkel, Claude, ChatGPT hell
+lagen bei 2,2 bis 2,9; nur neutrale Grautöne, keine CD-Farbe), geprüft in `UiChecksTest.textContrastInAllStyles`;
+**Systemeinstellung „Animationen reduzieren“** (Windows, Android, macOS, GNOME; `ui/MotionPlatform.kt`) wirkt wie
+*Ruhigere Bewegungen*, Leuchtrahmen pulsieren dann nicht; **Kanas Arbeitsschritt** wird angesagt (Live-Region).
+**Offen**: Durchgang mit NVDA und TalkBack am Gerät (Prüfliste), Fokusreihenfolge in den Editoren.
 
 ### APD-19 ☐ Hilfe zur aktuellen Ansicht · S–M (Analyse Q-14)
 **Ziel**: „?“ in jedem Werkzeug öffnet eine kurze, bebilderte Hilfe genau zu dieser Ansicht (offline, auch Englisch) mit

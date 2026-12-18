@@ -70,7 +70,7 @@ fun ModelsScreen(c: AppContainer, onBack: () -> Unit, onStartChat: (String) -> U
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Modelle")) },
+                title = { ScreenHeading { Text(tr("Modelle")) } },
                 actions = {
                     IconButton(onClick = { uri.openUri("https://llm.scads.ai/status/") }) {
                         Icon(Icons.Outlined.Info, contentDescription = tr("Statusseite"))

@@ -66,7 +66,7 @@ fun GamesScreen(c: AppContainer, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Lernspiele")) },
+                title = { ScreenHeading { Text(tr("Lernspiele")) } },
                 actions = { TextButton(onClick = { newGameChat() }) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.size(4.dp)); Text(tr("Neues Lernspiel")) } },
             )
         },

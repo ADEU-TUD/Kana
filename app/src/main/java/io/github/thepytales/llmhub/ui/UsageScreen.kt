@@ -87,7 +87,7 @@ fun UsageScreen(c: AppContainer, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Verbrauch")) },
+                title = { ScreenHeading { Text(tr("Verbrauch")) } },
                 actions = {
                     IconButton(onClick = { confirmReset = true }) { Icon(Icons.Outlined.DeleteOutline, contentDescription = tr("Zurücksetzen")) }
                 },

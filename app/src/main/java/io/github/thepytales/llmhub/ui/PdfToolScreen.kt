@@ -358,7 +358,7 @@ private fun PdfToolScreenBody(c: AppContainer, onBack: () -> Unit, onOpenChat: (
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("PDF-Werkzeugkasten")) },
+                title = { ScreenHeading { Text(tr("PDF-Werkzeugkasten")) } },
                 actions = {
                     Spot("pdf.open") { IconButton(onClick = pick) { Icon(Icons.Outlined.FolderOpen, contentDescription = tr("PDF öffnen")) } }
                     if (tab != null) {

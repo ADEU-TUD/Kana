@@ -63,6 +63,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
@@ -428,6 +430,8 @@ fun ChatScreen(
                     } else if (hasMessages) {
                         Row(
                             Modifier
+                                // The chat's title is the heading of the screen (APD-18).
+                                .semantics { heading() }
                                 .clip(RoundedCornerShape(50))
                                 .clickable { menuOpen = true }
                                 .padding(horizontal = 10.dp, vertical = 6.dp),

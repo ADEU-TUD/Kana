@@ -151,13 +151,13 @@ fun MailScreen(c: AppContainer, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = {
+                title = { ScreenHeading {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("Mail & Kalender"), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         Spacer(Modifier.width(14.dp))
                         Segmented(MailTab.entries.map { it to it.label }, tab, { tab = it }, Modifier.widthIn(max = 240.dp))
                     }
-                },
+                } },
                 actions = {
                     IconButton(onClick = { if (state is OutlookState.Ready) model?.let { m -> undoScope.launch { m.refresh() } } else attempt++ }) {
                         Icon(Icons.Outlined.Refresh, contentDescription = tr("Neu laden"))

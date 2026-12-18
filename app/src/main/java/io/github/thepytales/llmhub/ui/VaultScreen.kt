@@ -69,7 +69,7 @@ fun VaultScreen(c: AppContainer, onBack: () -> Unit, onOpenChat: (String) -> Uni
         topBar = {
             TopAppBar(
                 navigationIcon = { BackButton(onBack) },
-                title = { Text(tr("Tresor")) },
+                title = { ScreenHeading { Text(tr("Tresor")) } },
                 actions = {
                     if (state == VaultStore.State.UNLOCKED) {
                         IconButton(onClick = { c.vault.lock() }) { Icon(Icons.Outlined.Lock, contentDescription = tr("Tresor sperren")) }
