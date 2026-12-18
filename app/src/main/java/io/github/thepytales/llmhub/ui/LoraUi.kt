@@ -158,7 +158,7 @@ fun WorkingCard(
                     }
                     AnimatedContent(
                         targetState = step ?: tr("Bereitet die Antwort vor …"),
-                        transitionSpec = { (fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 3 }) togetherWith fadeOut(tween(150)) },
+                        transitionSpec = { (fadeIn(Motion.enter(Motion.SHORT)) + slideInVertically(Motion.move(Motion.SHORT)) { it / 3 }) togetherWith fadeOut(Motion.exit()) },
                         label = "step",
                     ) { text ->
                         Text(
@@ -269,8 +269,9 @@ internal fun LoraHome(ideas: List<LoraIdea>, typing: Boolean, loraHeight: Dp, mo
     var touches by remember { mutableIntStateOf(0) }
     LaunchedEffect(typing, touches) {
         if (typing && sleeping) {
+            // She wakes up and then takes notes (APD-21).
             sleeping = false
-            director.play(LoraAction.WAVE)
+            director.play(LoraAction.WAKE)
         }
         if (!typing) {
             delay(LORA_SLEEP_AFTER_MS)
@@ -280,8 +281,9 @@ internal fun LoraHome(ideas: List<LoraIdea>, typing: Boolean, loraHeight: Dp, mo
     fun nextIdea() {
         touches++
         if (sleeping) {
+            // Woken: she starts up and stretches (the director wakes her first, APD-21).
             sleeping = false
-            director.play(LoraAction.WAVE)
+            director.play(LoraAction.STRETCH)
         } else {
             director.play(LoraAction.EUREKA)
             index++
@@ -311,8 +313,8 @@ internal fun LoraHome(ideas: List<LoraIdea>, typing: Boolean, loraHeight: Dp, mo
                     onClickLabel = tr("Kana fragen"),
                 ) {
                     touches++
+                    director.play(if (sleeping) LoraAction.STRETCH else LoraAction.WAVE)
                     sleeping = false
-                    director.play(LoraAction.WAVE)
                     onTap()
                 },
             label = tr("Kana, das Maskottchen der App"),
@@ -357,7 +359,7 @@ private fun IdeaBubble(ideas: List<LoraIdea>, index: Int, enabled: Boolean, onUs
             ) {
                 AnimatedContent(
                     targetState = index,
-                    transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(180)) using SizeTransform(clip = false) },
+                    transitionSpec = { fadeIn(Motion.enter(Motion.SHORT)) togetherWith fadeOut(Motion.exit()) using SizeTransform(clip = false) },
                     modifier = Modifier.weight(1f, fill = false),
                     label = "idea",
                 ) { i ->
