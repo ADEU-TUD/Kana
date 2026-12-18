@@ -61,11 +61,16 @@ enum class LoraAction(val periodMs: Long) {
     MAIL(5000), CALENDAR(5200), PAINT(5600), LOCK(4400), SLIDES(5600), SHEET(5000), TRANSLATE(4400), HIGHLIGHT(4800), FOLDER(4400),
 
     // On the start page.
-    WAVE(2800), LOOK(5200), SLEEP(6000), STRETCH(4200), WATER(5400),
+    WAVE(2800), LOOK(5200), SLEEP(3200), STRETCH(3750), WATER(5400),
 
     // Moods and reactions (AP-36): flying to a place, just being there, nodding, cheering, shrugging, scratching the
     // head, pointing the way.
-    FLY(900), IDLE(6000), NOD(2400), CHEER(2600), SHRUG(2600), SCRATCH(2800), POINT(2400),
+    FLY(900), IDLE(8400), NOD(2450), CHEER(2600), SHRUG(3100), SCRATCH(3400), POINT(2400),
+
+    // Gestures of the design kit (APD-21, LoraGestures.kt): listening with a hand at her ear, looking out with a hand
+    // above her eyes, talking in her speech bubble, dozing off and waking up (SLEEP is the doze itself). The keyframed
+    // ones last as long as their gesture plus whole breaths of 1.2 s, so they end in the pose the next one starts in.
+    LISTEN(3350), LOOKOUT(4100), EXPLAIN(1800), DOZE_OFF(3000), WAKE(1500),
 }
 
 /** While the agent works: every research activity in turn, starting with walking. */
@@ -107,7 +112,15 @@ internal const val LORA_BLEND_MS = 500L
  * One moment of Kana: the [action] at [phase] (0..1) of its round, [elapsedMs] since it began; while [blend] < 1 Kana
  * still moves out of [previous] (which may be the same action when it repeats).
  */
-internal data class LoraFrame(val action: LoraAction, val phase: Float, val elapsedMs: Long, val previous: LoraAction?, val blend: Float)
+internal data class LoraFrame(
+    val action: LoraAction,
+    val phase: Float,
+    val elapsedMs: Long,
+    val previous: LoraAction?,
+    val blend: Float,
+    /** [previous] ran to its end (it was not cut short by a tap or a hint). */
+    val joined: Boolean = false,
+)
 
 /**
  * Decides what Kana does: the [sequence] in turn, an action that fits what is going on ([hint], e.g. the web search
@@ -129,6 +142,10 @@ class LoraDirector internal constructor(
     private var hintEvery = 3
     private var hintFresh = false
     private var hintPick = 0
+    /** What comes next before the sequence and the hints: the rest of a chain from [play], sleep after dozing off. */
+    private val queue = ArrayDeque<LoraAction>()
+    /** The current action began when the previous one had run to its end. */
+    private var joined = false
 
     /** Actions that fit what is going on; one of them every [every] rounds (1: only these), the first one soon. */
     fun hint(actions: List<LoraAction>, every: Int = 3) {
@@ -140,24 +157,33 @@ class LoraDirector internal constructor(
         hintEvery = every.coerceAtLeast(1)
     }
 
-    /** Starts [action] at once. */
-    fun play(action: LoraAction) {
-        if (LoraMotion.allows(action)) switch(action, now)
+    /** Starts [action] at once, then the rest of [then] one after the other (APD-21: a chain like idea, point, nod). */
+    fun play(action: LoraAction, vararg then: LoraAction) {
+        if (!LoraMotion.allows(action)) return
+        queue.clear()
+        then.filterTo(queue) { LoraMotion.allows(it) }
+        joined = false
+        switch(action, now)
     }
 
     internal fun frame(timeMs: Long): LoraFrame {
         now = timeMs
         var elapsed = timeMs - startedAt
-        val early = hintFresh && current !in hint && elapsed >= minDwellMs
+        // Waking up is never cut short (APD-21).
+        val early = hintFresh && current !in hint && current != LoraAction.WAKE && elapsed >= minDwellMs
         if (elapsed >= current.periodMs || early) {
+            joined = !early
+            // A new hint goes before what was still waiting (sleep after dozing off, the rest of a chain).
+            if (early) queue.clear()
             switch(next(), timeMs)
             elapsed = 0
         }
         val blend = if (previous == null) 1f else (elapsed / LORA_BLEND_MS.toFloat()).coerceIn(0f, 1f)
-        return LoraFrame(current, (elapsed.toFloat() / current.periodMs).coerceIn(0f, 1f), elapsed, previous.takeIf { blend < 1f }, blend)
+        return LoraFrame(current, (elapsed.toFloat() / current.periodMs).coerceIn(0f, 1f), elapsed, previous.takeIf { blend < 1f }, blend, joined)
     }
 
     private fun next(): LoraAction {
+        queue.removeFirstOrNull()?.let { return it }
         slots++
         val useHint = hint.isNotEmpty() && (hintFresh || slots % hintEvery == 0)
         hintFresh = false
@@ -174,9 +200,18 @@ class LoraDirector internal constructor(
         return current
     }
 
+    /**
+     * Starts [action]. The rules for dozing (APD-21): Kana dozes off ([LoraAction.DOZE_OFF]) before she sleeps, and
+     * wakes up ([LoraAction.WAKE]) before she does anything else.
+     */
     private fun switch(action: LoraAction, timeMs: Long) {
+        val next = when {
+            action == LoraAction.SLEEP && current !in DOZING -> { queue.addFirst(LoraAction.SLEEP); LoraAction.DOZE_OFF }
+            current in DOZING && action !in DOZING && action != LoraAction.WAKE -> { queue.addFirst(action); LoraAction.WAKE }
+            else -> action
+        }
         previous = current
-        current = action
+        current = next
         startedAt = timeMs
     }
 }
@@ -186,7 +221,7 @@ internal fun loraHint(tool: String?, thinking: Boolean): List<LoraAction> = when
     tool == null -> if (thinking) listOf(LoraAction.THINK, LoraAction.PUZZLE, LoraAction.EUREKA) else emptyList()
     tool == "web_search" || tool == "news_search" -> listOf(LoraAction.SEARCH, LoraAction.RADAR, LoraAction.TELESCOPE, LoraAction.BINOCULARS)
     "literature" in tool || tool.startsWith("zotero") || tool == "format_bibliography" || tool == "journal_new_articles" ->
-        listOf(LoraAction.BOOKS, LoraAction.CARDS, LoraAction.SHELF, LoraAction.READ)
+        listOf(LoraAction.BOOKS, LoraAction.CARDS, LoraAction.SHELF, LoraAction.READ, LoraAction.LOOKOUT)
     tool == "check_references" || tool == "check_accessibility" -> listOf(LoraAction.HIGHLIGHT, LoraAction.MICROSCOPE)
     tool == "run_javascript" -> listOf(LoraAction.FLASK, LoraAction.ABACUS, LoraAction.CHART)
     tool == "create_chart" -> listOf(LoraAction.CHART)
@@ -205,7 +240,7 @@ internal fun loraHint(tool: String?, thinking: Boolean): List<LoraAction> = when
     tool == "save_logo" || tool == "create_design" || tool == "update_design" -> listOf(LoraAction.PAINT)
     tool == "read_document" || tool == "reply_to_comment" -> listOf(LoraAction.HIGHLIGHT, LoraAction.READ)
     tool.startsWith("read_") || tool == "fetch_url" -> listOf(LoraAction.READ, LoraAction.MICROSCOPE)
-    tool.startsWith("search_") || tool.startsWith("list_") -> listOf(LoraAction.DIG, LoraAction.NET, LoraAction.SEARCH)
+    tool.startsWith("search_") || tool.startsWith("list_") -> listOf(LoraAction.LOOKOUT, LoraAction.DIG, LoraAction.NET, LoraAction.SEARCH)
     tool == "transcribe_local_file" -> listOf(LoraAction.HEADPHONES, LoraAction.NOTES)
     tool == "remember" -> listOf(LoraAction.NOTES)
     tool == "create_document" -> listOf(LoraAction.TYPE, LoraAction.NOTES, LoraAction.SLIDES)
@@ -221,6 +256,12 @@ internal val LORA_TAP_REACTIONS = listOf(LoraAction.WAVE, LoraAction.TWIRL, Lora
 private val GAZE_ACTIONS = setOf(LoraAction.LOOK, LoraAction.IDLE, LoraAction.WAVE, LoraAction.NOD)
 
 internal val LORA_MOODS = listOf(LoraAction.FLY, LoraAction.IDLE, LoraAction.NOD, LoraAction.CHEER, LoraAction.SHRUG, LoraAction.SCRATCH, LoraAction.POINT)
+
+/** Gestures for single occasions (APD-21): listening (voice mode), looking out (a search), talking, falling asleep and waking. */
+internal val LORA_GESTURES = listOf(LoraAction.LISTEN, LoraAction.LOOKOUT, LoraAction.EXPLAIN, LoraAction.DOZE_OFF, LoraAction.WAKE)
+
+/** Dozing off or asleep: the director wakes her ([LoraAction.WAKE]) before anything else. */
+private val DOZING = setOf(LoraAction.SLEEP, LoraAction.DOZE_OFF)
 
 internal data class LoraColors(
     val body: Color,
@@ -530,7 +571,7 @@ private fun talk(s: Float): LoraMouth = when ((s * 6.5f).toInt() % 4) {
 }
 
 /** Kana's posture during [a] at phase [p] (0..1) and [s] seconds. */
-internal fun loraPose(a: LoraAction, p: Float, s: Float): LoraPose = when (a) {
+internal fun loraPose(a: LoraAction, p: Float, s: Float): LoraPose = gesturePose(a, p * a.periodMs) ?: when (a) {
     LoraAction.WALK -> {
         // Strolls to one side, turns round, across to the other side and home – at an even pace, seen from three
         // quarters (her face stays broad). Her feet take the steps (drawLora), her arms swing against them: the near
@@ -769,26 +810,6 @@ internal fun loraPose(a: LoraAction, p: Float, s: Float): LoraPose = when (a) {
         hop = 1.6f + 0.7f * wave(s, 1.1f), squash = 1.04f, legs = 0.35f * wave(s, 1.1f), armL = 160f + 6 * wave(s, 1.1f), armR = 150f - 6 * wave(s, 1.1f),
         tilt = 1.5f * wave(s, 0.7f), lookY = -0.2f, glow = 1.35f, eyes = LoraEyes.HAPPY, mouth = LoraMouth.GRIN,
     )
-    LoraAction.IDLE -> {
-        // Just there: breathes, shifts her weight from one foot to the other, looks around and once up at her own star.
-        val shift = wave(p, 1f)
-        val star = bump(p, 0.62f, 0.68f, 0.8f, 0.86f)
-        val rock = arc(p, 0.3f, 0.42f)
-        LoraPose(
-            sway = 0.9f * shift, tilt = 1.6f * shift + 1.2f * wave(s, 0.2f), lookX = mix(0.45f * wave(s, 0.11f), 0.12f, star),
-            lookY = mix(-0.1f + 0.15f * wave(s, 0.07f), -0.95f, star), glow = 1 + 0.3f * star,
-            armL = 10 + 3 * wave(s, 0.3f) + 6 * rock, armR = 10 - 3 * wave(s, 0.3f) + 6 * rock, hop = 0.6f * rock,
-            eyes = if (star > 0.6f) LoraEyes.HAPPY else LoraEyes.OPEN,
-        )
-    }
-    LoraAction.NOD -> {
-        // Two nods with the whole body, smiling.
-        val nod = arc(p, 0.08f, 0.28f) + arc(p, 0.34f, 0.54f)
-        LoraPose(
-            lookY = 0.75f * nod - 0.1f, tilt = 1.5f * nod, squash = 1 - 0.05f * nod, armL = 12f + 4 * nod, armR = 12f + 4 * nod,
-            eyes = if (nod > 0.3f) LoraEyes.HAPPY else LoraEyes.OPEN, mouth = if (p in 0.06f..0.62f) LoraMouth.GRIN else LoraMouth.SMILE,
-        )
-    }
     LoraAction.CHEER -> {
         // Crouches and jumps with both arms up – twice, the second jump smaller –, kicking her legs; confetti falls.
         val jump = arc(p, 0.1f, 0.42f) + 0.6f * arc(p, 0.5f, 0.74f)
@@ -799,36 +820,6 @@ internal fun loraPose(a: LoraAction, p: Float, s: Float): LoraPose = when (a) {
             legs = 0.45f * wave(s, 2.2f) * minOf(1f, jump * 2),
             armL = mix(14f, 158f + 10 * wave(s, 2f), up), armR = mix(14f, 158f - 10 * wave(s, 2f), up),
             eyes = LoraEyes.HAPPY, mouth = LoraMouth.GRIN,
-        )
-    }
-    LoraAction.SHRUG -> {
-        // Nothing found: shoulders up – and once more –, palms out, the head tilted; a question mark above.
-        val up = bump(p, 0.08f, 0.2f, 0.7f, 0.82f)
-        val again = arc(p, 0.36f, 0.5f)
-        LoraPose(
-            tilt = -6 * up, sway = 0.8f * up, armL = mix(12f, 64f + 8 * again, up), armR = mix(12f, 64f + 8 * again, up),
-            squash = 1 + 0.03f * up + 0.02f * again, lookX = -0.3f * up, lookY = -0.3f * up,
-            mouth = if (up > 0.5f) LoraMouth.FLAT else LoraMouth.SMILE,
-        )
-    }
-    LoraAction.SCRATCH -> {
-        // Something went wrong: scratches her head and shuffles a foot, a drop of sweat.
-        val up = bump(p, 0.06f, 0.16f, 0.74f, 0.86f)
-        LoraPose(
-            tilt = 4 * up, sway = -0.7f * up, reachR = Offset(10.5f, -20f + 0.7f * wave(s, 3f)), reachRW = up, lookX = -0.3f * up, lookY = -0.5f * up,
-            legs = 0.28f * maxOf(0f, wave(s, 1.4f)) * up, armL = 12f + 8 * up,
-            eyes = if (up > 0.5f) LoraEyes.FOCUS else LoraEyes.OPEN,
-            mouth = when { up > 0.5f -> LoraMouth.FLAT; p > 0.86f -> LoraMouth.OOH; else -> LoraMouth.SMILE },
-        )
-    }
-    LoraAction.POINT -> {
-        // Points the way – to where she leads –, with a small hop and a nudge of the arm: there!
-        val out = ramp(p, 0.06f, 0.18f) * (1 - ramp(p, 0.84f, 0.96f))
-        LoraPose(
-            armR = mix(12f, 92f + 3 * wave(s, 1.2f) + 7 * arc(p, 0.42f, 0.54f), out), armL = 12f + 10 * out, tilt = 3 * out, sway = 1.2f * out,
-            turn = 18 * out, lookX = 0.9f * out, lookY = -0.1f,
-            hop = arc(p, 0.06f, 0.22f) * 1.4f, squash = 1 - 0.06f * arc(p, 0f, 0.08f),
-            eyes = LoraEyes.HAPPY, mouth = if (out > 0.5f) LoraMouth.GRIN else LoraMouth.SMILE,
         )
     }
     LoraAction.JUGGLE -> {
@@ -967,18 +958,6 @@ internal fun loraPose(a: LoraAction, p: Float, s: Float): LoraPose = when (a) {
             reachR = reachFor(0f, 8 * crouch, Offset(12.4f + 1.2f * wave(s, 2.4f), 7.4f - 1.3f * wave(s, 2.4f))), reachRW = crouch * (1 - lift),
             eyes = when { lift > 0.5f -> LoraEyes.HAPPY; find > 0.5f -> LoraEyes.WIDE; crouch > 0.5f -> LoraEyes.FOCUS; else -> LoraEyes.OPEN },
             mouth = when { lift > 0.5f -> LoraMouth.GRIN; find > 0.5f -> LoraMouth.OOH; crouch > 0.5f -> LoraMouth.TONGUE; else -> LoraMouth.SMILE },
-        )
-    }
-    LoraAction.EUREKA -> {
-        // An idea: a start, a crouch, a jump with one arm up – the light bulb is on.
-        val jump = arc(p, 0.2f, 0.45f)
-        val raise = ramp(p, 0.12f, 0.22f)
-        LoraPose(
-            hop = jump * 5, lookX = 0.2f, lookY = -1f + 0.5f * ramp(p, 0.5f, 0.7f),
-            armL = mix(14f, 50f, raise), armR = mix(14f, 165f, raise),
-            squash = 1 - 0.1f * arc(p, 0.1f, 0.22f) + 0.04f * jump, glow = 1.4f,
-            eyes = when { p < 0.1f -> LoraEyes.WIDE; p < 0.5f -> LoraEyes.SPARKLE; else -> LoraEyes.HAPPY },
-            mouth = when { p < 0.12f -> LoraMouth.OOH; p < 0.45f -> LoraMouth.OPEN; else -> LoraMouth.GRIN },
         )
     }
     LoraAction.BOOKS -> {
@@ -1169,28 +1148,6 @@ internal fun loraPose(a: LoraAction, p: Float, s: Float): LoraPose = when (a) {
             eyes = if (spot > 0.5f) LoraEyes.WIDE else LoraEyes.OPEN, mouth = if (spot > 0.5f) LoraMouth.OOH else LoraMouth.SMILE,
         )
     }
-    LoraAction.SLEEP -> {
-        // Asleep on her feet: slow deep breaths, the head sinking with each, a small snore.
-        val breath = wave(s, 0.22f)
-        LoraPose(
-            tilt = -7f + 1.2f * breath, sway = -0.6f, lookY = 0.45f - 0.15f * breath, armL = 6f - 2 * breath, armR = 6f - 2 * breath,
-            squash = 0.93f + 0.035f * breath, glow = 0.3f,
-            eyes = LoraEyes.CLOSED, mouth = if (breath > 0.55f) LoraMouth.OOH else LoraMouth.NONE,
-        )
-    }
-    LoraAction.STRETCH -> {
-        // Reaches up on tiptoes with a yawn, then shakes it off.
-        val up = bump(p, 0.06f, 0.24f, 0.5f, 0.62f)
-        val yawn = bump(p, 0.12f, 0.22f, 0.42f, 0.5f)
-        val shake = bump(p, 0.62f, 0.66f, 0.8f, 0.86f)
-        LoraPose(
-            squash = 1 + 0.08f * up, hop = 0.8f * up, tilt = 3 * up * wave(s, 0.5f) + 7 * shake * wave(s, 3f), lookY = -0.6f * up,
-            sway = 0.8f * up * wave(s, 0.5f),
-            armL = mix(14f, 172f, up) + 12 * shake * wave(s, 3f), armR = mix(14f, 172f, up) - 12 * shake * wave(s, 3f),
-            eyes = when { yawn > 0.3f || up > 0.6f -> LoraEyes.CLOSED; shake > 0.5f -> LoraEyes.HAPPY; p in 0.5f..0.64f -> LoraEyes.SOFT; else -> LoraEyes.OPEN },
-            mouth = when { yawn > 0.3f -> LoraMouth.OPEN; shake > 0.5f -> LoraMouth.GRIN; else -> LoraMouth.SMILE },
-        )
-    }
     LoraAction.WATER -> {
         // Waters the little plant, which grows and blooms – and is delighted with it.
         val reach = ramp(p, 0.04f, 0.12f) * (1 - ramp(p, 0.56f, 0.64f))
@@ -1204,12 +1161,18 @@ internal fun loraPose(a: LoraAction, p: Float, s: Float): LoraPose = when (a) {
             mouth = if (admire > 0.5f) LoraMouth.GRIN else LoraMouth.SMILE,
         )
     }
+    // The gestures of LoraGestures.kt, already answered by gesturePose.
+    else -> LoraPose()
 }
 
-/** Kana's pose in [frame] at [s] seconds: blended out of the previous action, with a small hop into the new one. */
+/**
+ * Kana's pose in [frame] at [s] seconds: blended out of the previous action, with a small hop into the new one. After a
+ * gesture that ran to its end, the next gesture follows on without either (both meet in the same pose, APD-21).
+ */
 private fun posed(frame: LoraFrame, s: Float): LoraPose {
     val now = loraPose(frame.action, frame.phase, s)
     val prev = frame.previous ?: return now
+    if (frame.joined && prev in SEAMLESS_ACTIONS && frame.action in SEAMLESS_ACTIONS) return now
     // The arms start gently, swing a little past their new place and settle.
     val mixed = lerp(loraPose(prev, 1f, s), now, ease(frame.blend), overshoot(ease(frame.blend)))
     return if (prev == frame.action) mixed else mixed.copy(hop = mixed.hop + 1.8f * sin(PI * frame.blend).toFloat())
@@ -1645,7 +1608,7 @@ private fun DrawScope.drawScene(action: LoraAction, p: Float, s: Float, a: Float
             }
         }
         LoraAction.SHRUG -> {
-            val up = bump(p, 0.1f, 0.22f, 0.7f, 0.82f)
+            val up = shrugUp(p * LoraAction.SHRUG.periodMs)
             if (up > 0f) {
                 val q = Offset(g.cx + 9f * u, g.top - 5f * u)
                 val col = c.line.fade(a * up)
@@ -1660,7 +1623,7 @@ private fun DrawScope.drawScene(action: LoraAction, p: Float, s: Float, a: Float
             }
         }
         LoraAction.SCRATCH -> {
-            val up = bump(p, 0.1f, 0.2f, 0.74f, 0.86f)
+            val up = puzzledHand(p * LoraAction.SCRATCH.periodMs)
             if (up > 0f) {
                 val d = Offset(g.cx - 10.6f * u, g.top + 3f * u + 2.4f * u * ((p * 3f) % 1f))
                 val drop = Path().apply {
@@ -2284,7 +2247,7 @@ private fun DrawScope.drawHeld(
             if (p > 0.6f && p < 0.9f) star(Offset(tl.x + w + 0.6f * u, tl.y - 0.4f * u), 0.9f * u, c.spark.fade(a))
         }
         LoraAction.POINT -> {
-            val out = ramp(p, 0.04f, 0.16f) * (1 - ramp(p, 0.84f, 0.96f))
+            val out = pointOutReach(p * LoraAction.POINT.periodMs)
             if (out > 0f) star(Offset(handR.x + 2.2f * u, handR.y), (0.8f + 0.25f * wave(s, 1.4f)) * u * out, c.spark.fade(a))
         }
         LoraAction.TYPE -> {
@@ -2472,9 +2435,10 @@ private fun DrawScope.drawHeld(
             }
         }
         LoraAction.EUREKA -> {
-            val appear = ramp(p, 0.08f, 0.2f)
+            // The bulb lights up with the star (APD-21) and goes out when she lowers her arm.
+            val appear = IDEA_LIGHT(p * LoraAction.EUREKA.periodMs)
             if (appear > 0f) {
-                val flicker = if (p < 0.2f && ((p * 60).toInt() % 2 == 0)) 0.35f else 1f
+                val flicker = if (p * LoraAction.EUREKA.periodMs < 300f && ((p * 60).toInt() % 2 == 0)) 0.35f else 1f
                 val bulb = Offset(cx, top - 12.5f * u)
                 val lit = a * appear * flicker
                 drawCircle(c.spark.fade(lit * 0.22f), 5 * u, bulb)
@@ -2768,8 +2732,10 @@ private fun DrawScope.drawHeld(
                 )
             }
         }
-        LoraAction.SLEEP -> {
+        LoraAction.SLEEP, LoraAction.DOZE_OFF, LoraAction.WAKE -> {
+            val zs = dozeZs(action, p)
             for (i in 0..2) {
+                if (zs <= 0f) break
                 val k = (s * 0.35f + i / 3f) % 1f
                 val z = (0.8f + k * 0.9f) * u
                 val center = Offset(cx + 7 * u + k * 7 * u, top - 1 * u - k * 9 * u)
@@ -2777,7 +2743,7 @@ private fun DrawScope.drawHeld(
                     moveTo(center.x - z, center.y - z); lineTo(center.x + z, center.y - z)
                     lineTo(center.x - z, center.y + z); lineTo(center.x + z, center.y + z)
                 }
-                drawPath(path, c.line.fade(a * sin(PI * k).toFloat()), style = Stroke(0.55f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(path, c.line.fade(a * zs * sin(PI * k).toFloat()), style = Stroke(0.55f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
         LoraAction.TELESCOPE -> upright(g) {
@@ -3320,8 +3286,10 @@ internal fun DrawScope.drawLoraFace(frame: LoraFrame, timeMs: Long, c: LoraColor
                 )
             }
         }
-        LoraAction.SLEEP -> {
+        LoraAction.SLEEP, LoraAction.DOZE_OFF, LoraAction.WAKE -> {
+            val zs = dozeZs(frame.action, frame.phase)
             for (i in 0..2) {
+                if (zs <= 0f) break
                 val k = (s * 0.35f + i / 3f) % 1f
                 // They rise beside the antenna and stay inside a round button (not out over its edge).
                 val z = (0.8f + k * 0.6f) * u
@@ -3330,7 +3298,7 @@ internal fun DrawScope.drawLoraFace(frame: LoraFrame, timeMs: Long, c: LoraColor
                     moveTo(center.x - z, center.y - z); lineTo(center.x + z, center.y - z)
                     lineTo(center.x - z, center.y + z); lineTo(center.x + z, center.y + z)
                 }
-                drawPath(path, c.line.fade(sin(PI * k).toFloat()), style = Stroke(0.6f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(path, c.line.fade(zs * sin(PI * k).toFloat()), style = Stroke(0.6f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
         }
         else -> Unit

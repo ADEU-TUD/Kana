@@ -697,7 +697,15 @@ private fun PanelHeader(status: String, busy: Boolean, canReset: Boolean, onRese
             contentAlignment = Alignment.Center,
         ) {
             val director = rememberLoraDirector(sequence = listOf(LoraAction.LOOK, LoraAction.IDLE), start = LoraAction.WAVE, minDwellMs = 400)
-            LaunchedEffect(busy, LoraHelper.moodTick) { director.play(if (busy) LoraAction.SEARCH else LoraHelper.mood ?: LoraAction.WAVE) }
+            LaunchedEffect(busy, LoraHelper.moodTick) {
+                // With an answer: her reaction first, then she talks in her bubble (APD-21).
+                val mood = LoraHelper.mood
+                when {
+                    busy -> director.play(LoraAction.SEARCH)
+                    mood != null -> director.play(mood, LoraAction.EXPLAIN)
+                    else -> director.play(LoraAction.WAVE)
+                }
+            }
             LoraFigure(Modifier.size(60.dp, 42.dp), label = tr("Kana"), director = director, hint = if (busy) listOf(LoraAction.SEARCH, LoraAction.BINOCULARS) else emptyList(), hintEvery = 1)
         }
         Spacer(Modifier.width(12.dp))

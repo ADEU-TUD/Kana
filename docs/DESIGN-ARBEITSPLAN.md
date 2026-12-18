@@ -126,7 +126,7 @@ Puls nur ohne reduzierte Bewegung). *Ruhigere Bewegungen* erklärt, dass sie sic
 Stufe 1 (Commit 1991669) kommt damit zurück; die Systemeinstellung kam schon mit APD-18 (#109). Getestet wird über den
 PR-Check auf GitHub (in der Cloud ist Google Maven gesperrt).
 
-### APD-21 ☐ Kanas Bewegungen aus dem Design-Prototyp · M–L (Vorschläge B2 bis B4)
+### APD-21 ◐ Kanas Bewegungen aus dem Design-Prototyp · M–L (Vorschläge B2 bis B4)
 Aus `ADEU-TUD/Design_Lehr_Lerntool` (`animationen/README.md`, Runde 11 bis 11d) in `ui/LoraFigure.kt` nachbauen, nicht
 als Lottie (Kotlin 2.0.21 und JediTerm-Schalter, siehe `CLAUDE.md`; Kana in der App hat Gegenstände und Blick):
 - **Ruhelagen und Anschlüsse** statt Überblenden: steht, schwebt, zeigt, trägt, döst; jede Bewegung beginnt und endet
@@ -139,6 +139,19 @@ als Lottie (Kotlin 2.0.21 und JediTerm-Schalter, siehe `CLAUDE.md`; Kana in der 
   wacht sie auf, Blick folgt der Maus nicht, kleine z zeichnet die App); ersetzt SLEEP.
 **Fertig, wenn**: `LoraFigureTest` grün, Filmstreifen jeder neuen Bewegung vorher/nachher, *Ruhigere Bewegungen* lässt
 nur ruhige Gesten zu.
+◐ *18.12.2026, Stufe 1* (freigegeben anhand der HTML-Vorschau `kana-bewegungen-vorschau.html`, die zugleich der
+Vorher/Nachher-Vergleich ist): `ui/LoraGestures.kt` mit Schlüsselbildern und Kurven wie in `bewegungen.js`
+(`track`, `Steps`, `springs` für Sprünge). Neu gezeichnet: IDLE (Stehen mit Blinzeln, Umschauen, Gewicht, Wippen),
+NOD (nicken), SHRUG (schulterzucken), SCRATCH (stutzen), POINT (hinweisen), EUREKA (idee, die Glühbirne geht mit dem
+Stern an und aus), STRETCH (strecken), SLEEP (dösen); neue Aktionen LISTEN (lauschen, Sprachmodus), LOOKOUT
+(ausschau, Literatur- und Dateisuche), EXPLAIN (sprechen-erklaeren und sprechen-ueberlegt, nach jeder Antwort im
+Bereich von Kana), DOZE_OFF (einnicken) und WAKE (aufwachen). Die Gesten beginnen und enden im Stehen und dauern die
+Geste plus ganze Atemzüge; läuft eine zu Ende, schließt die nächste ohne Überblenden an (`SEAMLESS_ACTIONS`,
+`LoraFrame.joined`). `LoraDirector.play` nimmt Ketten (Antwort: Reaktion, dann Sprechen); vor dem Schlafen nickt sie
+ein, vor allem anderen wacht sie auf, Aufwachen wird nie abgeschnitten; ein Tipp auf die schlafende Kana der
+Startseite: aufwachen und strecken. Die Gesten springen kaum und sind alle „ruhig“ (*Ruhigere Bewegungen* lässt sie
+zu). Offen für Stufe 2: Ruhelagen in der Luft (schwebt, zeigt, trägt) beim Flug zu einer Stelle, `zeigen`/`tippen`
+für Touren und Leuchtrahmen.
 
 ### APD-22 ☐ Kernaufgaben messen · M (Vorschlag A4)
 8 bis 10 typische Aufgaben (Brief in TU-Vorlage, Formular ausfüllen, Interview transkribieren, Literatur suchen und

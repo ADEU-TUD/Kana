@@ -17,6 +17,15 @@ import io.github.thepytales.llmhub.ui.WORKING_SEQUENCE
 import io.github.thepytales.llmhub.ui.HOME_SEQUENCE
 import io.github.thepytales.llmhub.ui.LORA_TAP_REACTIONS
 import io.github.thepytales.llmhub.ui.LORA_MOODS
+import io.github.thepytales.llmhub.ui.LORA_GESTURES
+import io.github.thepytales.llmhub.ui.LoraPose
+import io.github.thepytales.llmhub.ui.SEAMLESS_ACTIONS
+import io.github.thepytales.llmhub.ui.DOZE
+import io.github.thepytales.llmhub.ui.gesturePose
+import io.github.thepytales.llmhub.ui.loraPose
+import io.github.thepytales.llmhub.ui.track
+import io.github.thepytales.llmhub.ui.springs
+import io.github.thepytales.llmhub.ui.Jump
 import io.github.thepytales.llmhub.ui.drawLora
 import io.github.thepytales.llmhub.ui.loraHint
 import java.awt.image.BufferedImage
@@ -106,18 +115,83 @@ class LoraFigureTest {
         val d = director(HOME_SEQUENCE, LoraAction.LOOK, dwell = 600)
         d.frame(0)
         d.hint(listOf(LoraAction.SLEEP), every = 1)
-        val actions = d.run(0, 40_000).filter { it.first >= 700 }.map { it.second.action }.toSet()
-        assertEquals(setOf(LoraAction.SLEEP), actions, "schläft durch")
-        // Waking up: without the hint the sequence comes back.
+        val actions = d.run(0, 40_000).filter { it.first >= 700 }.map { it.second.action }
+        // She dozes off first (APD-21), then sleeps through.
+        assertEquals(listOf(LoraAction.DOZE_OFF, LoraAction.SLEEP), actions.distinctConsecutive(), "nickt ein und schläft durch")
+        // Waking up: without the hint the sequence comes back, after she has woken up.
         d.hint(emptyList())
-        val later = d.run(40_016, 60_000).map { it.second.action }.toSet()
-        assertTrue(later.any { it != LoraAction.SLEEP }, "wacht wieder auf")
+        val later = d.run(40_016, 60_000).map { it.second.action }.distinctConsecutive()
+        assertEquals(LoraAction.WAKE, later.first { it != LoraAction.SLEEP }, "wacht zuerst auf")
+        assertTrue(later.any { it !in setOf(LoraAction.SLEEP, LoraAction.WAKE) }, "wacht wieder auf")
+    }
+
+    @Test
+    fun dozingRulesAndChains() {
+        // A sleep that is played starts with dozing off; anything played while she dozes starts with waking up.
+        val d = director(HOME_SEQUENCE, LoraAction.LOOK)
+        d.frame(0)
+        d.play(LoraAction.SLEEP)
+        assertEquals(LoraAction.DOZE_OFF, d.frame(16).action, "nickt erst ein")
+        assertEquals(LoraAction.SLEEP, d.frame(16 + LoraAction.DOZE_OFF.periodMs + 16).action, "dann döst sie")
+        d.play(LoraAction.WAVE)
+        val wake = d.frame(LoraAction.DOZE_OFF.periodMs + 100)
+        assertEquals(LoraAction.WAKE, wake.action, "wacht zuerst auf")
+        assertEquals(LoraAction.WAVE, d.frame(LoraAction.DOZE_OFF.periodMs + 100 + LoraAction.WAKE.periodMs + 16).action, "winkt danach")
+        // A chain plays one after the other and the later ones join on without a blend.
+        val e = director(HOME_SEQUENCE, LoraAction.LOOK)
+        e.frame(0)
+        e.play(LoraAction.EUREKA, LoraAction.POINT, LoraAction.NOD)
+        var t = 16L
+        assertEquals(LoraAction.EUREKA, e.frame(t).action)
+        t += LoraAction.EUREKA.periodMs
+        val point = e.frame(t)
+        assertEquals(LoraAction.POINT, point.action, "dann zeigt sie")
+        assertTrue(point.joined, "schließt an")
+        t += LoraAction.POINT.periodMs
+        assertEquals(LoraAction.NOD, e.frame(t).action, "dann nickt sie")
+        assertTrue(e.frame(t + LoraAction.NOD.periodMs).action in HOME_SEQUENCE, "danach der Ablauf")
+    }
+
+    @Test
+    fun gesturesMeetInTheRestPose() {
+        // Every seamless action starts and ends in the standing pose, or in the dozing pose for sleep (APD-21).
+        val stand = LoraPose()
+        fun close(a: LoraPose, b: LoraPose, what: String) {
+            val tol = 0.05f
+            listOf(
+                a.hop to b.hop, a.tilt to b.tilt, a.sway to b.sway, a.turn to b.turn, a.lookX to b.lookX, a.lookY to b.lookY,
+                a.armL to b.armL, a.armR to b.armR, a.squash to b.squash, a.glow to b.glow, a.reachRW to b.reachRW, a.legs to b.legs,
+            ).forEachIndexed { i, (x, y) -> assertTrue(kotlin.math.abs(x - y) <= tol * maxOf(1f, kotlin.math.abs(y)), "$what: Wert $i ist $x statt $y") }
+        }
+        for (a in SEAMLESS_ACTIONS) {
+            val start = if (a == LoraAction.SLEEP || a == LoraAction.WAKE) DOZE else stand
+            val end = if (a == LoraAction.SLEEP || a == LoraAction.DOZE_OFF) DOZE else stand
+            close(gesturePose(a, 0f)!!, start, "$a am Anfang")
+            close(gesturePose(a, a.periodMs.toFloat())!!, end, "$a am Ende")
+            assertEquals(gesturePose(a, 0.25f * a.periodMs), loraPose(a, 0.25f, 3f), "$a kommt aus den Schlüsselbildern")
+        }
+        assertEquals(null, gesturePose(LoraAction.READ, 100f), "die übrigen Aktionen wie bisher")
+    }
+
+    @Test
+    fun keyframeTracks() {
+        val k = track("0 0, 100 1 lin, 300 -1 out")
+        assertEquals(0f, k(-5f))
+        assertEquals(0.5f, k(50f), 1e-4f)
+        assertEquals(1f, k(100f), 1e-4f)
+        assertEquals(-1f, k(1000f))
+        // Squash around a jump: down before taking off, up in the air, back to rest at the end.
+        val sq = springs(listOf(Jump(200f, 4f, 300f)))
+        assertEquals(1f, sq(0f))
+        assertTrue(sq(175f) < 0.95f, "in die Knie")
+        assertTrue(sq(350f) > 1f, "gestreckt in der Luft")
+        assertEquals(1f, sq(2000f), 1e-4f)
     }
 
     @Test
     fun hintsForTools() {
         assertEquals(listOf(LoraAction.SEARCH, LoraAction.RADAR, LoraAction.TELESCOPE, LoraAction.BINOCULARS), loraHint("web_search", false))
-        assertEquals(listOf(LoraAction.BOOKS, LoraAction.CARDS, LoraAction.SHELF, LoraAction.READ), loraHint("search_literature", false))
+        assertEquals(listOf(LoraAction.BOOKS, LoraAction.CARDS, LoraAction.SHELF, LoraAction.READ, LoraAction.LOOKOUT), loraHint("search_literature", false))
         assertEquals(listOf(LoraAction.HIGHLIGHT, LoraAction.READ), loraHint("read_document", false))
         assertEquals(listOf(LoraAction.READ, LoraAction.MICROSCOPE), loraHint("read_file", false))
         assertEquals(listOf(LoraAction.FLASK, LoraAction.ABACUS, LoraAction.CHART), loraHint("run_javascript", false))
@@ -126,14 +200,14 @@ class LoraFigureTest {
         assertEquals(listOf(LoraAction.CALENDAR), loraHint("create_calendar_event", false))
         assertEquals(listOf(LoraAction.SHEET, LoraAction.TYPE), loraHint("set_excel_cells", false))
         assertEquals(listOf(LoraAction.STAMP, LoraAction.STAPLER), loraHint("fill_pdf", false))
-        assertEquals(listOf(LoraAction.DIG, LoraAction.NET, LoraAction.SEARCH), loraHint("search_knowledge", false))
+        assertEquals(listOf(LoraAction.LOOKOUT, LoraAction.DIG, LoraAction.NET, LoraAction.SEARCH), loraHint("search_knowledge", false))
         assertEquals(listOf(LoraAction.HEADPHONES, LoraAction.NOTES), loraHint("transcribe_local_file", false))
         assertEquals(listOf(LoraAction.CHART), loraHint("create_chart", false))
         assertEquals(listOf(LoraAction.THINK, LoraAction.PUZZLE, LoraAction.EUREKA), loraHint(null, true))
         assertEquals(emptyList(), loraHint(null, false))
         assertEquals(emptyList(), loraHint("unbekanntes_werkzeug", false))
         // Every action shows up somewhere: while working, on the start page or as a reaction to a tap.
-        val used = WORKING_SEQUENCE + HOME_SEQUENCE + LORA_TAP_REACTIONS + LORA_MOODS + LoraAction.SLEEP
+        val used = WORKING_SEQUENCE + HOME_SEQUENCE + LORA_TAP_REACTIONS + LORA_MOODS + LORA_GESTURES + LoraAction.SLEEP
         assertEquals(LoraAction.entries.toSet(), used.toSet(), "ungenutzte Aktionen")
     }
 

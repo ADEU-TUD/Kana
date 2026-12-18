@@ -269,8 +269,9 @@ internal fun LoraHome(ideas: List<LoraIdea>, typing: Boolean, loraHeight: Dp, mo
     var touches by remember { mutableIntStateOf(0) }
     LaunchedEffect(typing, touches) {
         if (typing && sleeping) {
+            // She wakes up and then takes notes (APD-21).
             sleeping = false
-            director.play(LoraAction.WAVE)
+            director.play(LoraAction.WAKE)
         }
         if (!typing) {
             delay(LORA_SLEEP_AFTER_MS)
@@ -280,8 +281,9 @@ internal fun LoraHome(ideas: List<LoraIdea>, typing: Boolean, loraHeight: Dp, mo
     fun nextIdea() {
         touches++
         if (sleeping) {
+            // Woken: she starts up and stretches (the director wakes her first, APD-21).
             sleeping = false
-            director.play(LoraAction.WAVE)
+            director.play(LoraAction.STRETCH)
         } else {
             director.play(LoraAction.EUREKA)
             index++
@@ -311,8 +313,8 @@ internal fun LoraHome(ideas: List<LoraIdea>, typing: Boolean, loraHeight: Dp, mo
                     onClickLabel = tr("Kana fragen"),
                 ) {
                     touches++
+                    director.play(if (sleeping) LoraAction.STRETCH else LoraAction.WAVE)
                     sleeping = false
-                    director.play(LoraAction.WAVE)
                     onTap()
                 },
             label = tr("Kana, das Maskottchen der App"),

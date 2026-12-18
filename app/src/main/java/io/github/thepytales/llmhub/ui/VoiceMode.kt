@@ -248,11 +248,11 @@ fun VoiceModeDialog(c: AppContainer, vm: ChatViewModel, platform: ChatPlatform, 
                 Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
                     if (phase == VoicePhase.WORKING && !hideLora) LoraFigure(Modifier.size(width = 190.dp, height = 133.dp), label = tr("Kana bei der Arbeit"))
                     else VoiceOrb(phase, level, Modifier.fillMaxSize())
-                    // Listening: Kana nods along at the edge of the orb (AP-36).
+                    // Listening: Kana holds a hand to her ear and nods along at the edge of the orb (AP-36, APD-21).
                     if (phase == VoicePhase.LISTENING && !hideLora) {
                         LoraFigure(
                             Modifier.align(Alignment.BottomEnd).size(64.dp, 45.dp), label = tr("Kana hört zu"),
-                            director = rememberLoraDirector(sequence = listOf(LoraAction.NOD, LoraAction.IDLE), start = LoraAction.NOD),
+                            director = rememberLoraDirector(sequence = listOf(LoraAction.LISTEN, LoraAction.NOD), start = LoraAction.LISTEN),
                         )
                     }
                 }
