@@ -93,7 +93,7 @@ quellen: agent/** ui/Lora*.kt data/Lora*.kt data/Memory.kt data/CommandModel.kt 
 quellen: ui/CommandModelPrompt.kt ui/Spotlight.kt ui/QuestionCard.kt ui/Approvals.kt ui/AgentProtocol.kt ui/EvidenceCard.kt
 quellen: ui/MemoryUi.kt ui/BatchScreen.kt ui/CheckDialogs.kt ui/FieldAssist*.kt /app/src/main/resources/befehle/**
 quellen: desktop/LoraLayout.kt
-tests: Lora*Test Command*Test MemoryTest WorkingMemoryTest DryRunTest ProposalTest ModesAndQuestionsTest ErrorHelpTest
+tests: Lora*Test KanaFlightLookTest Command*Test MemoryTest WorkingMemoryTest DryRunTest ProposalTest ModesAndQuestionsTest ErrorHelpTest
 tests: HarnessTest ToolsTest ToolsAndDrawerTest BatchTest RolesTest EvidenceAndExcerptTest KnowledgeAndBackupTest
 tests: ProjectsAndSuggestionsTest GamesAndAiNoteTest FolderAskTest LiveApiTest
 
@@ -153,4 +153,4 @@ quellen: /desktop/src/main/resources/lizenzen/** /desktop/src/main/resources/ico
 tests: AccountsTest UpdatesTest ExtensionsTest ExtraWindowsTest ZoomTest PanelResizerTest MacClickFixTest AppShortcutsTest
 tests: NewToolsLookTest Round2EndLookTest BrowserLiveTest ConnectionsTest ServerStatusTest ProposalTest GamesAndAiNoteTest
 tests: ChatFoldersTest LoraHelpTest BedienungReviewTest HoverLookTest LoraPanelLookTest ToolsAndDrawerTest
-tests: DeviceChecksTest NothingLostTest MotionTest
+tests: DeviceChecksTest NothingLostTest MotionTest KernaufgabenTest

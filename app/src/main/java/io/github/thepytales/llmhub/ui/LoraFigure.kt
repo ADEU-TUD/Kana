@@ -71,6 +71,12 @@ enum class LoraAction(val periodMs: Long) {
     // above her eyes, talking in her speech bubble, dozing off and waking up (SLEEP is the doze itself). The keyframed
     // ones last as long as their gesture plus whole breaths of 1.2 s, so they end in the pose the next one starts in.
     LISTEN(3350), LOOKOUT(4100), EXPLAIN(1800), DOZE_OFF(3000), WAKE(1500),
+
+    // In the air (APD-21, stage 2): the rest poses hovering, pointing at a place (with taps and a look at you) and
+    // carrying something, and the movements between them – taking off, flying, flying home, flying to a place to point
+    // at it, stretching out the arm and taking it back, tapping, taking hold and bringing.
+    HOVER(3200), TAKE_OFF(1400), FLIGHT(1250), FLY_HOME(1500), FLY_TO_POINT(1500), POINT_ON(800), POINTING(8800), TAP(900),
+    POINT_OFF(750), GRAB(900), CARRY(3200), BRING(1200),
 }
 
 /** While the agent works: every research activity in turn, starting with walking. */
@@ -157,9 +163,13 @@ class LoraDirector internal constructor(
         hintEvery = every.coerceAtLeast(1)
     }
 
-    /** Starts [action] at once, then the rest of [then] one after the other (APD-21: a chain like idea, point, nod). */
+    /**
+     * Starts [action] at once, then the rest of [then] one after the other (APD-21: a chain like idea, point, nod). Sleep
+     * waits while she is in the air: hovering, pointing or carrying, she stays awake.
+     */
     fun play(action: LoraAction, vararg then: LoraAction) {
         if (!LoraMotion.allows(action)) return
+        if (action == LoraAction.SLEEP && restAfter(current) !in GROUNDED) return
         queue.clear()
         then.filterTo(queue) { LoraMotion.allows(it) }
         joined = false
@@ -169,8 +179,8 @@ class LoraDirector internal constructor(
     internal fun frame(timeMs: Long): LoraFrame {
         now = timeMs
         var elapsed = timeMs - startedAt
-        // Waking up is never cut short (APD-21).
-        val early = hintFresh && current !in hint && current != LoraAction.WAKE && elapsed >= minDwellMs
+        // Waking up and the ways into and out of the air are never cut short (APD-21).
+        val early = hintFresh && current !in hint && current !in UNCUT && elapsed >= minDwellMs
         if (elapsed >= current.periodMs || early) {
             joined = !early
             // A new hint goes before what was still waiting (sleep after dozing off, the rest of a chain).
@@ -201,14 +211,16 @@ class LoraDirector internal constructor(
     }
 
     /**
-     * Starts [action]. The rules for dozing (APD-21): Kana dozes off ([LoraAction.DOZE_OFF]) before she sleeps, and
-     * wakes up ([LoraAction.WAKE]) before she does anything else.
+     * Starts [action]. Every movement begins in the rest pose the one before ended in (APD-21): when they differ, the
+     * movements between them come first – she dozes off ([LoraAction.DOZE_OFF]) before she sleeps, wakes up
+     * ([LoraAction.WAKE]) before she does anything else, takes off before she hovers and lands before she stands.
      */
     private fun switch(action: LoraAction, timeMs: Long) {
-        val next = when {
-            action == LoraAction.SLEEP && current !in DOZING -> { queue.addFirst(LoraAction.SLEEP); LoraAction.DOZE_OFF }
-            current in DOZING && action !in DOZING && action != LoraAction.WAKE -> { queue.addFirst(action); LoraAction.WAKE }
-            else -> action
+        val steps = if (action in TRANSITIONS) emptyList() else bridge(restAfter(current), restBefore(action))
+        val next = if (steps.isEmpty()) action else {
+            queue.addFirst(action)
+            for (step in steps.drop(1).asReversed()) queue.addFirst(step)
+            steps.first()
         }
         previous = current
         current = next
@@ -260,8 +272,20 @@ internal val LORA_MOODS = listOf(LoraAction.FLY, LoraAction.IDLE, LoraAction.NOD
 /** Gestures for single occasions (APD-21): listening (voice mode), looking out (a search), talking, falling asleep and waking. */
 internal val LORA_GESTURES = listOf(LoraAction.LISTEN, LoraAction.LOOKOUT, LoraAction.EXPLAIN, LoraAction.DOZE_OFF, LoraAction.WAKE)
 
-/** Dozing off or asleep: the director wakes her ([LoraAction.WAKE]) before anything else. */
-private val DOZING = setOf(LoraAction.SLEEP, LoraAction.DOZE_OFF)
+/**
+ * In the air (APD-21, stage 2): hovering, pointing at a place and carrying, with the ways between them. ui/LoraFlight
+ * flies them over the app; the director bridges between them like everywhere else.
+ */
+internal val LORA_AIR = listOf(
+    LoraAction.HOVER, LoraAction.TAKE_OFF, LoraAction.FLIGHT, LoraAction.FLY_HOME, LoraAction.FLY_TO_POINT, LoraAction.POINT_ON,
+    LoraAction.POINTING, LoraAction.TAP, LoraAction.POINT_OFF, LoraAction.GRAB, LoraAction.CARRY, LoraAction.BRING,
+)
+
+/** Movements that are never cut short by a new hint: waking up and every way into or out of the air. */
+private val UNCUT = TRANSITIONS - LoraAction.DOZE_OFF
+
+/** The rest poses on the ground (only there she nods off). */
+private val GROUNDED = setOf(LoraRest.STAND, LoraRest.ASLEEP)
 
 internal data class LoraColors(
     val body: Color,
@@ -1978,6 +2002,12 @@ private fun DrawScope.drawHeld(
     val cx = g.cx
     val top = g.top
     val bottom = g.bottom
+    if (!front) loraLoad(action, p * action.periodMs).takeIf { it > 0f }?.let { load ->
+        // What she carries (APD-21, stage 2): a card with the question, held above her; once let go, it stays and fades.
+        val held = action != LoraAction.BRING || p * action.periodMs < BRING_MARK
+        val at = if (held) Offset((handL.x + handR.x) / 2, minOf(handL.y, handR.y) - 5.5f * u) else Offset(cx + LOAD_AT.x * u, bottom + LOAD_AT.y * u)
+        drawLoad(at, u, c, a * load)
+    }
     if (front) {
         when (action) {
             LoraAction.TYPE -> {
@@ -2760,6 +2790,21 @@ private fun DrawScope.drawHeld(
     }
 }
 
+/** The card Kana carries above her head (APD-21, stage 2): a note with three lines and a star, [at] its middle. */
+private fun DrawScope.drawLoad(at: Offset, u: Float, c: LoraColors, a: Float) {
+    val w = 20f * u
+    val h = 10f * u
+    val tl = Offset(at.x - w / 2, at.y - h / 2)
+    drawRoundRect(c.shadow.fade(a), Offset(tl.x + 0.5f * u, tl.y + 0.7f * u), Size(w, h), CornerRadius(1.1f * u))
+    drawRoundRect(Ivory.fade(a), tl, Size(w, h), CornerRadius(1.1f * u))
+    drawRoundRect(c.body.fade(a * 0.9f), tl, Size(w, h), CornerRadius(1.1f * u), style = Stroke(0.4f * u))
+    for (i in 0..2) {
+        val y = tl.y + (2.6f + 2.2f * i) * u
+        drawLine(c.body.fade(a * (if (i == 0) 0.85f else 0.45f)), Offset(tl.x + 2.4f * u, y), Offset(tl.x + w - (if (i == 2) 7.5f else 2.6f) * u, y), 0.9f * u, StrokeCap.Round)
+    }
+    star(Offset(tl.x + w - 3.4f * u, tl.y + h - 2.6f * u), 1.5f * u, c.spark.fade(a))
+}
+
 /** Music notes rising on both sides of Kana ([speed] rounds per second). */
 private fun DrawScope.notes(s: Float, a: Float, cx: Float, top: Float, g: LoraGeo, c: LoraColors, speed: Float) {
     val u = g.u
@@ -3074,10 +3119,15 @@ internal fun DrawScope.drawLora(frame: LoraFrame, timeMs: Long, c: LoraColors, g
     if (prev != null && outA > 0f) drawScene(prev, 1f, s, outA, g, c)
     drawScene(frame.action, frame.phase, s, inA, g, c)
 
-    // Shadow on the ground, soft at the rim, smaller while hopping.
+    // Shadow on the ground, soft at the rim, smaller while hopping; none while she hovers in the air (APD-21).
     val shadowW = bw * (1f - hop / (14 * u)).coerceAtLeast(0.4f) * 1.06f
-    drawOval(c.shadow.fade(0.5f), Offset(cx - shadowW / 2, ground - 1.1f * u), Size(shadowW, 2.2f * u))
-    drawOval(c.shadow, Offset(cx - shadowW * 0.39f, ground - 0.8f * u), Size(shadowW * 0.78f, 1.6f * u))
+    val grounded = loraShadow(frame.action, frame.phase * frame.action.periodMs).let { now ->
+        if (prev == null) now else mix(loraShadow(prev, prev.periodMs.toFloat()), now, b)
+    }
+    if (grounded > 0f) {
+        drawOval(c.shadow.fade(0.5f * grounded), Offset(cx - shadowW / 2, ground - 1.1f * u), Size(shadowW, 2.2f * u))
+        drawOval(c.shadow.fade(grounded), Offset(cx - shadowW * 0.39f, ground - 0.8f * u), Size(shadowW * 0.78f, 1.6f * u))
+    }
 
     // Legs with little boots. On the ground the feet stay put (the knees give, she rises on her toes), while walking
     // they take steps, in the air the legs hang.

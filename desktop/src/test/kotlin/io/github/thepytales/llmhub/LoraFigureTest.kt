@@ -18,9 +18,21 @@ import io.github.thepytales.llmhub.ui.HOME_SEQUENCE
 import io.github.thepytales.llmhub.ui.LORA_TAP_REACTIONS
 import io.github.thepytales.llmhub.ui.LORA_MOODS
 import io.github.thepytales.llmhub.ui.LORA_GESTURES
+import io.github.thepytales.llmhub.ui.LORA_AIR
+import io.github.thepytales.llmhub.ui.LoraRest
+import io.github.thepytales.llmhub.ui.POINT_HAND
+import io.github.thepytales.llmhub.ui.POINT_REST
+import io.github.thepytales.llmhub.ui.TRANSITIONS
+import io.github.thepytales.llmhub.ui.bridge
+import io.github.thepytales.llmhub.ui.loraArc
+import io.github.thepytales.llmhub.ui.loraHandOnStage
+import io.github.thepytales.llmhub.ui.loraShadow
+import io.github.thepytales.llmhub.ui.loraWay
+import io.github.thepytales.llmhub.ui.pointingSpot
+import io.github.thepytales.llmhub.ui.restAfter
+import io.github.thepytales.llmhub.ui.restBefore
 import io.github.thepytales.llmhub.ui.LoraPose
 import io.github.thepytales.llmhub.ui.SEAMLESS_ACTIONS
-import io.github.thepytales.llmhub.ui.DOZE
 import io.github.thepytales.llmhub.ui.gesturePose
 import io.github.thepytales.llmhub.ui.loraPose
 import io.github.thepytales.llmhub.ui.track
@@ -154,8 +166,8 @@ class LoraFigureTest {
 
     @Test
     fun gesturesMeetInTheRestPose() {
-        // Every seamless action starts and ends in the standing pose, or in the dozing pose for sleep (APD-21).
-        val stand = LoraPose()
+        // Every seamless action starts in the rest pose it is listed with and ends in its other one (APD-21): standing,
+        // dozing, and since stage 2 hovering, pointing and carrying in the air.
         fun close(a: LoraPose, b: LoraPose, what: String) {
             val tol = 0.05f
             listOf(
@@ -164,13 +176,66 @@ class LoraFigureTest {
             ).forEachIndexed { i, (x, y) -> assertTrue(kotlin.math.abs(x - y) <= tol * maxOf(1f, kotlin.math.abs(y)), "$what: Wert $i ist $x statt $y") }
         }
         for (a in SEAMLESS_ACTIONS) {
-            val start = if (a == LoraAction.SLEEP || a == LoraAction.WAKE) DOZE else stand
-            val end = if (a == LoraAction.SLEEP || a == LoraAction.DOZE_OFF) DOZE else stand
+            val start = restBefore(a).pose
+            val end = restAfter(a).pose
             close(gesturePose(a, 0f)!!, start, "$a am Anfang")
             close(gesturePose(a, a.periodMs.toFloat())!!, end, "$a am Ende")
             assertEquals(gesturePose(a, 0.25f * a.periodMs), loraPose(a, 0.25f, 3f), "$a kommt aus den Schlüsselbildern")
         }
         assertEquals(null, gesturePose(LoraAction.READ, 100f), "die übrigen Aktionen wie bisher")
+    }
+
+    @Test
+    fun inTheAirEveryMoveStartsWhereTheLastEnded() {
+        // The director puts the missing movements between two rest poses (APD-21, stage 2).
+        assertEquals(listOf(LoraAction.TAKE_OFF, LoraAction.POINT_ON), bridge(LoraRest.STAND, LoraRest.POINT))
+        assertEquals(listOf(LoraAction.POINT_OFF, LoraAction.FLY_HOME), bridge(LoraRest.POINT, LoraRest.STAND))
+        assertEquals(listOf(LoraAction.BRING, LoraAction.FLY_HOME, LoraAction.DOZE_OFF), bridge(LoraRest.CARRY, LoraRest.ASLEEP))
+        assertEquals(emptyList(), bridge(LoraRest.HOVER, LoraRest.HOVER))
+        for (a in TRANSITIONS) assertTrue(restBefore(a) != restAfter(a), "$a führt von einer Ruhelage in eine andere")
+        val d = director(HOME_SEQUENCE, LoraAction.LOOK)
+        d.frame(0)
+        d.play(LoraAction.POINTING)
+        var t = 16L
+        val seen = ArrayList<LoraAction>()
+        while (t < 20_000) { seen += d.frame(t).action; t += 16 }
+        val order = seen.distinctConsecutive()
+        assertEquals(listOf(LoraAction.TAKE_OFF, LoraAction.POINT_ON, LoraAction.POINTING, LoraAction.POINT_OFF, LoraAction.FLY_HOME), order.take(5), "hin, zeigen, zurück")
+        // Each one began in the rest pose the one before ended in.
+        order.zipWithNext().forEach { (a, b) -> assertEquals(restAfter(a), restBefore(b), "$a → $b") }
+        // In the air she does not nod off.
+        val e = director(HOME_SEQUENCE, LoraAction.LOOK)
+        e.frame(0)
+        e.play(LoraAction.CARRY)
+        e.frame(16)
+        e.play(LoraAction.SLEEP)
+        assertEquals(LoraAction.TAKE_OFF, e.frame(32).action, "bleibt wach")
+        // Ways: from the start to the goal; no shadow while hovering.
+        for (a in listOf(LoraAction.TAKE_OFF, LoraAction.FLIGHT, LoraAction.FLY_HOME, LoraAction.FLY_TO_POINT, LoraAction.BRING)) {
+            assertEquals(0f, loraWay(a, 0f)!!, 1e-4f)
+            assertEquals(1f, loraWay(a, a.periodMs.toFloat())!!, 1e-3f, "$a kommt an")
+            assertEquals(0f, loraArc(a, a.periodMs.toFloat()), 1e-3f)
+        }
+        assertNull(loraWay(LoraAction.POINTING, 100f))
+        assertEquals(0f, loraShadow(LoraAction.HOVER, 500f))
+        assertEquals(1f, loraShadow(LoraAction.FLY_HOME, 1500f), 1e-4f)
+    }
+
+    @Test
+    fun pointingPutsTheHandOnThePlace() {
+        val unit = 2f
+        val hand = loraHandOnStage(POINT_REST, POINT_HAND)
+        // Room on the left: she hovers there and faces right, her hand at the middle of the left edge.
+        val place = androidx.compose.ui.geometry.Rect(400f, 300f, 600f, 340f)
+        val (ground, mirror) = pointingSpot(place, unit, 4f, 1200f)
+        assertTrue(!mirror)
+        assertEquals(396f, ground.x + hand.x * unit, 0.01f)
+        assertEquals(320f, ground.y + hand.y * unit, 0.01f)
+        // At the left edge of the screen: on the right of it, facing left.
+        val atEdge = androidx.compose.ui.geometry.Rect(0f, 100f, 260f, 140f)
+        val (g2, m2) = pointingSpot(atEdge, unit, 4f, 1200f)
+        assertTrue(m2)
+        assertEquals(264f, g2.x - hand.x * unit, 0.01f)
     }
 
     @Test
@@ -207,7 +272,7 @@ class LoraFigureTest {
         assertEquals(emptyList(), loraHint(null, false))
         assertEquals(emptyList(), loraHint("unbekanntes_werkzeug", false))
         // Every action shows up somewhere: while working, on the start page or as a reaction to a tap.
-        val used = WORKING_SEQUENCE + HOME_SEQUENCE + LORA_TAP_REACTIONS + LORA_MOODS + LORA_GESTURES + LoraAction.SLEEP
+        val used = WORKING_SEQUENCE + HOME_SEQUENCE + LORA_TAP_REACTIONS + LORA_MOODS + LORA_GESTURES + LORA_AIR + LoraAction.SLEEP
         assertEquals(LoraAction.entries.toSet(), used.toSet(), "ungenutzte Aktionen")
     }
 
@@ -225,8 +290,11 @@ class LoraFigureTest {
                     labels += "$action bei $t ms ($w×$h)"
                     t += 90
                 }
-                // Moving in from every other action (half blended), early and late in the round.
+                // Moving in from every other action (half blended), early and late in the round. The director never blends
+                // between the air and the ground: there the movements between the rest poses come first (APD-21, stage 2).
                 for (other in LoraAction.entries) {
+                    val airy = restAfter(other) !in GROUND || restBefore(action) !in GROUND
+                    if (airy && restAfter(other) != restBefore(action)) continue
                     for (phase in listOf(0.05f, 0.5f)) {
                         frames += Triple(LoraFrame(action, phase, (phase * action.periodMs).toLong(), other, 0.5f), 3_300L, w to h)
                         labels += "$other → $action ($w×$h)"
@@ -241,6 +309,8 @@ class LoraFigureTest {
         sheet(light, "build/lora.png")
         sheet(dark, "build/lora-dark.png")
     }
+
+    private val GROUND = setOf(LoraRest.STAND, LoraRest.ASLEEP)
 
     /** Some of Kana is painted, nothing touches the border of the canvas. */
     private fun check(img: BufferedImage, what: String) {

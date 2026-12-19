@@ -10,7 +10,8 @@ import kotlin.math.sin
 
 /*
  * Kana's gestures and rest poses as keyframes (APD-21, B2 to B4): nodding, shrugging, being puzzled, an idea, pointing
- * something out, listening, looking out, explaining, standing with small interludes, dozing off, dozing and waking up.
+ * something out, listening, looking out, explaining, standing with small interludes, dozing off, dozing and waking up;
+ * since stage 2 also hovering, pointing at a place and carrying in the air, and the ways between them.
  *
  * Ported from the movements of the design kit (Design_Lehr_Lerntool, werkzeuge/kana_lottie/bewegungen.js, round 11 of
  * 10.12.2026 and round 11d of 11.12.2026), which the main user approved on 18.12.2026 after the preview
@@ -463,14 +464,408 @@ internal fun dozeZs(action: LoraAction, p: Float): Float = when (action) {
     else -> 0f
 }
 
+// ------------------------------------------------------------------------------------------------ In the air (stage 2)
+
+/*
+ * The rest poses in the air (APD-21, stage 2; round 11 of the design kit): Kana hovers, hovers and points at a place,
+ * or hovers and carries something above her. Every movement begins in one rest pose and ends in one ([restBefore],
+ * [restAfter]); [LoraDirector] puts the missing step in between ([bridge]), so two halves of a figure never meet.
+ * Movements with a way ([loraWay], [loraArc]) contain only the pose: the place on screen comes from the app (ui/LoraFlight).
+ */
+
+/** Hovering: up in the air, arms a little open, the star brighter. */
+internal val HOVER_REST = LoraPose(hop = 9f, armL = 34f, armR = 34f, squash = 1.02f, glow = 1.25f, lookY = -0.05f)
+
+/** The hand while pointing: to the right and down, at the height of her feet (units from the bottom of her body). */
+internal val POINT_HAND = Offset(19.6f, -1.4f)
+
+/** Hovering and pointing at a place to her right, her eyes on it. */
+internal val POINT_REST = LoraPose(
+    hop = 9f, squash = 1.02f, glow = 1.25f, tilt = 8f, sway = 1.2f, turn = 22f, lookX = 0.9f, lookY = 0.5f,
+    reachR = POINT_HAND, reachRW = 1f, armL = 24f, armR = 80f, mouth = LoraMouth.OPEN,
+)
+
+/** The hands while carrying: beside and above her shoulders. */
+internal val CARRY_LEFT = Offset(-14.4f, -15.2f)
+internal val CARRY_RIGHT = Offset(14.4f, -15.2f)
+
+/** Hovering with something held above her in both hands, looking up at it. */
+internal val CARRY_REST = LoraPose(
+    hop = 9f, squash = 0.985f, glow = 1.3f, lookY = -0.3f, reachL = CARRY_LEFT, reachLW = 1f, reachR = CARRY_RIGHT, reachRW = 1f,
+    armL = 150f, armR = 150f,
+)
+
+/** The hand stretched ahead in flight. */
+private val AHEAD = Offset(19.4f, -10.5f)
+
+private fun mixO(a: Offset, b: Offset, k: Float) = Offset(blendF(a.x, b.x, k), blendF(a.y, b.y, k))
+
+/** Hovering on the spot: rises and sinks gently, the legs dangle after (schweben). */
+internal fun hoverPose(t: Float): LoraPose {
+    val a = breath(t, 1600f)
+    return HOVER_REST.copy(hop = 9 + 0.9f * a, squash = 1.02f + 0.012f * sinMs(t, 1600f), legs = 0.2f * sinMs(t, 1600f), armL = 34 - 5 * a, armR = 34 - 5 * a)
+}
+
+/** Pointing while hovering; the hand stays on the place while she rises and sinks (zeigen). */
+private fun pointStillPose(t: Float): LoraPose {
+    val a = breath(t, 1600f)
+    return POINT_REST.copy(hop = 9 + 0.7f * a, reachR = Offset(POINT_HAND.x, POINT_HAND.y + 0.7f * a), legs = 0.16f * sinMs(t, 1600f), armL = 24 - 4 * a)
+}
+
+/** The pointing pose with a [tap] of the hand and a [nod] of the head. */
+private fun pointedPose(tap: Float = 0f, nod: Float = 0f) = POINT_REST.copy(
+    tilt = 8 + 1.2f * tap, lookY = 0.5f + 0.18f * nod, reachR = Offset(POINT_HAND.x + 1.3f * tap, POINT_HAND.y + 0.9f * tap),
+)
+
+private val TAPPING = track("0 0, 120 -0.2 out, 210 1 out, 360 0, 460 -0.15 out, 550 1 out, 720 0, 900 0")
+internal const val TAP_MS = 900f
+
+/** The moments of [tapPose] at which her finger touches the place (the place answers then). */
+internal val TAP_MARKS = listOf(210f, 550f)
+
+/** Taps twice on the place she points at and nods with it (tippen). */
+internal fun tapPose(t: Float): LoraPose { val k = TAPPING(t); return pointedPose(k, k) }
+
+private val TO_YOU = track("0 0, 150 0, 420 1, 900 1, 1130 0, 1500 0")
+private val TO_YOU_EYES = Steps(0 to O, 380 to LoraEyes.HAPPY, 950 to O)
+private val TO_YOU_MOUTH = Steps(0 to LoraMouth.OPEN, 380 to LoraMouth.GRIN, 1000 to LoraMouth.OPEN)
+private const val LOOK_BACK_MS = 1500f
+
+/** Points on and looks at you a moment: "Do you see?" (zeigen-blick). */
+private fun lookBackPose(t: Float): LoraPose {
+    val k = TO_YOU(t)
+    return pointedPose().copy(lookX = 0.9f - 0.75f * k, lookY = 0.5f - 0.45f * k, turn = 22 - 12 * k, tilt = 8 - 2 * k, eyes = TO_YOU_EYES(t), mouth = TO_YOU_MOUTH(t))
+}
+
+/** Where the taps of [pointingPose] fall within its round (ms). */
+internal val POINTING_TAPS = TAP_MARKS.map { 3200 + it }
+
 /**
- * The actions that start and end in the pose of the next one (standing, or dozing for sleep): after one of them has run
- * to its end, the next one begins without a blend or a hop.
+ * [LoraAction.POINTING]: points at a place while hovering, now and then taps on it or looks at you – two breaths,
+ * a tap, a breath, a look, a breath (8.8 s).
+ */
+internal fun pointingPose(t: Float): LoraPose = when {
+    t < 3200 -> pointStillPose(t)
+    t < 4100 -> tapPose(t - 3200)
+    t < 5700 -> pointStillPose(t - 4100)
+    t < 7200 -> lookBackPose(t - 5700)
+    else -> pointStillPose(t - 7200)
+}
+
+/** Carrying while hovering: the legs hang free, she looks up at the load (tragen). */
+internal fun carryPose(t: Float): LoraPose {
+    val a = breath(t, 1600f)
+    return CARRY_REST.copy(hop = 9 + 0.6f * a, legs = 0.22f * sinMs(t, 1600f))
+}
+
+private val POINT_ON = track("0 0, 110 -0.1 out, 420 1 spring, 800 1")
+private val POINT_ON_LOOK = track("0 0, 130 1 out, 800 1")
+private val POINT_ON_HOP = track("0 0, 130 -0.5 out, 290 0.5 out, 420 0, 800 0")
+private val POINT_ON_REACH = track("0 0, 130 0, 400 1 spring, 800 1")
+private val POINT_ON_ARM = track("0 34, 130 52 out, 540 80, 800 80")
+private val POINT_ON_MOUTH = Steps(0 to SMILE, 150 to LoraMouth.OPEN)
+internal const val POINT_ON_MS = 800f
+
+/** Looks at the place, turns and stretches her arm out to it (zeigen-an). */
+internal fun pointOnPose(t: Float): LoraPose {
+    val k = POINT_ON(t)
+    val look = POINT_ON_LOOK(t)
+    return LoraPose(
+        hop = 9 + POINT_ON_HOP(t), squash = 1.02f, glow = 1.25f, tilt = 8 * k, sway = 1.2f * k, turn = 22 * k, lookX = 0.9f * look, lookY = -0.05f + 0.55f * look,
+        reachR = POINT_HAND, reachRW = clamp01(POINT_ON_REACH(t)), armR = POINT_ON_ARM(t), armL = 34 - 10 * k, mouth = POINT_ON_MOUTH(t),
+    )
+}
+
+private val POINT_OFF = track("0 1, 340 0, 750 0")
+private val POINT_OFF_REACH = track("0 1, 260 0, 750 0")
+private val POINT_OFF_ARM = track("0 80, 300 28, 460 34, 750 34")
+private val POINT_OFF_MOUTH = Steps(0 to LoraMouth.OPEN, 40 to SMILE)
+internal const val POINT_OFF_MS = 750f
+
+/** Takes her arm back and hovers freely again (zeigen-ab). */
+internal fun pointOffPose(t: Float): LoraPose {
+    val k = POINT_OFF(t)
+    return LoraPose(
+        hop = 9f, squash = 1.02f, glow = 1.25f, tilt = 8 * k, sway = 1.2f * k, turn = 22 * k, lookX = 0.9f * k, lookY = -0.05f + 0.55f * k,
+        reachR = POINT_HAND, reachRW = POINT_OFF_REACH(t), armR = POINT_OFF_ARM(t), armL = 34 - 10 * k, mouth = POINT_OFF_MOUTH(t),
+    )
+}
+
+// Taking off and flying to a place to point at share their first half (losfliegen, hin-zeigen).
+private val LIFT_HOP = track("0 0, 205 0, 420 10.4 out, 800 9.4, 1020 9, 1400 9")
+private val LIFT_SQUASH = track("0 1, 200 0.83 out, 300 1.12 out, 520 1.05, 800 1.03, 900 0.98, 1100 1.02, 1400 1.02")
+private val LIFT_TILT = track("0 0, 190 -5.5 out, 330 13 out, 520 17, 760 13, 920 -6, 1040 0 soft, 1400 0")
+private val LIFT_TURN = track("0 0, 90 12 out, 330 26 out, 780 24, 1000 0, 1400 0")
+private val LIFT_SWAY = track("0 0, 190 -1.1 out, 340 0.8, 900 0.5, 1040 0, 1400 0")
+private val LIFT_LOOK_X = track("0 0, 80 0.85 out, 800 0.85, 1050 0, 1400 0")
+private val LIFT_LOOK_Y = track("0 0, 200 0.3, 330 -0.2, 1100 -0.05, 1400 -0.05")
+private val LIFT_ARM_L = track("0 12, 190 -16 out, 330 100 out, 520 62, 780 58, 930 78 out, 1100 34, 1400 34")
+private val LIFT_ARM_R = track("0 12, 190 -16 out, 330 120 out, 780 100, 930 78 out, 1100 34, 1400 34")
+private val LIFT_REACH = track("0 0, 330 0, 440 1 out, 760 1, 900 0, 1400 0")
+private val LIFT_LEGS = track("0 0, 330 0, 450 0.4, 800 0.25, 1100 0, 1400 0")
+private val LIFT_GLOW = track("0 1, 200 1.1, 330 1.4, 800 1.4, 1100 1.25, 1400 1.25")
+private val LIFT_EYES = Steps(0 to O, 280 to LoraEyes.HAPPY, 860 to O)
+private val LIFT_MOUTH = Steps(0 to SMILE, 120 to LoraMouth.OOH, 280 to LoraMouth.GRIN, 880 to SMILE)
+internal const val TAKE_OFF_MS = 1400f
+
+/** From the ground into the air: into the knees, a look at the goal, a push, flying with her arm ahead, braking, hovering (losfliegen). */
+internal fun takeOffPose(t: Float) = LoraPose(
+    hop = LIFT_HOP(t), squash = LIFT_SQUASH(t), tilt = LIFT_TILT(t), turn = LIFT_TURN(t), sway = LIFT_SWAY(t), lookX = LIFT_LOOK_X(t), lookY = LIFT_LOOK_Y(t),
+    armL = LIFT_ARM_L(t), armR = LIFT_ARM_R(t), reachR = AHEAD, reachRW = LIFT_REACH(t), legs = LIFT_LEGS(t), glow = LIFT_GLOW(t),
+    eyes = LIFT_EYES(t), mouth = LIFT_MOUTH(t),
+)
+
+private val TO_POINT_HOP = track("0 0, 205 0, 420 10.4 out, 800 9.4, 1100 9, 1500 9")
+private val TO_POINT_SQUASH = track("0 1, 200 0.83 out, 300 1.12 out, 520 1.05, 800 1.03, 900 0.99, 1100 1.02, 1500 1.02")
+private val TO_POINT_TILT = track("0 0, 190 -5.5 out, 330 13 out, 520 17, 760 13, 930 1, 1150 8 soft, 1500 8")
+private val TO_POINT_TURN = track("0 0, 90 12 out, 330 26 out, 780 24, 1050 22, 1500 22")
+private val TO_POINT_SWAY = track("0 0, 190 -1.1 out, 340 0.8, 900 0.6, 1100 1.2, 1500 1.2")
+private val TO_POINT_LOOK_X = track("0 0, 80 0.85 out, 800 0.85, 1000 0.9, 1500 0.9")
+private val TO_POINT_LOOK_Y = track("0 0, 200 0.3, 330 -0.2, 760 -0.05, 1000 0.5, 1500 0.5")
+private val TO_POINT_ARM_L = track("0 12, 190 -16 out, 330 100 out, 520 62, 780 58, 930 70 out, 1150 24, 1500 24")
+private val TO_POINT_ARM_R = track("0 12, 190 -16 out, 330 120 out, 780 100, 1100 80, 1500 80")
+private val TO_POINT_HAND = track("0 0, 800 0, 1080 1 spring, 1500 1")
+private val TO_POINT_REACH = track("0 0, 330 0, 440 1 out, 1500 1")
+private val TO_POINT_LEGS = track("0 0, 330 0, 450 0.4, 800 0.25, 1100 0, 1500 0")
+private val TO_POINT_GLOW = track("0 1, 200 1.1, 330 1.4, 800 1.4, 1100 1.25, 1500 1.25")
+private val TO_POINT_MOUTH = Steps(0 to SMILE, 120 to LoraMouth.OOH, 280 to LoraMouth.GRIN, 900 to LoraMouth.OPEN)
+internal const val FLY_TO_POINT_MS = 1500f
+
+/** In one go: pushes off the ground, flies there and from braking goes straight into pointing (hin-zeigen). */
+internal fun flyToPointPose(t: Float) = LoraPose(
+    hop = TO_POINT_HOP(t), squash = TO_POINT_SQUASH(t), tilt = TO_POINT_TILT(t), turn = TO_POINT_TURN(t), sway = TO_POINT_SWAY(t),
+    lookX = TO_POINT_LOOK_X(t), lookY = TO_POINT_LOOK_Y(t), armL = TO_POINT_ARM_L(t), armR = TO_POINT_ARM_R(t),
+    reachR = mixO(AHEAD, POINT_HAND, TO_POINT_HAND(t)), reachRW = TO_POINT_REACH(t), legs = TO_POINT_LEGS(t), glow = TO_POINT_GLOW(t),
+    eyes = LIFT_EYES(t), mouth = TO_POINT_MOUTH(t),
+)
+
+private val FLIGHT_HOP = track("0 9, 150 8.4 out, 320 9.6 out, 640 9.3, 770 9.4, 880 9, 1250 9")
+private val FLIGHT_SQUASH = track("0 1.02, 150 0.96 out, 280 1.08 out, 620 1.04, 780 0.97 out, 950 1.02, 1250 1.02")
+private val FLIGHT_TILT = track("0 0, 150 -7 out, 290 16 out, 600 14, 770 -7, 880 0 soft, 1250 0")
+private val FLIGHT_TURN = track("0 0, 100 12 out, 290 26 out, 640 24, 860 0, 1250 0")
+private val FLIGHT_SWAY = track("0 0, 150 -1.2 out, 300 0.8, 760 0.4, 880 0, 1250 0")
+private val FLIGHT_LOOK_X = track("0 0, 70 0.85 out, 640 0.85, 860 0, 1250 0")
+private val FLIGHT_ARM_L = track("0 34, 150 22 out, 290 66 out, 620 58, 790 80 out, 960 34, 1250 34")
+private val FLIGHT_ARM_R = track("0 34, 150 22 out, 290 100 out, 620 96, 790 80 out, 960 34, 1250 34")
+private val FLIGHT_REACH = track("0 0, 170 0, 290 1 out, 600 1, 760 0, 1250 0")
+private val FLIGHT_LEGS = track("0 0, 290 0.35, 640 0.2, 950 0, 1250 0")
+private val FLIGHT_GLOW = track("0 1.25, 290 1.4, 700 1.4, 950 1.25, 1250 1.25")
+private val FLIGHT_EYES = Steps(0 to O, 240 to LoraEyes.HAPPY, 600 to O)
+private val FLIGHT_MOUTH = Steps(0 to SMILE, 230 to LoraMouth.GRIN, 620 to SMILE)
+internal const val FLIGHT_MS = 1250f
+
+/** From place to place in the air: leans back, shoots off with her arm ahead, brakes with open arms (flug). */
+internal fun flightPose(t: Float) = LoraPose(
+    hop = FLIGHT_HOP(t), squash = FLIGHT_SQUASH(t), tilt = FLIGHT_TILT(t), turn = FLIGHT_TURN(t), sway = FLIGHT_SWAY(t), lookX = FLIGHT_LOOK_X(t), lookY = -0.05f,
+    armL = FLIGHT_ARM_L(t), armR = FLIGHT_ARM_R(t), reachR = AHEAD, reachRW = FLIGHT_REACH(t), legs = FLIGHT_LEGS(t), glow = FLIGHT_GLOW(t),
+    eyes = FLIGHT_EYES(t), mouth = FLIGHT_MOUTH(t),
+)
+
+private val HOME_HOP = track("0 9, 150 8.5 out, 320 9.5 out, 620 8.6, 780 5.2 in2, 900 0 in2, 1500 0")
+private val HOME_SQUASH = track("0 1.02, 150 0.96 out, 280 1.07 out, 860 1.06, 900 1.04, 985 0.8 out, 1070 0.92 out, 1150 1.05, 1330 1, 1500 1")
+private val HOME_TILT = track("0 0, 150 -7 out, 290 15 out, 560 13, 800 -8, 900 -6, 1000 5 out, 1120 0, 1500 0")
+private val HOME_TURN = track("0 0, 100 12 out, 290 26 out, 600 24, 880 0, 1500 0")
+private val HOME_SWAY = track("0 0, 150 -1.2 out, 300 0.8, 900 0.4, 1010 1.7 out, 1130 0, 1500 0")
+private val HOME_LOOK_X = track("0 0, 70 0.85 out, 640 0.7, 900 0.15, 1250 0, 1500 0")
+private val HOME_LOOK_Y = track("0 -0.05, 620 0.1, 860 0.6, 1000 0.45, 1200 0, 1500 0")
+private val HOME_ARM_L = track("0 34, 150 22 out, 290 66 out, 560 58, 760 104 out, 900 118, 1010 30 out, 1150 6, 1310 12, 1500 12")
+private val HOME_ARM_R = track("0 34, 150 22 out, 290 100 out, 560 96, 760 108 out, 900 122, 1030 40 out, 1170 7, 1330 12, 1500 12")
+private val HOME_REACH = track("0 0, 170 0, 290 1 out, 560 1, 700 0, 1500 0")
+private val HOME_LEGS = track("0 0, 290 0.35, 600 0.2, 800 0, 1500 0")
+private val HOME_GLOW = track("0 1.25, 290 1.4, 800 1.3, 1100 1, 1500 1")
+private val HOME_EYES = Steps(0 to O, 260 to LoraEyes.HAPPY, 720 to LoraEyes.WIDE, 920 to LoraEyes.CLOSED, 1000 to LoraEyes.HAPPY, 1100 to O)
+private val HOME_MOUTH = Steps(0 to SMILE, 250 to LoraMouth.GRIN, 720 to LoraMouth.OOH, 1000 to LoraMouth.GRIN, 1110 to SMILE)
+internal const val FLY_HOME_MS = 1500f
+
+/** From the air back to her place: flies off, brings her feet forward, lands, gives in the knees and straightens (heimfliegen). */
+internal fun flyHomePose(t: Float) = LoraPose(
+    hop = HOME_HOP(t), squash = HOME_SQUASH(t), tilt = HOME_TILT(t), turn = HOME_TURN(t), sway = HOME_SWAY(t), lookX = HOME_LOOK_X(t), lookY = HOME_LOOK_Y(t),
+    armL = HOME_ARM_L(t), armR = HOME_ARM_R(t), reachR = AHEAD, reachRW = HOME_REACH(t), legs = HOME_LEGS(t), glow = HOME_GLOW(t),
+    eyes = HOME_EYES(t), mouth = HOME_MOUTH(t),
+)
+
+private val GRAB_HANDS = track("0 0, 60 0, 250 1 out, 900 1")
+private val GRAB_HOP = track("0 9, 100 8.7 out, 250 9.7 out, 370 8.5 out, 520 9, 900 9")
+private val GRAB_SQUASH = track("0 1.02, 100 0.99, 250 1.05 out, 370 0.95 out, 530 1, 680 0.985, 900 0.985")
+private val GRAB_LOOK_Y = track("0 -0.05, 90 -0.45 out, 450 -0.45, 700 -0.3, 900 -0.3")
+private val GRAB_ARM = track("0 34, 250 150 out, 900 150")
+private val GRAB_LEGS = track("0 0, 250 0, 390 0.3 out, 680 0, 900 0")
+private val GRAB_GLOW = track("0 1.25, 650 1.3, 900 1.3")
+private val GRAB_EYES = Steps(0 to O, 110 to LoraEyes.FOCUS, 280 to O)
+internal const val GRAB_MS = 900f
+
+/** When her hands close around the load in [grabPose]. */
+internal const val GRAB_MARK = 250f
+
+/** Looks up, stretches both arms and takes hold; the weight pulls her down a little, then she holds it (greifen). */
+internal fun grabPose(t: Float): LoraPose {
+    val w = clamp01(GRAB_HANDS(t))
+    return LoraPose(
+        hop = GRAB_HOP(t), squash = GRAB_SQUASH(t), lookY = GRAB_LOOK_Y(t), reachL = CARRY_LEFT, reachLW = w, reachR = CARRY_RIGHT, reachRW = w,
+        armL = GRAB_ARM(t), armR = GRAB_ARM(t), legs = GRAB_LEGS(t), glow = GRAB_GLOW(t), eyes = GRAB_EYES(t),
+    )
+}
+
+private val BRING_HANDS = track("0 1, 620 1, 770 0 out, 1200 0")
+private val BRING_HOP = track("0 9, 150 8.3 out, 320 9.5 out, 500 9.2, 620 9.8 out, 740 8.85, 840 9, 1200 9")
+private val BRING_SQUASH = track("0 0.985, 150 0.94 out, 300 1.04 out, 500 1, 620 1.05 out, 780 1, 960 1.02, 1200 1.02")
+private val BRING_TILT = track("0 0, 150 -5 out, 300 10 out, 450 9, 610 -3, 760 0, 1200 0")
+private val BRING_TURN = track("0 0, 100 8 out, 300 14, 450 12, 620 0, 1200 0")
+private val BRING_LOOK_X = track("0 0, 70 0.8 out, 450 0.6, 620 0, 1200 0")
+private val BRING_LOOK_Y = track("0 -0.3, 100 -0.1, 500 -0.5, 680 -0.5, 900 -0.05, 1200 -0.05")
+private val BRING_ARM = track("0 150, 620 150, 830 24 out, 1000 34, 1200 34")
+private val BRING_LEGS = track("0 0, 300 0.4 out, 480 0.25, 620 0, 1200 0")
+private val BRING_GLOW = track("0 1.3, 1000 1.25, 1200 1.25")
+private val BRING_EYES = Steps(0 to O, 200 to LoraEyes.HAPPY, 600 to O)
+internal const val BRING_MS = 1200f
+
+/** When [bringPose] lets go of the load at its place. */
+internal const val BRING_MARK = 620f
+
+/**
+ * In one go: flies off with the load above her (leaning into the flight), brakes, presses it into its place, lets go and
+ * lowers her arms (bringen).
+ */
+internal fun bringPose(t: Float): LoraPose {
+    val w = BRING_HANDS(t)
+    return LoraPose(
+        hop = BRING_HOP(t), squash = BRING_SQUASH(t), tilt = BRING_TILT(t), turn = BRING_TURN(t), lookX = BRING_LOOK_X(t), lookY = BRING_LOOK_Y(t),
+        reachL = CARRY_LEFT, reachLW = w, reachR = CARRY_RIGHT, reachRW = w, armL = BRING_ARM(t), armR = BRING_ARM(t), legs = BRING_LEGS(t),
+        glow = BRING_GLOW(t), eyes = BRING_EYES(t),
+    )
+}
+
+/** How far along her way Kana is during [action] at [t] ms (0..1), or null for movements without a way. */
+internal fun loraWay(action: LoraAction, t: Float): Float? = when (action) {
+    LoraAction.TAKE_OFF, LoraAction.FLY_TO_POINT -> if (t < 215) 0f else 1 - (1 - minOf(1f, (t - 215) / 720)).pow(2.4f)
+    LoraAction.FLIGHT -> if (t < 150) 0f else Curve.BOTH.of(minOf(1f, (t - 150) / 640).pow(0.82f))
+    LoraAction.FLY_HOME -> when {
+        t < 150 -> 0f
+        t < 900 -> 0.97f * Curve.BOTH.of(((t - 150) / 750).pow(0.85f))
+        else -> 0.97f + 0.03f * Curve.OUT.of(minOf(1f, (t - 900) / 200))
+    }
+    LoraAction.BRING -> if (t < 150) 0f else Curve.BOTH.of(minOf(1f, (t - 150) / 450).pow(0.85f))
+    else -> null
+}
+
+/** How high above the straight way the arc of [action] is at [t] ms (0..1; the app picks the height by the distance). */
+internal fun loraArc(action: LoraAction, t: Float): Float = when (action) {
+    LoraAction.TAKE_OFF, LoraAction.FLY_TO_POINT -> sin(PI * clamp01((t - 215) / 720)).toFloat()
+    LoraAction.FLIGHT -> sin(PI * clamp01((t - 150) / 640)).toFloat()
+    LoraAction.FLY_HOME -> sin(PI * clamp01((t - 150) / 750)).toFloat()
+    LoraAction.BRING -> sin(PI * clamp01((t - 150) / 450)).toFloat()
+    else -> 0f
+}
+
+/** How much of Kana's shadow shows during [action] at [t] ms: none in the air, fading as she takes off and back on landing. */
+internal fun loraShadow(action: LoraAction, t: Float): Float = when (action) {
+    LoraAction.TAKE_OFF, LoraAction.FLY_TO_POINT -> 1 - Curve.SINE.of(clamp01((t - 200) / 230))
+    LoraAction.FLY_HOME -> Curve.SINE.of(clamp01((t - 620) / 280))
+    in AIRBORNE -> 0f
+    else -> 1f
+}
+
+/** Where the load is above her hands while she holds it (units from the bottom of her body). */
+internal val LOAD_AT = Offset(0f, -20.7f)
+
+/** How much the load shows in her hands during [action] at [t] ms (0 none, 1 held); after letting go it stays and fades. */
+internal fun loraLoad(action: LoraAction, t: Float): Float = when (action) {
+    LoraAction.GRAB -> clamp01(t / GRAB_MARK)
+    LoraAction.CARRY -> 1f
+    LoraAction.BRING -> 1 - clamp01((t - BRING_MARK - 60) / 260)
+    else -> 0f
+}
+
+/** Kana's rest poses ([restBefore], [restAfter]): standing, hovering, pointing, carrying, dozing. */
+enum class LoraRest {
+    STAND, HOVER, POINT, CARRY, ASLEEP;
+
+    // A getter, not a constructor argument: the enum must not wait for this file's poses while they wait for it.
+    internal val pose: LoraPose
+        get() = when (this) {
+            STAND -> LoraPose()
+            HOVER -> HOVER_REST
+            POINT -> POINT_REST
+            CARRY -> CARRY_REST
+            ASLEEP -> DOZE
+        }
+}
+
+/** The actions that hover the whole time. */
+internal val AIRBORNE = setOf(
+    LoraAction.HOVER, LoraAction.POINTING, LoraAction.TAP, LoraAction.POINT_ON, LoraAction.POINT_OFF, LoraAction.FLIGHT,
+    LoraAction.GRAB, LoraAction.CARRY, LoraAction.BRING,
+)
+
+/** The rest pose [action] starts in. */
+internal fun restBefore(action: LoraAction): LoraRest = when (action) {
+    LoraAction.HOVER, LoraAction.FLIGHT, LoraAction.FLY_HOME, LoraAction.POINT_ON, LoraAction.GRAB -> LoraRest.HOVER
+    LoraAction.POINTING, LoraAction.TAP, LoraAction.POINT_OFF -> LoraRest.POINT
+    LoraAction.CARRY, LoraAction.BRING -> LoraRest.CARRY
+    LoraAction.SLEEP, LoraAction.WAKE -> LoraRest.ASLEEP
+    else -> LoraRest.STAND
+}
+
+/** The rest pose [action] ends in. */
+internal fun restAfter(action: LoraAction): LoraRest = when (action) {
+    LoraAction.HOVER, LoraAction.FLIGHT, LoraAction.TAKE_OFF, LoraAction.POINT_OFF, LoraAction.BRING -> LoraRest.HOVER
+    LoraAction.POINTING, LoraAction.TAP, LoraAction.POINT_ON, LoraAction.FLY_TO_POINT -> LoraRest.POINT
+    LoraAction.CARRY, LoraAction.GRAB -> LoraRest.CARRY
+    LoraAction.SLEEP, LoraAction.DOZE_OFF -> LoraRest.ASLEEP
+    else -> LoraRest.STAND
+}
+
+/** The movements from one rest pose to another; [bridge] chains them. */
+private val BRIDGES = mapOf(
+    (LoraRest.STAND to LoraRest.HOVER) to LoraAction.TAKE_OFF, (LoraRest.HOVER to LoraRest.STAND) to LoraAction.FLY_HOME,
+    (LoraRest.HOVER to LoraRest.POINT) to LoraAction.POINT_ON, (LoraRest.POINT to LoraRest.HOVER) to LoraAction.POINT_OFF,
+    (LoraRest.HOVER to LoraRest.CARRY) to LoraAction.GRAB, (LoraRest.CARRY to LoraRest.HOVER) to LoraAction.BRING,
+    (LoraRest.STAND to LoraRest.ASLEEP) to LoraAction.DOZE_OFF, (LoraRest.ASLEEP to LoraRest.STAND) to LoraAction.WAKE,
+)
+
+/** The movements that lead from one rest pose to another; [LoraDirector] plays them as they are, without a bridge. */
+internal val TRANSITIONS = BRIDGES.values.toSet() + LoraAction.FLY_TO_POINT
+
+/** The shortest chain of movements from rest pose [from] to [to] (empty when they are the same). */
+internal fun bridge(from: LoraRest, to: LoraRest): List<LoraAction> {
+    if (from == to) return emptyList()
+    val way = HashMap<LoraRest, List<LoraAction>>()
+    way[from] = emptyList()
+    val open = ArrayDeque(listOf(from))
+    while (open.isNotEmpty()) {
+        val r = open.removeFirst()
+        for ((pair, move) in BRIDGES) {
+            if (pair.first != r || pair.second in way) continue
+            way[pair.second] = way.getValue(r) + move
+            if (pair.second == to) return way.getValue(to)
+            open.addLast(pair.second)
+        }
+    }
+    return emptyList()
+}
+
+/**
+ * Where a hand of [pose] is on the stage, in units from the point between her feet on the ground (x to the right, up is
+ * negative), for a hand that reaches for [reach]. Used to put the pointing hand on a place and the load above her
+ * hands.
+ */
+internal fun loraHandOnStage(pose: LoraPose, reach: Offset): Offset {
+    val r = Math.toRadians(pose.tilt.toDouble())
+    val x = (reach.x * cos(r) - reach.y * sin(r)).toFloat()
+    val y = (reach.x * sin(r) + reach.y * cos(r)).toFloat()
+    return Offset(pose.dx + pose.sway + x, -(5 + pose.hop) + y)
+}
+
+/**
+ * The actions that start and end in a rest pose ([restBefore], [restAfter]): after one of them has run to its end, the
+ * next one begins without a blend or a hop.
  */
 internal val SEAMLESS_ACTIONS = setOf(
     LoraAction.IDLE, LoraAction.NOD, LoraAction.SHRUG, LoraAction.SCRATCH, LoraAction.POINT, LoraAction.EUREKA,
     LoraAction.STRETCH, LoraAction.LISTEN, LoraAction.LOOKOUT, LoraAction.EXPLAIN,
     LoraAction.DOZE_OFF, LoraAction.SLEEP, LoraAction.WAKE,
+    LoraAction.HOVER, LoraAction.TAKE_OFF, LoraAction.FLIGHT, LoraAction.FLY_HOME, LoraAction.FLY_TO_POINT, LoraAction.POINT_ON,
+    LoraAction.POINTING, LoraAction.TAP, LoraAction.POINT_OFF, LoraAction.GRAB, LoraAction.CARRY, LoraAction.BRING,
 )
 
 /** The keyframed pose of [a] at [t] ms, or null for the actions drawn the old way. */
@@ -488,5 +883,17 @@ internal fun gesturePose(a: LoraAction, t: Float): LoraPose? = when (a) {
     LoraAction.DOZE_OFF -> if (t < DOZE_OFF_MS) dozeOffPose(t) else dozePose(t - DOZE_OFF_MS)
     LoraAction.SLEEP -> dozePose(t)
     LoraAction.WAKE -> thenStand(t, WAKE_MS, ::wakePose)
+    LoraAction.HOVER -> hoverPose(t)
+    LoraAction.POINTING -> pointingPose(t)
+    LoraAction.CARRY -> carryPose(t)
+    LoraAction.TAKE_OFF -> takeOffPose(t)
+    LoraAction.FLIGHT -> flightPose(t)
+    LoraAction.FLY_HOME -> flyHomePose(t)
+    LoraAction.FLY_TO_POINT -> flyToPointPose(t)
+    LoraAction.POINT_ON -> pointOnPose(t)
+    LoraAction.POINT_OFF -> pointOffPose(t)
+    LoraAction.TAP -> tapPose(t)
+    LoraAction.GRAB -> grabPose(t)
+    LoraAction.BRING -> bringPose(t)
     else -> null
 }
