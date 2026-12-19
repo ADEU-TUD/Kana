@@ -53,8 +53,13 @@ class MemoryTest {
         // Switched off for one chat: nothing goes along.
         assertFalse("Allgemeine Didaktik" in system(conv.copy(memoryOff = true), true))
         // Switched off in the settings: neither.
-        c.settings.update { it.copy(memoryMode = "OFF") }
-        assertFalse("Allgemeine Didaktik" in system(conv, true))
+        val mode = c.settings.current.memoryMode
+        try {
+            c.settings.update { it.copy(memoryMode = "OFF") }
+            assertFalse("Allgemeine Didaktik" in system(conv, true))
+        } finally {
+            c.settings.update { it.copy(memoryMode = mode) }
+        }
     }
 
     @Test

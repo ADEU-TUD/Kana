@@ -44,7 +44,11 @@ class LoraRound2Test {
         val base = Files.createTempDirectory("lora-runde2").toFile()
         if (System.getProperty("adeu.data").isNullOrBlank()) System.setProperty("adeu.data", File(base, "daten").absolutePath)
         return try {
-            block(AppContainer(Context(File(base, "files").apply { mkdirs() }, File(base, "cache").apply { mkdirs() })))
+            // The settings are shared by every app in this JVM (Paths.data): memory and learning as on a new device.
+            val c = AppContainer(Context(File(base, "files").apply { mkdirs() }, File(base, "cache").apply { mkdirs() }))
+            val d = io.github.thepytales.llmhub.data.AppSettings()
+            c.settings.update { it.copy(memoryMode = d.memoryMode, loraLearn = d.loraLearn) }
+            block(c)
         } finally {
             base.deleteRecursively()
         }
@@ -262,6 +266,18 @@ class LoraRound2Test {
         } finally {
             ActionHosts.sheet = null
         }
+    }
+
+    @Test
+    fun plansOfTwoAppsDoNotGetInEachOthersWay() = withContainer { c ->
+        // A plan still running in another app of the same JVM (an earlier test) used to swap the one store: what this
+        // app showed (flows) froze and steps read old states – aPlanRunsStepByStepAndWaitsForRiskyOnes failed under load.
+        val (flow, _) = LoraFlows.draft(c, "Summe", listOf("sheet.summary" to emptyMap()), android = false)!!
+        val shown = LoraFlows.flows(c)
+        withContainer { other -> assertNull(LoraFlows.get(other, flow.id)) }
+        LoraFlows.toggle(c, flow.id, 0)
+        assertFalse(shown.value.single { it.id == flow.id }.steps[0].enabled, "die Karte sieht die Änderung")
+        assertFalse(LoraFlows.get(c, flow.id)!!.steps[0].enabled)
     }
 
     @Test

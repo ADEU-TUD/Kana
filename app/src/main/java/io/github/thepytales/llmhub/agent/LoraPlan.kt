@@ -86,17 +86,16 @@ object LoraFlows {
     /** Rückgängig of the steps that ran in this session (flow id → step index). */
     private val undos = ConcurrentHashMap<String, suspend () -> String>()
 
-    @Volatile
-    private var store: Pair<File, ListStore<LoraFlow>>? = null
+    /**
+     * One store per data folder (one app has one; tests use several). Never swapped: a plan still running in another
+     * folder would otherwise replace it, and what the card shows and the next step reads would be an old state.
+     */
+    private val stores = ConcurrentHashMap<File, ListStore<LoraFlow>>()
 
-    /** The plans of [c]'s data folder (one app has one; tests use several). */
+    /** The plans of [c]'s data folder. */
     private fun store(c: AppContainer): ListStore<LoraFlow> {
         val file = File(c.appContext.filesDir, "lora-ablaeufe.json")
-        store?.takeIf { it.first == file }?.let { return it.second }
-        return synchronized(this) {
-            store?.takeIf { it.first == file }?.second
-                ?: ListStore(FileBackend(file), LoraFlow.serializer(), { it.id }).also { store = file to it }
-        }
+        return stores.computeIfAbsent(file) { ListStore(FileBackend(it), LoraFlow.serializer(), { f -> f.id }) }
     }
 
     fun flows(c: AppContainer): StateFlow<List<LoraFlow>> = store(c).items
