@@ -24,7 +24,7 @@ import io.github.thepytales.llmhub.ui.tr
 /** One thing Kana does or offers after a wish (AP-07); the screen carries it out. */
 sealed interface LoraStep {
     /** Opens [target] and highlights its option. */
-    data class Navigate(val target: AppTarget) : LoraStep
+    data class Navigate(val target: AppTarget, val text: String = "") : LoraStep
 
     /** Starts a chat in a mode or opens a TU Vorlage, prefilled with [text]. */
     data class OpenMode(val target: AppTarget, val text: String = "") : LoraStep
@@ -561,7 +561,7 @@ class LoraAgent(private val c: AppContainer) {
             val off = t?.tool?.let { AppTool.byId(it) }?.takeIf { it.id !in c.settings.current.enabledToolIds }
             if (t == null) "FEHLER: Ziel unbekannt. Nimm eine id aus der Liste." to null
             else if (off != null) "Das Werkzeug „${off.label}“ ist aus; der Nutzer wird gefragt, ob es eingeschaltet werden soll." to LoraStep.EnableTool(off)
-            else if (t.kind == MapKind.MODE || t.kind == MapKind.TEMPLATE) "Geöffnet: ${t.title}." to LoraStep.OpenMode(t)
+            else if (t.opens) "Geöffnet: ${t.title}." to LoraStep.OpenMode(t)
             else "Geöffnet: ${t.path}${if (t.spot != null) " (Option hervorgehoben)" else ""}." to LoraStep.Navigate(t)
         }
         "open_mode" -> {
@@ -832,6 +832,16 @@ class LoraAgent(private val c: AppContainer) {
         private val EXPLAIN_START = Regex("^(erklar|erklaer|was (ist|sind|bedeutet|heisst|meint)|wer (ist|war)|warum|wieso|weshalb|schreib|formulier|ubersetz|uebersetz|fass|gib mir|nenne|hilf mir beim)")
         private val RECENT = Regex("(letzte[nrm]? chats?|zuletzt|mein(en)? letzte[nrm]? (chat|gesprach)|letzte gesprach)")
         private val FIND_CHAT = Regex("^(wo hatte ich|wo war (das|der chat)|finde? (den |meinen )?chat|such(e)? (den |meinen )?chat|welcher chat)( (das|den|die|der|uber|mit|zu|zum|zur))*")
+        /** „Literatur zu Feedback suchen“, „Suche Literatur über Inklusion“ (APD-25): the topic, or null. */
+        internal fun literatureTopic(wish: String): String? {
+            val w = wish.trim().trimEnd('.', '!', '?').trim()
+            val about = "(?:zum thema|zu dem thema|zu|zum|zur|über|ueber|uber|für|fuer)"
+            val kinds = "(?:fach)?(?:literatur|quellen|studien|publikationen|paper)"
+            val topic = Regex("(?i)^(?:bitte\\s+)?(?:such\\w*|find\\w*|recherchier\\w*)\\s+(?:mir\\s+)?(?:nach\\s+)?$kinds\\s+$about\\s+(.+)$").find(w)
+                ?: Regex("(?i)^$kinds\\s+$about\\s+(.+?)\\s+(?:suchen|finden|recherchieren)$").find(w)
+            return topic?.groupValues?.get(1)?.trim()?.takeIf { it.isNotBlank() && it.length <= 200 }
+        }
+
         private val HOWTO = Regex("^(wie (geht|funktioniert|nutze|benutze|verwende|mache|kann ich|lege|richte))")
         private val APP_WORDS = Regex("(app|einstellung|kana|lora|seitenleiste|modus|vorlage|tresor|werkzeug|pdf werkzeug|knopf|menu|menue)")
 
@@ -870,6 +880,12 @@ class LoraAgent(private val c: AppContainer) {
                 val (model, reason) = handoffModel(handoff, wish, null)
                 return LoraReply("Das klärt am besten ein Chat – ich gebe es weiter.", listOf(LoraStep.Handoff(model, wish.trim(), reason = reason)))
             }
+            // A literature search with its topic (APD-25): straight into the search, the topic filled in.
+            literatureTopic(wish)?.let { topic ->
+                targets.firstOrNull { it.id == "area.literature" }?.let { t ->
+                    return LoraReply(tr("Ich öffne die Literatursuche zu „{0}“.", topic), listOf(LoraStep.Navigate(t, text = topic)))
+                }
+            }
             val hit = AppMap.clearHit(wish, targets)
             if (HOWTO.containsMatchIn(n) && (hit == null || hit.kind == MapKind.TEMPLATE)) {
                 val help = explain(wish, shown = true)
@@ -880,7 +896,7 @@ class LoraAgent(private val c: AppContainer) {
                 return LoraReply(tr("Dafür gibt es „{0}“ – {1} Einschalten?", tr(tool.label), tr(tool.description)), listOf(LoraStep.EnableTool(tool)))
             }
             return when (hit.kind) {
-                MapKind.MODE, MapKind.TEMPLATE -> LoraReply(tr("Ich öffne „{0}“.", tr(hit.title)), listOf(LoraStep.OpenMode(hit)))
+                MapKind.MODE, MapKind.TEMPLATE, MapKind.DESIGN -> LoraReply(tr("Ich öffne „{0}“.", tr(hit.title)), listOf(LoraStep.OpenMode(hit)))
                 else -> LoraReply(tr("Hier ist es: {0}.", tr(hit.path)), listOf(LoraStep.Navigate(hit)))
             }
         }

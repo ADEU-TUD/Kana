@@ -7,7 +7,9 @@ import io.github.thepytales.llmhub.ui.tr
 
 /** What a place of the [AppMap] is. */
 enum class MapKind(val label: String) {
-    AREA(trLater("Bereich")), SETTINGS(trLater("Einstellungen")), OPTION(trLater("Einstellung")), MODE(trLater("Modus")), TEMPLATE(trLater("TU Vorlage")), TOOL(trLater("Werkzeug"))
+    AREA(trLater("Bereich")), SETTINGS(trLater("Einstellungen")), OPTION(trLater("Einstellung")), MODE(trLater("Modus")), TEMPLATE(trLater("TU Vorlage")), TOOL(trLater("Werkzeug")),
+    /** A design to make (poster, Aushang …, APD-25): opens the design editor with that template (Windows). */
+    DESIGN(trLater("Gestalten")),
 }
 
 /**
@@ -30,7 +32,10 @@ data class AppTarget(
     val desktop: Boolean = true,
     /** A tool that must be switched on for the place to exist (pdf, video); null = always there. */
     val tool: String? = null,
-)
+) {
+    /** Kana opens it (a chat in a mode, a TU Vorlage, a design) instead of pointing at a place. */
+    val opens: Boolean get() = kind == MapKind.MODE || kind == MapKind.TEMPLATE || kind == MapKind.DESIGN
+}
 
 /**
  * Landkarte der App (AP-07): every area, settings page, important option, mode, TU Vorlage and tool with id, path,
@@ -38,7 +43,8 @@ data class AppTarget(
  * pages, so nothing is kept twice. [search] answers simple wishes on the device without any request.
  */
 object AppMap {
-    data class Hit(val target: AppTarget, val score: Int)
+    /** [complete]: every word of the query fits (APD-25: only then is a hit sure enough for Strg+K to come first). */
+    data class Hit(val target: AppTarget, val score: Int, val complete: Boolean = true)
 
     private val AREAS = listOf(
         AppTarget("area.chat", MapKind.AREA, trLater("Neuer Chat"), trLater("Seitenleiste › Neuer Chat"), trLater("Ein neues Gespräch mit dem gewählten Modell."), "neu chat gespräch frage stellen", "chat"),
@@ -168,6 +174,12 @@ object AppMap {
         place("pdf.modes", "pdf", trLater("Modi des PDF-Werkzeugkastens"), trLater("PDF-Werkzeugkasten › Ansehen, Seiten, Markieren …"), trLater("Ansehen, Seiten, Markieren, Formular, Unterschreiben, Umwandeln, KI, Bearbeiten."), "seiten markieren unterschreiben umwandeln formular modus", tool = "pdf"),
         place("pdf.merge", "pdf", trLater("PDFs zusammenfügen"), trLater("PDF-Werkzeugkasten › Seiten › Zusammenfügen"), trLater("Mehrere PDFs zu einem zusammenfügen."), "zusammenfügen zusammenführen merge pdfs verbinden", tool = "pdf"),
         place("pdf.save", "pdf", trLater("PDF speichern unter"), trLater("PDF-Werkzeugkasten › Speichern unter / Teilen"), trLater("Das bearbeitete PDF speichern oder teilen."), "speichern unter teilen exportieren", tool = "pdf"),
+        // APD-25: „schwärzen“ alone found Helligkeit; the PDF is opened first, then „Schwärzen & mehr“.
+        AppTarget(
+            "place.pdf.redact", MapKind.OPTION, trLater("PDF schwärzen"), trLater("PDF-Werkzeugkasten › PDF öffnen › Schwärzen & mehr"),
+            trLater("Namen und Stellen in einem PDF dauerhaft unkenntlich machen – zuerst das PDF öffnen."),
+            "schwarzen schwaerzen geschwarzt unkenntlich redigieren redact pdf schwarzen namen schwarzen", "pdf", spot = "pdf.open", android = false, tool = "pdf",
+        ),
         place("create.lora", "templates", trLater("Mit Kana erstellen"), trLater("Erstellen › Feld oben"), trLater("Kana sagen, was entstehen soll."), "erstellen lora wunsch neu entstehen kana"),
         place("create.templates", "templates", trLater("TU Vorlagen"), trLater("Erstellen › TU Vorlagen"), trLater("Briefe, Protokolle, Bescheinigungen im Corporate Design."), "vorlagen tu vorlagen brief protokoll"),
         place("create.diagrams", "templates", trLater("Diagramme & Whiteboard"), trLater("Erstellen › Diagramme & Whiteboard"), trLater("Flussdiagramm, Mindmap, Organigramm, Zeitstrahl oder eine freie Tafel – Kana zeichnet aus einer Beschreibung, Mermaid geht hin und zurück."), "diagramm flussdiagramm mindmap organigramm zeitstrahl whiteboard tafel mermaid ablauf", android = false),
@@ -205,13 +217,37 @@ object AppMap {
             AppTarget("mode.${m.id}", MapKind.MODE, m.name, "Chat › /${m.command}", m.explain, m.keywords + " modus " + m.command.lowercase(), "mode:${m.id}")
         }
         val tools = AppTool.entries.filter { !it.planned }.map { t ->
-            AppTarget("tool.${t.id}", MapKind.TOOL, t.label, "Seitenleiste › Mehr › ${t.label}", t.description, t.keywords.joinToString(" "), t.route, android = t.android)
+            AppTarget("tool.${t.id}", MapKind.TOOL, t.label, "Seitenleiste › ${t.label}", t.description, t.keywords.joinToString(" "), t.route, android = t.android)
         }
         val tpl = templates.map { t ->
             AppTarget("template.${t.id}", MapKind.TEMPLATE, t.name, "Erstellen › TU Vorlagen › ${t.section.label} › ${t.name}", t.description, t.name.lowercase(), "template:${t.id}")
         }
-        return (AREAS + SETTINGS + OPTIONS + PLACES + modes + tools + tpl).filter { if (android) it.android else it.desktop }
+        // APD-25: the designs of „Erstellen › Gestalten“ (Windows) – „Aushang gestalten“ opens the Aushang.
+        val designs = DesignTemplates.all.map { t ->
+            val words = DESIGN_WORDS[t.id].orEmpty()
+            AppTarget(
+                "design.${t.id}", MapKind.DESIGN, t.name, "Erstellen › Gestalten › ${t.name}", t.description,
+                "${t.name.lowercase()} $words ${words.split(' ').firstOrNull().orEmpty()} gestalten design", DESIGN_ROUTE + t.id, android = false,
+            )
+        }
+        return (AREAS + SETTINGS + OPTIONS + PLACES + modes + tools + tpl + designs).filter { if (android) it.android else it.desktop }
     }
+
+    /** Route of a design to make from a template of „Gestalten“ (see ui/LoraHelper.openTarget). */
+    const val DESIGN_ROUTE = "design-template:"
+
+    /** Words people use for the designs (the first one also forms the phrase „… gestalten“). */
+    private val DESIGN_WORDS = mapOf(
+        "poster" to "poster tagungsposter konferenzposter wissenschaftliches poster a1",
+        "digital" to "poster digitales poster bildschirm monitor",
+        "flyer" to "flyer handzettel faltblatt",
+        "aushang" to "aushang aushange schwarzes brett plakat sprechstunde ankundigung hinweis tur",
+        "einladung" to "einladung einladungskarte karte einladen",
+        "post" to "beitrag social media instagram linkedin post",
+        "story" to "story social media instagram",
+        "banner" to "kursbanner banner opal kurs",
+        "video" to "titelbild lehrvideo video titel vorschaubild thumbnail",
+    )
 
     fun byId(id: String, targets: List<AppTarget> = build()): AppTarget? =
         targets.firstOrNull { it.id == id } ?: targets.firstOrNull { it.spot == id || it.id.substringAfter('.') == id }
@@ -229,6 +265,15 @@ object AppMap {
         "the", "how", "where", "do", "i", "to", "my",
     )
 
+    /**
+     * Verbs that say what one does, not where (APD-25): „Literatur zu Feedback suchen“ is about Literatur, not about
+     * „Automatisch nach Updates suchen“. They count half, so the nouns decide.
+     */
+    private val VERBS = setOf(
+        "suchen", "durchsuchen", "gestalten", "bearbeiten", "erstellen", "schreiben", "beantworten", "antworten", "offnen", "einschalten",
+        "ausschalten", "anzeigen", "anlegen", "machen", "starten", "ausfullen", "loschen", "speichern", "senden", "lesen",
+    )
+
     /** Words of [text] that count for the search. */
     internal fun words(text: String): List<String> = norm(text).split(' ').filter { it.length > 1 && it !in STOP }
 
@@ -236,7 +281,7 @@ object AppMap {
      * Places that fit [query], best first. Title words count most, then synonyms, then the description; a whole phrase
      * of the synonyms („dunkles design“) counts extra, so it beats places that only share single words.
      */
-    fun search(query: String, targets: List<AppTarget> = build(), limit: Int = 5): List<Hit> {
+    fun search(query: String, targets: List<AppTarget> = build(), limit: Int = 5, templatePenalty: Boolean = true): List<Hit> {
         val q = words(query)
         if (q.isEmpty()) return emptyList()
         val phrase = q.joinToString(" ")
@@ -259,7 +304,7 @@ object AppMap {
                     else -> 0
                 }
                 if (s > 0) matched++
-                score += s
+                score += if (w in VERBS) s / 2 else s
             }
             if (matched == 0) return@mapNotNull null
             if (q.size > 1 && " $syn ".contains(" $phrase ")) score += 12
@@ -267,12 +312,12 @@ object AppMap {
             // Options are more precise than their page; templates only count with a strong match.
             score += when (t.kind) {
                 MapKind.OPTION -> 2
-                MapKind.TEMPLATE -> -4
+                MapKind.TEMPLATE -> if (templatePenalty) -4 else 0
                 else -> 0
             }
             // Places where only a part of the words fit come later.
             score = score * matched / q.size
-            Hit(t, score).takeIf { score > 0 }
+            Hit(t, score, matched == q.size).takeIf { score > 0 }
         }.sortedByDescending { it.score }.take(limit)
     }
 

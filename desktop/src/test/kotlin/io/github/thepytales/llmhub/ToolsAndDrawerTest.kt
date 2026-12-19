@@ -6,6 +6,7 @@ import io.github.thepytales.llmhub.data.withTool
 import io.github.thepytales.llmhub.ui.DrawerArea
 import io.github.thepytales.llmhub.ui.MAX_TOP_AREAS
 import io.github.thepytales.llmhub.ui.drawerLayout
+import io.github.thepytales.llmhub.ui.drawerSections
 import io.github.thepytales.llmhub.ui.moveDrawerArea
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,10 +29,15 @@ class ToolsAndDrawerTest {
     }
 
     @Test
-    fun switchedOnToolsAppearUnderMore() {
+    fun switchedOnToolsStandRightBelowTheAreas() {
         val (_, more) = drawerLayout(AppSettings.DEFAULT_DRAWER_TOP, setOf("pdf"))
         assertTrue(DrawerArea.PDF in more)
         assertTrue(DrawerArea.VAULT !in more)
+        // APD-26: in the side menu a switched-on tool is not under „Mehr“ (below the edge at 1366 × 768) but right below the areas.
+        val sections = drawerSections(AppSettings.DEFAULT_DRAWER_TOP, setOf("pdf", "mail"))
+        assertEquals(listOf(DrawerArea.PDF, DrawerArea.MAIL), sections.tools)
+        assertEquals(listOf(DrawerArea.IMAGES, DrawerArea.TASKS), sections.more)
+        assertEquals(drawerLayout(AppSettings.DEFAULT_DRAWER_TOP, emptySet()).first, sections.top)
     }
 
     @Test

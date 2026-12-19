@@ -267,10 +267,11 @@ fun AppDrawer(
                     return@LazyColumn
                 }
 
-                // AP-02: „Neuer Chat“ and up to four areas on top, everything else (and switched-on tools) under „Mehr“.
+                // AP-02: „Neuer Chat“ and up to four areas on top, switched-on tools below them (APD-26), the rest under „Mehr“.
                 // Right click or long press moves an area up or down; the folded state of „Mehr“ is kept.
                 val newResults = conversations.count { it.unread && it.taskId != null }
-                val (topAreas, moreAreas) = drawerLayout(settings.drawerTop, settings.enabledToolIds, settings.drawerHiddenIds)
+                // APD-26: switched-on tools stand right below the areas, without „Mehr“ and without scrolling.
+                val (topAreas, toolAreas, moreAreas) = drawerSections(settings.drawerTop, settings.enabledToolIds, settings.drawerHiddenIds)
                 fun badgeOf(a: DrawerArea) = when (a) {
                     DrawerArea.TASKS -> newResults
                     DrawerArea.TRANSCRIPTS -> transcribing
@@ -296,6 +297,10 @@ fun AppDrawer(
                 items(topAreas, key = { "nav_" + it.id }) { a ->
                     AreaRow(a, onTop = true, badge = badgeOf(a), onOpen = { onNavigate(a.route) }, onMove = { move(a, false) },
                         onHide = hideAction(a))
+                }
+                items(toolAreas, key = { "nav_" + it.id }) { a ->
+                    AreaRow(a, onTop = false, badge = badgeOf(a), onOpen = { onNavigate(a.route) }, onMove = { move(a, true) },
+                        onHide = hideAction(a), indent = false)
                 }
                 if (moreAreas.isNotEmpty()) {
                     item(key = "nav_more") {
@@ -557,14 +562,14 @@ internal fun DrawerArea.icon(): ImageVector = when (this) {
 
 /** An area of the side menu; right click or long press: move it on top or under „Mehr“ (tools: also switch off). */
 @Composable
-private fun AreaRow(area: DrawerArea, onTop: Boolean, badge: Int, onOpen: () -> Unit, onMove: () -> Unit, onHide: (() -> Unit)?) {
+private fun AreaRow(area: DrawerArea, onTop: Boolean, badge: Int, onOpen: () -> Unit, onMove: () -> Unit, onHide: (() -> Unit)?, indent: Boolean = !onTop) {
     var menu by remember { mutableStateOf(false) }
     Box {
         // Kana flies here and lets the entry glow when she leads to this area (AP-36).
         Spot("drawer.${area.route}") {
             NavRow(
                 area.icon(), area.label, badge = badge, badgeText = if (area == DrawerArea.TRANSCRIPTS) tr("läuft") else tr("neu"),
-                indent = !onTop, onMenu = { menu = true }, onClick = onOpen,
+                indent = indent, onMenu = { menu = true }, onClick = onOpen,
             )
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

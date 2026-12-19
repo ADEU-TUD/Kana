@@ -52,6 +52,7 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
@@ -364,7 +365,7 @@ internal object LoraLayout {
 /** Carries out a step that needs no confirmation; returns false for steps the user confirms first. */
 internal fun runLoraStep(step: LoraStep, go: (String) -> Unit): Boolean = when (step) {
     is LoraStep.Navigate -> {
-        openTarget(step.target, go)
+        openTarget(step.target, go, step.text)
         true
     }
     is LoraStep.OpenMode -> {
@@ -410,6 +411,10 @@ internal fun openTarget(t: AppTarget, go: (String) -> Unit, text: String = "") {
             LoraFlight.start(LoraFlight.Landing.CHAT)
             go("chat")
         }
+        // APD-25: a design from „Gestalten“ (Windows) opens in the design editor; Android has none and shows „Erstellen“.
+        t.route.startsWith(io.github.thepytales.llmhub.data.AppMap.DESIGN_ROUTE) -> {
+            if (!openDesignTemplate(t.route.removePrefix(io.github.thepytales.llmhub.data.AppMap.DESIGN_ROUTE))) go("templates")
+        }
         t.route.startsWith("template:") -> {
             // What the user asked Kana for goes along (into the input; forms that start as a conversation take it as the wish).
             if (text.isNotBlank()) ChatHandoff.pending.value = ChatHandoff.Content(text, emptyList())
@@ -417,6 +422,8 @@ internal fun openTarget(t: AppTarget, go: (String) -> Unit, text: String = "") {
             go(chatRoute(persona = t.route.removePrefix("template:")))
         }
         else -> {
+            // „Literatur zu Feedback suchen“ (APD-25): the topic goes along into the search.
+            if (t.route == "literature" && text.isNotBlank()) LiteratureHandoff.search(text)
             val spot = t.spot ?: "drawer.${t.route}"
             LoraFlight.start(LoraFlight.Landing.PLACE, spot)
             Spotlight.show(spot)
@@ -498,6 +505,7 @@ private fun LoraPanel(c: AppContainer, compact: Boolean) {
     val route by LoraHelper.route.collectAsStateWithLifecycle()
     val turns = LoraHelper.turns
     val busy = LoraHelper.busy
+    val offer by c.commandModel.offer.collectAsStateWithLifecycle()
     var input by remember { mutableStateOf("") }
     // Kana-Verlauf (AP-75): Pfeil hoch/runter blättert durch die letzten Wünsche, solange kein eigener Text im Feld steht.
     val historyVersion by io.github.thepytales.llmhub.data.LoraHistory.version.collectAsStateWithLifecycle()
@@ -548,7 +556,7 @@ private fun LoraPanel(c: AppContainer, compact: Boolean) {
             return
         }
         // A fixed place: Kana answers at once, without searching.
-        val step = if (target.kind == MapKind.MODE || target.kind == MapKind.TEMPLATE) LoraStep.OpenMode(target) else LoraStep.Navigate(target)
+        val step = if (target.opens) LoraStep.OpenMode(target) else LoraStep.Navigate(target)
         val turn = LoraTurn(sg.label).apply {
             reply = LoraReply(if (step is LoraStep.OpenMode) tr("Ich öffne „{0}“.", target.title) else tr("Hier ist es: {0}.", tr(target.path)), listOf(step))
             state[0] = "done"
@@ -602,6 +610,8 @@ private fun LoraPanel(c: AppContainer, compact: Boolean) {
                 item(key = "wish$i") { WishBubble(turn.wish) }
                 turn.reply?.let { reply -> item(key = "reply$i") { LoraSays { ReplyBlock(c, turn, reply, onAnswer = ::send) } } }
             }
+            // Kana Befehle (AP-71) as an offer below the answer, not as a dialog in the middle of the wish (APD-25).
+            if (!busy && offer && s.modelsIntroDone) item(key = "offer") { CommandModelOffer(c) }
             if (busy) item(key = "busy") {
                 LoraSays {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -916,7 +926,7 @@ private fun ReplyBlock(c: AppContainer, turn: LoraTurn, reply: LoraReply, onAnsw
                     PlaceCard(t, opened = false, compact = true) {
                         learnTap(c, turn, t)
                         openTarget(t, go)
-                        if (!LoraLayout.docked || t.kind == MapKind.MODE || t.kind == MapKind.TEMPLATE) LoraHelper.close()
+                        if (!LoraLayout.docked || t.opens) LoraHelper.close()
                     }
                 }
             }
@@ -1088,7 +1098,7 @@ private fun SettingsCard(c: AppContainer, turn: LoraTurn, changes: List<Pair<Int
 private fun PlaceCard(t: AppTarget, opened: Boolean, compact: Boolean = false, onOpen: () -> Unit) {
     ResultCard(icon = kindIcon(t.kind), title = t.title, subtitle = t.path, onClick = onOpen, dense = compact) {
         if (!compact) {
-            if (opened) DoneRow(tr(if (t.kind == MapKind.MODE || t.kind == MapKind.TEMPLATE) "Geöffnet" else "Hier ist es – leuchtend markiert"))
+            if (opened) DoneRow(tr(if (t.opens) "Geöffnet" else "Hier ist es – leuchtend markiert"))
             else TextButton(onClick = onOpen, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp)) { Text(tr("Öffnen")) }
         }
     }
@@ -1099,6 +1109,7 @@ private fun kindIcon(kind: MapKind): ImageVector = when (kind) {
     MapKind.SETTINGS, MapKind.OPTION -> Icons.Outlined.Settings
     MapKind.MODE -> Icons.Outlined.AutoAwesome
     MapKind.TEMPLATE -> Icons.Outlined.Bookmarks
+    MapKind.DESIGN -> Icons.Outlined.Palette
     MapKind.TOOL -> Icons.Outlined.Construction
 }
 

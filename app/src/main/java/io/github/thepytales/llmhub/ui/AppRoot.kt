@@ -196,8 +196,7 @@ fun AppRoot(c: AppContainer, openChat: MutableStateFlow<String?>, openRoute: Mut
     if (crash == null) UpdatePrompt(c)
     // The recognition model of the pseudonymization, offered once (AP-67).
     if (crash == null) PiiModelPrompt(c)
-    // AP-71: the command model for Kana and Strg+K, offered the same way.
-    if (crash == null) CommandModelPrompt(c)
+    // AP-71: the command model for Kana and Strg+K is offered in Kana's panel (APD-25: no dialog in the middle of a wish).
     if (crash == null) ModelsIntroDialog(c)
     // Kana (AP-07, AP-34): answers wishes, leads to places, and the two questions of the first start.
     LoraHelperHost(c) { r ->

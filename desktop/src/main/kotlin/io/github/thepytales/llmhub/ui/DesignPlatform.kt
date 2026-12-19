@@ -40,6 +40,16 @@ object DesignHandoff {
     val request = MutableStateFlow<String?>(null)
 }
 
+/**
+ * A new design from the template [id] of „Gestalten“ – opened in the editor like a click on its card in „Erstellen“
+ * (APD-25: „Aushang gestalten“ for Kana and Strg+K). False for an unknown template.
+ */
+internal fun openDesignTemplate(id: String): Boolean {
+    val t = io.github.thepytales.llmhub.data.DesignTemplates.byId(id) ?: return false
+    DesignHandoff.request.value = io.github.thepytales.llmhub.App.container.designs.save(t.create()).id
+    return true
+}
+
 /** Preview of the first (or [page]) page of [design], rendered in the background. */
 @Composable
 fun DesignThumbnail(design: Design, modifier: Modifier = Modifier, page: Int = 0, widthPx: Int = 360, placeholders: Boolean = false) {

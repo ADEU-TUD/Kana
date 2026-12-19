@@ -1,6 +1,6 @@
 # Design-Arbeitsplan Kana (bis 1.0.77 „Lora“, APD)
 
-Stand: 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
+Stand: 19.12.2026 (**APD-25** und **APD-26** erledigt, Kernaufgaben neu gemessen: 25 von 25 Wegen am Ziel und im Ziel) · 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
 APD-17 Videoeditor; Wunsch des Hauptnutzers, nur die Editoren; die Funktionen dazu stehen im allgemeinen Arbeitsplan als
 AP-125 bis AP-130) · 13.11.2026 (APD-01 Review durchgeführt; die Pakete APD-02 bis APD-14 daraus wurden verworfen, ihre
 Nummern bleiben unbenutzt) · Lebendes Dokument: Status hier pflegen,
@@ -85,7 +85,7 @@ Gilt als Abnahme jedes Pakets. Je Bildschirm:
 
 | Abschnitt | Pakete |
 | --- | --- |
-| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☑** · **APD-25 Strg+K und Kana finden alles ☐** · **APD-26 Platz bei 1366 × 768 ☐** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
+| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☑** · **APD-25 Strg+K und Kana finden alles ☑** · **APD-26 Platz bei 1366 × 768 ☑** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
 | **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ◐** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☐** · **APD-17b Videoeditor übersichtlich ☐** |
 | **Später** (14.11.2026, Werkzeug-Analyse) | APD-18 und APD-19 seit 17.12.2026 unter *Jetzt* |
 | **Erledigt** | APD-01 Umfassendes UI-Review (13.11.2026; Pakete daraus verworfen) · Grundlage: AP-123 *Bedienelemente aus einem Guss* (allgemeiner Arbeitsplan, 1.0.71) |
@@ -212,18 +212,52 @@ und Ruhigere Bewegungen über Kana. **Über dem Ziel** (10) liegen vor allem die
 APD-24. Nach APD-25/26 den Test erneut laufen lassen und die Messung in `docs/KERNAUFGABEN-MESSUNG.md` fortschreiben;
 den Test mit Kolleg:innen nach dem Leitfaden danach.
 
-### APD-25 ☐ Strg+K und Kana finden alles · S–M (aus APD-22)
+### APD-25 ☑ Strg+K und Kana finden alles · S–M (aus APD-22)
 Strg+K sucht auch ohne Kana Befehle in Kanas Karte (`AppMap`: Einstellungen, TU Vorlagen, Werkzeuge, Modi) und in
 Dateinamen; Enter nimmt immer den obersten sichtbaren Eintrag (auch „Kana fragen“). Kanas Suche ohne Sprachmodell
 gewichtet Verben und Werkzeuge vor Wörtern aus Einstellungen („suchen“ ≠ Updates, „schwärzen“ ≠ Helligkeit, „Aushang“
 → Vorlage). Das Angebot „Kana Befehle laden“ nicht mehr als Dialog mitten im Wunsch. Prüfung: `KernaufgabenTest`
 (Befunde 1–3 streichen, Strg+K-Wege ≤ Ziel), `CommandCorpus`-Tests bleiben grün.
 
-### APD-26 ☐ Platz bei 1366 × 768 · S (aus APD-22, Prüfmaßstab 10)
+☑ 19.12.2026 (1.0.85): **Strg+K** (`ui/CommandPalette.kt`) baut eine Liste in der Reihenfolge, in der sie zu sehen ist:
+Befehle des offenen Werkzeugs, ⚡ Kana Befehle, eigene Befehle, dann `paletteHits` – Kanas Karte (Bereiche,
+Einstellungsseiten, einzelne Optionen mit Leuchtrahmen, Werkzeuge, Modi, TU Vorlagen ohne Abzug, neu: **Designs** aus
+*Gestalten* wie *Aushang*, `MapKind.DESIGN`) und die festen Einträge, bestes zuerst; ein eingeschaltetes Werkzeug,
+dessen Wörter passen, steht vorn („Postfach“ → *Mail & Kalender*). Sicher ist ein Treffer nur, wenn **jedes** Wort passt
+und er gut genug ist (`PaletteHit.strong`); dann folgen Dateien des Kana-Ordners, deren Name alle Wörter enthält
+(`paletteFiles`, Enter öffnet die Datei wie ein Klick in *Dateien*), dann **Kana fragen**, dann die schwächeren Treffer,
+Touren und Chats. Der oberste Eintrag ist markiert (Hintergrund, ↵), **Enter öffnet den markierten**, Pfeil hoch/runter
+wählt (ohne Text weiter der Kana-Verlauf). Ein ausgeschaltetes Werkzeug schaltet Strg+K ein (Hinweis) und öffnet es.
+**Kana ohne Sprachmodell** (`data/AppMap.kt`, `agent/LoraAgent.kt`): Verben zählen in der Suche halb („suchen“,
+„gestalten“, „beantworten“ …), die Hauptwörter entscheiden; neu „PDF schwärzen“ (führt zu *PDF öffnen*), die Designs
+und Wörter wie „Mail beantworten“ bei *Mail & Kalender*; „Literatur zu X suchen“ öffnet die Literatursuche mit dem Thema
+(`LoraStep.Navigate.text`, `LiteratureHandoff.search`). **Kana Befehle laden** ist kein Dialog mehr, sondern eine Karte
+in Kanas Bereich unter der Antwort (`CommandModelOffer`: Laden, Später, Nicht mehr fragen); *Einstellungen › Kana* bietet
+nichts mehr an (der Download steht dort ohnehin). Tests: `FindEverythingTest`, `KernaufgabenTest` (Befunde 1–3
+gestrichen), `CommandCorpusTest` grün.
+
+### APD-26 ☑ Platz bei 1366 × 768 · S (aus APD-22, Prüfmaßstab 10)
 Seitenleiste: eingeschaltete Werkzeuge ohne Scrollen erreichbar; Literatur: „Literatursuche starten“ im Bild (oder
 oben neben dem Thema); Erstellen: TU Vorlagen ohne Scrollen auffindbar (Sprungmarke oder Suche oben); Gestalten:
 Kopfzeile mit „Exportieren“ nicht gestaucht; Kana bringt die gesuchte Einstellung ins Bild. Prüfung:
 `KernaufgabenTest` (Menü-Wege ≤ Ziel), Bilder vorher/nachher.
+
+☑ 19.12.2026 (1.0.85): **Seitenleiste**: eingeschaltete Werkzeuge stehen direkt unter den Bereichen, „Mehr“ hat nur
+noch *Bilder erzeugen* und *Geplante Aufgaben* (`drawerSections`, `ToolsAndDrawerTest`). **Erstellen**: die Suche nach
+TU Vorlagen steht oben unter Kanas Feld; beim Suchen treten Kanas Feld, *Weiterarbeiten* und *Gestalten* zurück, die
+Treffer stehen direkt unter der Suche; ein Klick öffnet die Vorlage, Vorschau und Details über ⓘ (vorher immer erst ein
+Dialog mit *Verwenden*). **Literatur**: „Literatursuche starten“ direkt unter Thema und Kontext (Enter im Thema startet
+auch); Zeitraum, Sprachen, Arten, Datenbanken, Umfang und Zitierstil klappen unter *Eingrenzen* auf (eine Zeile fasst
+die Wahl zusammen; ohne Datenbank offen und rot). **Einstellungen**: die Suche findet auch einzelne Optionen aus Kanas
+Karte; An/Aus schaltet die Zeile gleich dort, der Pfeil öffnet die Seite mit der Option im Bild. **Leuchtrahmen**
+(`Spot`): holt die Option nach dem Aufbau der Seite ein zweites Mal ins Bild (vorher landete *Einstellungen › Kana* am
+Seitenende). **Gestaltung**: der Titel gibt nach, Format und Zoom-Knöpfe treten im schmalen Fenster zurück, Knöpfe
+brechen nie um – *Exportieren* bleibt einzeilig.
+
+**Neue Messung** (`docs/KERNAUFGABEN-MESSUNG.md`, 19.12.2026): **25 von 25 Wegen am Ziel und im Ziel** (vorher 22 und
+12), 71 statt 99 Schritte, 40 statt 56 Klicks, kein Scrollen (vorher 12), keine Schritte ohne Wirkung (vorher 5), keine
+Unterbrechung (vorher 13). Offen bleibt Befund 5 (Fehlerkarte ohne Schlüssel, APD-24). Vergleichsseite vorher/nachher:
+privates Artefakt (nicht geteilt, doppelt blinde Einreichung).
 
 ### APD-23 ☐ Eine Stelle für laufende Arbeiten · S–M (Vorschlag A7)
 Transkription, Stapel, Downloads, Kana/Agent und Updates mit Fortschritt, Abbrechen und Fertig-Hinweis an einem Ort.

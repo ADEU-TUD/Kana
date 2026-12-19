@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.HistoryEdu
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Science
@@ -103,6 +104,12 @@ fun TemplateBrowser(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     header: LazyListScope.() -> Unit = {},
+    /** Items between the search and the templates, hidden while searching so the hits stand right below (APD-26). */
+    belowSearch: LazyListScope.() -> Unit = {},
+    /** With it, an ⓘ in each line shows the preview and details; a tap on the line then opens [onOpen] at once. */
+    onDetails: ((Template) -> Unit)? = null,
+    /** While searching, [header] steps aside too, so the hits stand right below the search field (APD-26). */
+    headerWhileSearching: Boolean = true,
 ) {
     val own by c.templates.items.collectAsStateWithLifecycle()
     val s by c.settings.settings.collectAsStateWithLifecycle()
@@ -119,7 +126,7 @@ fun TemplateBrowser(
         }
     }
     LazyColumn(modifier, contentPadding = contentPadding) {
-        header()
+        if (headerWhileSearching || q.isEmpty()) header()
         item(key = "search") {
             OutlinedTextField(
                 value = query,
@@ -134,6 +141,7 @@ fun TemplateBrowser(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
+        if (q.isEmpty()) belowSearch()
         item(key = "filters") {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -176,7 +184,10 @@ fun TemplateBrowser(
                     leadingContent = { Icon(categoryIcon(cat), contentDescription = null) },
                     headlineContent = { Text(if (t.builtIn) tr(t.name) else tr("{0} · eigene", t.name)) },
                     supportingContent = { Text(tr(t.description).ifBlank { t.content }, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    trailingContent = {
+                    trailingContent = { Row {
+                        onDetails?.let { show ->
+                            IconButton(onClick = { show(t) }) { Icon(Icons.Outlined.Info, contentDescription = tr("Vorschau und Details")) }
+                        }
                         IconButton(onClick = { toggleFavorite(c, t.id) }) {
                             Icon(
                                 if (favorite) Icons.Outlined.Star else Icons.Outlined.StarBorder,
@@ -184,7 +195,7 @@ fun TemplateBrowser(
                                 tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                    },
+                    } },
                 )
             }
         }

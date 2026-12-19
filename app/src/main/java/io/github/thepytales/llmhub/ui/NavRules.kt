@@ -14,7 +14,7 @@ fun isTopLevel(route: String?) =
 
 /**
  * Areas of the side menu (AP-02). „Neuer Chat“ always comes first; up to [MAX_TOP_AREAS] areas sit next to it on
- * top, everything else – and every switched-on tool (data/AppTool) – is under „Mehr“.
+ * top, every switched-on tool (data/AppTool) right below them (APD-26), everything else under „Mehr“.
  */
 enum class DrawerArea(val id: String, val label: String, val route: String, val tool: io.github.thepytales.llmhub.data.AppTool? = null) {
     /** „Erstellen“ (AP-24): the TU Vorlagen and, on Windows, designs (poster, flyer …) – next to „Dateien“ the second place for content. */
@@ -55,6 +55,18 @@ fun drawerLayout(top: String, enabledTools: Set<String>, hidden: Set<String> = e
     val visible = DrawerArea.entries.filter { (it.tool == null || it.tool.id in enabledTools) && (it in DrawerArea.ALWAYS || it.id !in hidden) }
     val upper = top.lines().mapNotNull { DrawerArea.byId(it.trim()) }.filter { it in visible }.distinct().take(MAX_TOP_AREAS)
     return upper to visible.filter { it !in upper }
+}
+
+/** The side menu in three parts (APD-26): the areas on top, the switched-on tools right below, the rest under „Mehr“. */
+data class DrawerSections(val top: List<DrawerArea>, val tools: List<DrawerArea>, val more: List<DrawerArea>)
+
+/**
+ * Like [drawerLayout], but a tool someone switched on stands right below the areas (APD-26): at 1366 × 768 it was under
+ * „Mehr“ below the edge of the side menu. „Mehr“ keeps the areas that are rarely needed.
+ */
+fun drawerSections(top: String, enabledTools: Set<String>, hidden: Set<String> = emptySet()): DrawerSections {
+    val (upper, rest) = drawerLayout(top, enabledTools, hidden)
+    return DrawerSections(upper, rest.filter { it.tool != null }, rest.filter { it.tool == null })
 }
 
 /** Hides or shows [area] in the side menu; returns the new stored list. */

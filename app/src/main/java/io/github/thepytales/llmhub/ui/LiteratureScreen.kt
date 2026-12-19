@@ -1,6 +1,10 @@
 package io.github.thepytales.llmhub.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,14 +83,18 @@ import kotlinx.coroutines.launch
 
 /** What another screen hands to the literature screen: references to format or a list to show. */
 object LiteratureHandoff {
-    data class Request(val tab: Int, val text: String = "", val list: String? = null)
+    /** [topic]: the theme of a literature search (APD-25: „Literatur zu Feedback suchen“ from Kana). */
+    data class Request(val tab: Int, val text: String = "", val list: String? = null, val topic: String = "")
+
+    /** Opens the search with [topic] filled in. */
+    fun search(topic: String) { pending.value = Request(TAB_SEARCH, topic = topic) }
 
     val pending = MutableStateFlow<Request?>(null)
 
     fun take(): Request? = pending.value.also { pending.value = null }
 }
 
-private const val TAB_SEARCH = 0
+internal const val TAB_SEARCH = 0
 private const val TAB_COLLECTION = 1
 private const val TAB_BIBLIOGRAPHY = 2
 
@@ -115,7 +123,7 @@ fun LiteratureScreen(c: AppContainer, onBack: () -> Unit, onOpenChat: () -> Unit
         Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Box(Modifier.widthIn(max = 820.dp).fillMaxSize()) {
                 when (tab) {
-                    TAB_SEARCH -> SearchStart(c, onOpenChat, onSettings)
+                    TAB_SEARCH -> SearchStart(c, onOpenChat, onSettings, handoff?.topic.orEmpty())
                     TAB_COLLECTION -> Collection(c, initialList = handoff?.list, onOpenChat = onOpenChat) { refs ->
                         bibRefs = refs
                         bibInput = ""
@@ -132,9 +140,11 @@ fun LiteratureScreen(c: AppContainer, onBack: () -> Unit, onOpenChat: () -> Unit
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SearchStart(c: AppContainer, onOpenChat: () -> Unit, onSettings: () -> Unit) {
+private fun SearchStart(c: AppContainer, onOpenChat: () -> Unit, onSettings: () -> Unit, initialTopic: String = "") {
     val settings by c.settings.settings.collectAsState()
-    var topic by rememberSaveable { mutableStateOf("") }
+    var topic by rememberSaveable { mutableStateOf(initialTopic) }
+    /** The limits (years, languages, kinds, databases, scope, style) fold away (APD-26): the start stays in view. */
+    var limits by rememberSaveable { mutableStateOf(false) }
     var context by rememberSaveable { mutableStateOf("") }
     var from by rememberSaveable { mutableStateOf("") }
     var to by rememberSaveable { mutableStateOf("") }
@@ -145,6 +155,22 @@ private fun SearchStart(c: AppContainer, onOpenChat: () -> Unit, onSettings: () 
     val sources = remember { mutableStateListOf<LitSource>().apply { addAll(settings.literatureSources.split(',').mapNotNull { LitSource.parse(it) }) } }
     var style by rememberSaveable { mutableStateOf(settings.citationStyle) }
     val uri = LocalUriHandler.current
+    val ready = topic.isNotBlank() && sources.isNotEmpty()
+    fun start() {
+        val text = buildString {
+            append("Literatursuche zum Thema: ").append(topic.trim()).append("\n")
+            if (context.isNotBlank()) append("Kontext und Fragestellung: ").append(context.trim()).append("\n")
+            if (from.isNotBlank() || to.isNotBlank()) append("Zeitraum: ${from.ifBlank { "…" }}–${to.ifBlank { "heute" }}\n")
+            val langs = listOfNotNull("Deutsch".takeIf { german }, "Englisch".takeIf { english })
+            if (langs.isNotEmpty()) append("Sprachen: ").append(langs.joinToString(", ")).append("\n")
+            if (types.isNotEmpty()) append("Publikationsarten: ").append(types.joinToString(", ") { it.label }).append("\n")
+            append("Datenbanken: ").append(sources.joinToString(", ") { it.label }).append("\n")
+            append("Umfang: ").append(listOf(tr("Überblick, etwa 10 Werke"), tr("Standard, etwa 20 Werke"), tr("gründlich, etwa 40 Werke"))[depth]).append("\n")
+            append("Zitierstil: ").append(io.github.thepytales.llmhub.research.CitationStyles.resolve(style).label)
+        }
+        ChatHandoff.pending.value = ChatHandoff.Content(text, emptyList(), mode = Conversation.MODE_LITERATURE, send = true)
+        onOpenChat()
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AppCard {
@@ -159,62 +185,71 @@ private fun SearchStart(c: AppContainer, onOpenChat: () -> Unit, onSettings: () 
                         "Schneeballsuche aus, wählt passende Werke anhand der Abstracts aus, legt sie in der Sammlung ab und " +
                         "schreibt ein Suchprotokoll für den Methodenteil.")
                 )
-                OutlinedTextField(topic, { topic = it }, label = { Text(tr("Thema")) }, placeholder = { Text(tr("z.B. Klassenführung bei Berufseinsteigenden")) }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    topic, { topic = it }, label = { Text(tr("Thema")) }, placeholder = { Text(tr("z.B. Klassenführung bei Berufseinsteigenden")) },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { if (ready) start() }),
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 OutlinedTextField(
                     context, { context = it }, label = { Text(tr("Kontext und Fragestellung (optional)")) },
                     placeholder = { Text(tr("Wofür? z.B. Masterarbeit, Seminar, Antrag; Schulform, Fach, Perspektive …")) },
-                    minLines = 3, modifier = Modifier.fillMaxWidth(),
+                    minLines = 2, modifier = Modifier.fillMaxWidth(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(from, { from = it.filter(Char::isDigit).take(4) }, label = { Text(tr("Ab Jahr")) }, modifier = Modifier.weight(1f), singleLine = true)
-                    OutlinedTextField(to, { to = it.filter(Char::isDigit).take(4) }, label = { Text(tr("Bis Jahr")) }, modifier = Modifier.weight(1f), singleLine = true)
-                }
-                Text(tr("Sprachen"), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(german, { german = !german }, label = { Text(tr("Deutsch")) })
-                    FilterChip(english, { english = !english }, label = { Text(tr("Englisch")) })
-                }
-                Text(tr("Publikationsarten (leer = alle)"), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(RefType.ARTICLE, RefType.BOOK, RefType.CHAPTER, RefType.THESIS, RefType.REPORT).forEach { t ->
-                        FilterChip(t in types, { if (t in types) types.remove(t) else types.add(t) }, label = { Text(t.label.substringBefore(" (")) })
-                    }
-                }
-                Text(tr("Datenbanken"), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    LitSource.entries.forEach { s ->
-                        FilterChip(s in sources, { if (s in sources) sources.remove(s) else sources.add(s) }, label = { Text(s.label) })
-                    }
-                }
-                if (LitSource.OPENALEX in sources && settings.openAlexKey.isBlank()) {
-                    HintText(tr("OpenAlex ohne eigenen (kostenlosen) Schlüssel teilt sich ein kleines Tageskontingent mit allen im selben Netz. Schlüssel eintragen unter Einstellungen › Literatur & Zotero."))
-                    TextButton(onClick = onSettings) { Text(tr("Schlüssel eintragen")) }
-                }
-                Text(tr("Umfang"), style = MaterialTheme.typography.labelLarge)
-                Segmented(listOf(0 to tr("Überblick (~10)"), 1 to tr("Standard (~20)"), 2 to tr("Gründlich (~40)")), depth, { depth = it })
-                CitationStyleField(c, tr("Zitierstil für das Verzeichnis"), style, { style = it })
-                Button(
-                    enabled = topic.isNotBlank() && sources.isNotEmpty(),
-                    onClick = {
-                        val text = buildString {
-                            append("Literatursuche zum Thema: ").append(topic.trim()).append("\n")
-                            if (context.isNotBlank()) append("Kontext und Fragestellung: ").append(context.trim()).append("\n")
-                            if (from.isNotBlank() || to.isNotBlank()) append("Zeitraum: ${from.ifBlank { "…" }}–${to.ifBlank { "heute" }}\n")
-                            val langs = listOfNotNull("Deutsch".takeIf { german }, "Englisch".takeIf { english })
-                            if (langs.isNotEmpty()) append("Sprachen: ").append(langs.joinToString(", ")).append("\n")
-                            if (types.isNotEmpty()) append("Publikationsarten: ").append(types.joinToString(", ") { it.label }).append("\n")
-                            append("Datenbanken: ").append(sources.joinToString(", ") { it.label }).append("\n")
-                            append("Umfang: ").append(listOf(tr("Überblick, etwa 10 Werke"), tr("Standard, etwa 20 Werke"), tr("gründlich, etwa 40 Werke"))[depth]).append("\n")
-                            append("Zitierstil: ").append(io.github.thepytales.llmhub.research.CitationStyles.resolve(style).label)
-                        }
-                        ChatHandoff.pending.value = ChatHandoff.Content(text, emptyList(), mode = Conversation.MODE_LITERATURE, send = true)
-                        onOpenChat()
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
+                // The main action right under the fields (APD-26: at 1366 × 768 it was below the window's edge).
+                Button(enabled = ready, onClick = ::start, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
                     Text(tr("Literatursuche starten"))
+                }
+                val summary = listOfNotNull(
+                    listOfNotNull(tr("Deutsch").takeIf { german }, tr("Englisch").takeIf { english }).joinToString(", ").ifBlank { null },
+                    if (sources.isEmpty()) null else sources.joinToString(", ") { it.label },
+                    listOf(tr("Überblick (~10)"), tr("Standard (~20)"), tr("Gründlich (~40)"))[depth],
+                    io.github.thepytales.llmhub.research.CitationStyles.resolve(style).label,
+                ).joinToString(" · ")
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { limits = !limits }.padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(if (limits) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+                    Spacer(Modifier.size(6.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Eingrenzen: Zeitraum, Sprachen, Datenbanken, Umfang"), style = MaterialTheme.typography.labelLarge)
+                        if (sources.isEmpty()) Text(tr("Keine Datenbank gewählt – bitte eine auswählen."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        else if (!limits) Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (limits || sources.isEmpty()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(from, { from = it.filter(Char::isDigit).take(4) }, label = { Text(tr("Ab Jahr")) }, modifier = Modifier.weight(1f), singleLine = true)
+                        OutlinedTextField(to, { to = it.filter(Char::isDigit).take(4) }, label = { Text(tr("Bis Jahr")) }, modifier = Modifier.weight(1f), singleLine = true)
+                    }
+                    Text(tr("Sprachen"), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(german, { german = !german }, label = { Text(tr("Deutsch")) })
+                        FilterChip(english, { english = !english }, label = { Text(tr("Englisch")) })
+                    }
+                    Text(tr("Publikationsarten (leer = alle)"), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(RefType.ARTICLE, RefType.BOOK, RefType.CHAPTER, RefType.THESIS, RefType.REPORT).forEach { t ->
+                            FilterChip(t in types, { if (t in types) types.remove(t) else types.add(t) }, label = { Text(t.label.substringBefore(" (")) })
+                        }
+                    }
+                    Text(tr("Datenbanken"), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LitSource.entries.forEach { s ->
+                            FilterChip(s in sources, { if (s in sources) sources.remove(s) else sources.add(s) }, label = { Text(s.label) })
+                        }
+                    }
+                    if (LitSource.OPENALEX in sources && settings.openAlexKey.isBlank()) {
+                        HintText(tr("OpenAlex ohne eigenen (kostenlosen) Schlüssel teilt sich ein kleines Tageskontingent mit allen im selben Netz. Schlüssel eintragen unter Einstellungen › Literatur & Zotero."))
+                        TextButton(onClick = onSettings) { Text(tr("Schlüssel eintragen")) }
+                    }
+                    Text(tr("Umfang"), style = MaterialTheme.typography.labelLarge)
+                    Segmented(listOf(0 to tr("Überblick (~10)"), 1 to tr("Standard (~20)"), 2 to tr("Gründlich (~40)")), depth, { depth = it })
+                    CitationStyleField(c, tr("Zitierstil für das Verzeichnis"), style, { style = it })
                 }
             }
         }

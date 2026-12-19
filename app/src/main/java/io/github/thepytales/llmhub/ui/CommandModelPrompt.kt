@@ -1,6 +1,13 @@
 package io.github.thepytales.llmhub.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,43 +43,43 @@ import io.github.thepytales.llmhub.local.LocalModel
  * Offers Kana Befehle, the command model (AP-71), once per start of the app: when Kana is first asked or Einstellungen ›
  * Kana is opened, while it is not downloaded. „Laden“, „Später“ (asks again at the next start) or „Nicht mehr fragen“
  * (the download stays in the settings). Who still has the model of 1.0.65 gets the new version offered as an update.
- * Waits while the popup of Kana Namensschutz (AP-67) is open.
+ * Since APD-25 a quiet card in Kana's panel below her answer, no longer a dialog in the middle of the wish (it stood in
+ * the way of 13 of 25 measured ways, APD-22).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CommandModelPrompt(c: AppContainer) {
+fun CommandModelOffer(c: AppContainer, modifier: Modifier = Modifier) {
     val offer by c.commandModel.offer.collectAsState()
-    val other by c.piiModel.offer.collectAsState()
     val s by c.settings.settings.collectAsState()
-    // Until „Welche Modelle sollen auf dieses Gerät?“ is answered, that dialog asks – not this popup on top of it.
-    if (!offer || other || !s.modelsIntroDone) return
+    // Until „Welche Modelle sollen auf dieses Gerät?“ is answered, that question comes first.
+    if (!offer || !s.modelsIntroDone) return
     val update = remember { c.commandModel.hasOld() }
     fun close() { c.commandModel.offer.value = false }
-    AlertDialog(
-        onDismissRequest = ::close,
-        icon = { Icon(Icons.Outlined.Bolt, contentDescription = null) },
-        title = { Text(if (update) tr("Neue Version von {0}", CommandModelInfo.NAME) else tr("Kana versteht Befehle sofort")) },
-        text = {
+    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    if (update) tr("Neue Version von {0}", CommandModelInfo.NAME) else tr("Tipp: Kana versteht Befehle sofort"),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
             Text(
-                if (update) tr("Es gibt eine bessere Version von {0} ({1} MB): Sie erkennt mehr Befehle selbst, auch umgangssprachlich und " +
-                    "auf Englisch, und führt weiter nichts aus, wenn sie unsicher ist. Bis du sie lädst, arbeitet die bisherige Version " +
-                    "weiter. Dabei verlässt nichts das Gerät.", CommandModelInfo.NAME, CommandModelInfo.MEGABYTES)
-                else tr("Kana kann {0} laden ({1} MB), ein kleines Modell nur für Befehle. Damit erkennt sie auf diesem Gerät in " +
-                    "Millisekunden, was du meinst – einen Bereich öffnen, eine Einstellung umstellen, ein PDF zusammenfügen –, auch ohne " +
-                    "Internet und mit Tippfehlern. Ist sie unsicher, fragt sie wie bisher ein Sprachmodell. Dabei verlässt nichts das Gerät.",
-                    CommandModelInfo.NAME, CommandModelInfo.MEGABYTES),
+                if (update) tr("Eine bessere Version ({0} MB) erkennt mehr Befehle selbst, auch umgangssprachlich und auf Englisch. Bis dahin arbeitet die bisherige weiter; nichts verlässt das Gerät.", CommandModelInfo.MEGABYTES)
+                else tr("Mit {0} ({1} MB) erkennt Kana auf diesem Gerät in Millisekunden, was du meinst – auch ohne Internet und mit Tippfehlern. Nichts verlässt das Gerät.", CommandModelInfo.NAME, CommandModelInfo.MEGABYTES),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        },
-        confirmButton = { Button(onClick = { c.commandModel.install(); close() }) { Text(tr("Laden")) } },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                TextButton(onClick = { c.commandModel.install(); close() }) { Text(tr("Laden")) }
+                TextButton(onClick = ::close) { Text(tr("Später")) }
                 TextButton(onClick = {
                     if (update) c.commandModel.declineUpdate() else c.settings.update { it.copy(commandModelAsk = false) }
                     close()
                 }) { Text(tr("Nicht mehr fragen")) }
-                TextButton(onClick = ::close) { Text(tr("Später")) }
             }
-        },
-    )
+        }
+    }
 }
 
 /** The choice of the first start (AP-71, AP-112): the profile „Alles auf diesem Gerät“ instead of only „Nur lokal“ for Kana. */
@@ -92,7 +99,7 @@ fun LoraPlaceSettings(c: AppContainer) {
     val local by c.localLlm.state.collectAsState()
     var card by remember { mutableStateOf(false) }
     var ways by remember { mutableStateOf(LoraWays.read(c)) }
-    LaunchedEffect(Unit) { c.commandModel.offerIfNeeded() }
+    // No offer here (APD-25): the download is on this page anyway.
     Section(tr("Wo Kana arbeitet")) {
         Spot("lora.place") {
             Segmented(LORA_PLACES.map { it.first to tr(it.second) }, ModelRouter.Mode.of(s.loraPlace).name, { m -> c.settings.update { it.copy(loraPlace = m) } })

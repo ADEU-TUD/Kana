@@ -144,6 +144,9 @@ import kotlin.math.roundToInt
 /** Opens the Dateien tab at a place: the files of a chat („Dateien dieses Chats“) or a folder. */
 object FilesHandoff {
     val chat = MutableStateFlow<String?>(null)
+
+    /** A file to open as a click in Dateien would (APD-25: a file found with Strg+K). */
+    val open = MutableStateFlow<String?>(null)
 }
 
 /** The parts of the Dateien tab (left on wide screens, chips on top on phones). */
@@ -371,6 +374,14 @@ fun DriveScreen(c: AppContainer, onBack: () -> Unit, onOpenDoc: (String) -> Unit
             }
             else -> openDocument(context, it.file)
         }
+    }
+
+    // A file found with Strg+K (APD-25) opens as if clicked here.
+    val handoffOpen by FilesHandoff.open.collectAsState()
+    LaunchedEffect(handoffOpen) {
+        val path = handoffOpen ?: return@LaunchedEffect
+        FilesHandoff.open.value = null
+        File(path).takeIf { it.isFile }?.let { open(item(it, links)) }
     }
 
     fun delete(items: List<DriveItem>) {

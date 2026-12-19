@@ -68,7 +68,8 @@ class CreativeScreenTest {
         }
         assertTrue(onAllNodesWithText("Tagungsposter").fetchSemanticsNodes().isNotEmpty(), "Gestaltungsvorlagen")
         assertTrue(onAllNodesWithText("Was möchtest du erstellen?").fetchSemanticsNodes().isNotEmpty(), "Kana-Feld")
-        assertTrue(onAllNodesWithText("TU Vorlagen").fetchSemanticsNodes().isNotEmpty(), "TU Vorlagen darunter")
+        // APD-26: the search for TU Vorlagen stands at the top (right under Kana's field), the templates below the designs.
+        assertTrue(onAllNodesWithText("TU Vorlagen durchsuchen").fetchSemanticsNodes().isNotEmpty(), "Suche nach TU Vorlagen oben")
         shot("bildschirm-erstellen")
         editing = poster.id
         settle()
