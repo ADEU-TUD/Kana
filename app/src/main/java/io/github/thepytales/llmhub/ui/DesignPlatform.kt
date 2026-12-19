@@ -31,3 +31,7 @@ internal fun DesignCard(id: String) {
 /** Android has no design editor (AP-24): „Erstellen“ shows the TU Vorlagen only. */
 @Suppress("UNUSED_PARAMETER")
 internal fun androidx.compose.foundation.lazy.LazyListScope.designSection(c: io.github.thepytales.llmhub.AppContainer) = Unit
+
+/** Android has no design editor (AP-24): a design from „Gestalten“ cannot open here (APD-25, Kana and Strg+K). */
+@Suppress("UNUSED_PARAMETER")
+internal fun openDesignTemplate(id: String): Boolean = false

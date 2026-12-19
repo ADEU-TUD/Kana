@@ -81,12 +81,18 @@ fun TemplatesScreen(c: AppContainer, onBack: () -> Unit, onUse: (Template) -> Un
     ) { pad ->
         TemplateBrowser(
             c,
-            onOpen = { details = it },
+            // APD-26: a tap opens the template at once (the form is its preview); ⓘ shows the details as before.
+            onOpen = onUse,
+            onDetails = { details = it },
+            headerWhileSearching = false,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding() + 88.dp),
             header = {
-                // „Erstellen“ (AP-24): one wish for Kana, then the designs (Windows), then the TU Vorlagen.
+                // „Erstellen“ (AP-24): one wish for Kana, then the search for TU Vorlagen (APD-26: at the top, not below
+                // the designs), then the designs (Windows) and the TU Vorlagen.
                 item(key = "lora") { Spot("create.lora") { CreateWithLora(c, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
+            },
+            belowSearch = {
                 // Weiterarbeiten (AP-135 b): what was made last, opened where one stopped.
                 item(key = "weiterarbeiten") { ContinueWorkList(c, max = 6, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
                 designSection(c)

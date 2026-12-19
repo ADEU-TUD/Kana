@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -229,26 +230,31 @@ private fun EditorTopBar(c: AppContainer, state: DesignEditorState, onClose: () 
                 .onFailure { Notices.error(tr("Export fehlgeschlagen:") + " " + (it.message ?: it.javaClass.simpleName)) }
         }
     }
+    // APD-26: at 1366 × 768 (150 %) the fixed title field pushed „Exportieren“ into a column one letter wide. The title
+    // now gives way, the format and the zoom buttons step back on narrow windows, buttons never wrap.
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val wide = maxWidth >= 1100.dp
+    val narrow = maxWidth < 760.dp
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = tr("Zurück")) }
         OutlinedTextField(
             value = title,
             onValueChange = { title = it; if (it.isNotBlank()) state.edit("title") { x -> x.copy(title = it.trim()) } },
             singleLine = true,
-            modifier = Modifier.width(320.dp),
+            modifier = Modifier.weight(1f, fill = !wide).widthIn(min = 120.dp, max = 320.dp),
             textStyle = MaterialTheme.typography.titleSmall,
         )
         Spacer(Modifier.size(8.dp))
-        Text(
+        if (wide) Text(
             listOfNotNull(DesignFormat.byId(d.format)?.let { "${it.label} · ${it.sizeLabel}" }).joinToString(),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         IconButton(onClick = state::undo, enabled = state.canUndo) { Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = tr("Rückgängig" + " (Strg+Z)")) }
         IconButton(onClick = state::redo, enabled = state.canRedo) { Icon(Icons.AutoMirrored.Outlined.Redo, contentDescription = tr("Wiederholen" + " (Strg+Y)")) }
-        IconButton(onClick = { state.zoomBy(1 / 1.25f) }) { Icon(Icons.Outlined.ZoomOut, contentDescription = tr("Verkleinern")) }
-        TextButton(onClick = state::resetView) { Text("${(state.zoom * 100).toInt()} %") }
-        IconButton(onClick = { state.zoomBy(1.25f) }) { Icon(Icons.Outlined.ZoomIn, contentDescription = tr("Vergrößern")) }
+        if (!narrow) IconButton(onClick = { state.zoomBy(1 / 1.25f) }) { Icon(Icons.Outlined.ZoomOut, contentDescription = tr("Verkleinern")) }
+        TextButton(onClick = state::resetView) { Text("${(state.zoom * 100).toInt()} %", maxLines = 1, softWrap = false) }
+        if (!narrow) IconButton(onClick = { state.zoomBy(1.25f) }) { Icon(Icons.Outlined.ZoomIn, contentDescription = tr("Vergrößern")) }
         Spacer(Modifier.size(8.dp))
         OutlinedButton(onClick = {
             ChatHandoff.pending.value = ChatHandoff.Content(
@@ -257,14 +263,14 @@ private fun EditorTopBar(c: AppContainer, state: DesignEditorState, onClose: () 
                 chatId = d.chatId?.takeIf { cid -> c.chats.conversations.value.any { it.id == cid } },
             )
             ChatHandoff.open.value = d.chatId?.takeIf { cid -> c.chats.conversations.value.any { it.id == cid } }.orEmpty()
-        }) { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.size(4.dp)); Text(tr("Mit Kana ändern")) }
+        }) { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.size(4.dp)); Text(tr("Mit Kana ändern"), maxLines = 1, softWrap = false) }
         Spacer(Modifier.size(8.dp))
         Box {
             Button(onClick = { exportMenu = true }, enabled = busy == null) {
                 if (busy != null) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 else Icon(Icons.Outlined.FileDownload, null, Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text(busy ?: tr("Exportieren"))
+                Text(busy ?: tr("Exportieren"), maxLines = 1, softWrap = false)
             }
             DropdownMenu(expanded = exportMenu, onDismissRequest = { exportMenu = false }, commands = tr("Exportieren")) {
                 val many = d.pages.size > 1
@@ -281,6 +287,7 @@ private fun EditorTopBar(c: AppContainer, state: DesignEditorState, onClose: () 
                 DropdownMenuItem(text = { Text(tr("PowerPoint (bearbeitbar)")) }, onClick = { export("PowerPoint …", "pptx") { f -> DesignExport.writePptx(state.design, f); f } })
             }
         }
+    }
     }
 }
 

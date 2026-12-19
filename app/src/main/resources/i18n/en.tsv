@@ -8147,3 +8147,22 @@ Bauliche Anforderungen anmelden, wenn Räume anders genutzt werden sollen	Regist
 # Bewegung aus einem Guss, Systemeinstellung „Animationen reduzieren“ (APD-20)
 Ist an, weil Animationen im System ausgeschaltet sind: Kana bleibt ruhig, und die Oberfläche blendet nur kurz über, statt zu gleiten.	On because animations are turned off in the system: Kana stays calm, and the interface only fades briefly instead of sliding.
 Kana läuft, tanzt, fliegt und dreht sich nicht, und die Oberfläche blendet nur kurz über, statt zu gleiten. Schaltet sich von selbst ein, wenn Animationen im System aus sind.	Kana doesn't walk, dance, fly or spin, and the interface only fades briefly instead of sliding. Turns on by itself when animations are off in the system.
+# Strg+K und Kana finden alles, Platz bei 1366 × 768 (APD-25, APD-26)
+Tipp: Kana versteht Befehle sofort	Tip: Kana understands commands instantly
+Eine bessere Version ({0} MB) erkennt mehr Befehle selbst, auch umgangssprachlich und auf Englisch. Bis dahin arbeitet die bisherige weiter; nichts verlässt das Gerät.	A better version ({0} MB) recognizes more commands by itself, also colloquial and in English. Until then the current one keeps working; nothing leaves the device.
+Mit {0} ({1} MB) erkennt Kana auf diesem Gerät in Millisekunden, was du meinst – auch ohne Internet und mit Tippfehlern. Nichts verlässt das Gerät.	With {0} ({1} MB) Kana recognizes on this device in milliseconds what you mean – even offline and with typos. Nothing leaves the device.
+Zur Einstellung	Go to setting
+Eingrenzen: Zeitraum, Sprachen, Datenbanken, Umfang	Narrow down: period, languages, databases, scope
+Keine Datenbank gewählt – bitte eine auswählen.	No database selected – please choose one.
+Vorschau und Details	Preview and details
+{0} eingeschaltet	{0} switched on
+Gefunden	Found
+Dateien › {0}	Files › {0}
+Bereich, Einstellung, Vorlage, Datei – oder sag, was du tun willst …	Area, setting, template, file – or say what you want to do …
+Kein Bereich und keine Datei gefunden – Enter fragt Kana.	No area and no file found – Enter asks Kana.
+Enter öffnet den markierten Eintrag · Pfeiltasten wählen	Enter opens the marked entry · arrow keys choose
+Ich öffne die Literatursuche zu „{0}“.	I'm opening the literature search on “{0}”.
+PDF schwärzen	Redact PDF
+Namen und Stellen in einem PDF dauerhaft unkenntlich machen – zuerst das PDF öffnen.	Permanently black out names and passages in a PDF – open the PDF first.
+PDF-Werkzeugkasten › PDF öffnen › Schwärzen & mehr	PDF toolbox › Open PDF › Redact & more
+Weitere Treffer	More results

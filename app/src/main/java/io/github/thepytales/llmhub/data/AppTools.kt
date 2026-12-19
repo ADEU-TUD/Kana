@@ -42,7 +42,11 @@ enum class AppTool(
     MAIL(
         "mail", trLater("Mail & Kalender"),
         trLater("Postfach im klassischen Outlook (Windows) oder über den Mailserver (IMAP, auch auf dem Handy) zusammenfassen, Mails in Ordner sortieren, Antworten als Entwurf, mit Outlook auch Termine und Aufgaben aus Mails und freie Zeiten mit Kolleg:innen – nie löschen, nie senden."),
-        "mail", listOf("outlook", "postfach", "posteingang", "e-mail", "email", "mails", "mail sortieren", "antwortentwurf", "kalender", "termin finden", "freie zeit", "besprechung"),
+        "mail", listOf(
+            "outlook", "postfach", "posteingang", "e-mail", "email", "mails", "mail sortieren", "antwortentwurf", "kalender", "termin finden", "freie zeit", "besprechung",
+            // APD-25: „Mail beantworten“ found „Mailserver statt Outlook“ first.
+            "mail beantworten", "mails beantworten", "auf mail antworten", "auf die mail antworten", "mail lesen", "mails lesen",
+        ),
     ),
     BATCH(
         "batch", trLater("Stapel & Massenkontrolle"),

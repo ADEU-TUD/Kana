@@ -286,7 +286,8 @@ class KernaufgabenTest {
         /** Dialogs that come once per start and stand in the way: closed with their quiet button and noted. */
         fun interrupt() {
             for ((title, button) in INTERRUPTIONS) {
-                if (runCatching { find(title, true, 0) }.isFailure) continue
+                // The exact title of the dialog: the card „Tipp: Kana versteht Befehle sofort“ in Kana's panel (APD-25) is no interruption.
+                if (runCatching { find(title, false, 0) }.isFailure) continue
                 interruptions += title
                 runCatching { find(button, false, 0, click = true).let { n -> moveTo(n); ui.onNode(SemanticsMatcher("id") { it.id == n.id }, useUnmergedTree = true).performClick() } }
                 settle(8)
@@ -393,7 +394,10 @@ class KernaufgabenTest {
         private fun aim(label: String, part: Boolean = false) = Step.Aim(label, part)
         private val esc = Step.Press(Key.Escape, "Esc")
         private fun see(label: String, part: Boolean = true, vararg or: String) = Step.See(label, part, or.toList())
-        /** Once per start: „Kana versteht Befehle sofort“ (Kana Befehle laden?) – „Später“. */
+        /**
+         * Dialogs that come once per start and stand in the way – none since APD-25 („Kana versteht Befehle sofort“ is a
+         * card in Kana's panel now). A dialog showing up here again is counted as an interruption.
+         */
         private val INTERRUPTIONS = listOf("Kana versteht Befehle sofort" to "Später")
         private fun scroll(label: String) = Step.Scroll(label)
         private val strgK = Step.Shortcut("Strg+K", "palette")
@@ -401,9 +405,9 @@ class KernaufgabenTest {
 
         private val kanaAsk = click("Kana fragen:", part = true)
         private val calm = Step.Check("Ruhigere Bewegungen an") { it.settings.current.loraCalm }
+        /** APD-26: the search for TU Vorlagen is at the top of „Erstellen“, a tap on a template opens it (no preview dialog). */
         private fun templates(query: String, card: String) =
-            listOf(click("Menü"), click("Erstellen"), scroll("TU Vorlagen durchsuchen"), type("TU Vorlagen durchsuchen", query), scroll(card), click(card, part = true))
-        private const val KANA_CALM = "Kana öffnet Einstellungen › Kana am Seitenende, die Einstellung liegt außerhalb des Bildes"
+            listOf(click("Menü"), click("Erstellen"), type("TU Vorlagen durchsuchen", query), click(card, part = true))
         private const val TRAVEL = "Dienstreiseantrag (offizielles Formular)"
         /** The official form starts as a conversation with Kana; the TUD document opens its fields. */
         private val travelDone = see("Ich möchte einen Dienstreiseantrag stellen", true, "Ort und Zeitraum")
@@ -416,18 +420,16 @@ class KernaufgabenTest {
             Task(
                 "brief", "Brief in der TU-Vorlage", 4, "Bis der Brief zum Ausfüllen offen ist (Absender, Empfänger …).",
                 listOf(
-                    Way("Menü", templates("Brief", "DIN 5008") + click("Verwenden"), see("Empfänger"),
-                        note = "TU Vorlagen erst unten auf „Erstellen“; vor dem Formular ein Vorschau-Dialog (Verwenden)"),
-                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "Brief", focused = true), enter), see("Empfänger"),
-                        finding = "Strg+K kennt die TU Vorlagen nicht: „Brief“ führt zu Einstellungen › Dokumente & Logos"),
+                    Way("Menü", templates("Brief", "DIN 5008"), see("Empfänger")),
+                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "Brief", focused = true), enter), see("Empfänger")),
                     Way("Kana", listOf(strgL, type("Frag", "Brief schreiben", focused = true), enter, click("TUD-Dokumente › Brief", part = true)), see("Empfänger")),
                 ),
             ),
             Task(
                 "formular", "Dienstreiseantrag ausfüllen", 4, "Bis Kana das offizielle Formular mit einem ausfüllt.",
                 listOf(
-                    Way("Menü", templates("Dienstreise", TRAVEL) + click("Verwenden"), travelDone, note = "wie beim Brief"),
-                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "Dienstreise", focused = true), enter, kanaAsk, click("Antrag Dienstreise", part = true)), travelDone),
+                    Way("Menü", templates("Dienstreise", TRAVEL), travelDone),
+                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "Dienstreise", focused = true), enter), travelDone),
                     Way("Kana", listOf(strgL, type("Frag", "Dienstreiseantrag", focused = true), enter, click(TRAVEL)), travelDone),
                 ),
             ),
@@ -435,27 +437,25 @@ class KernaufgabenTest {
                 "transkript", "Interview transkribieren", 3, "Bis zur Dateiauswahl für die Aufnahme.",
                 listOf(
                     Way("Menü", listOf(click("Menü"), click("Transkription"), aim("Datei öffnen")), see("Aufnehmen", part = false)),
-                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "transkribieren", focused = true), enter, kanaAsk, click("Seitenleiste › Transkription", part = true), aim("Datei öffnen")), see("Aufnehmen", part = false)),
+                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "transkribieren", focused = true), enter, aim("Datei öffnen")), see("Aufnehmen", part = false)),
                     Way("Kana", listOf(strgL, type("Frag", "Interview transkribieren", focused = true), enter, aim("Datei öffnen")), see("Aufnehmen", part = false)),
                 ),
             ),
             Task(
                 "literatur", "Literatur suchen", 4, "Thema eingeben und die Suche starten.",
                 listOf(
-                    Way("Menü", listOf(click("Menü"), click("Literatur"), type("Thema", "Feedback in der Hochschullehre"), scroll("Literatursuche starten"), aim("Literatursuche starten")), see("Verzeichnis", part = false),
-                        note = "„Literatursuche starten“ liegt unter dem Bildrand"),
-                    Way("Kana", listOf(strgL, type("Frag", "Literatur zu Feedback suchen", focused = true), enter, click("Seitenleiste › Literatur", part = true),
-                        type("Thema", "Feedback in der Hochschullehre"), scroll("Literatursuche starten"), aim("Literatursuche starten")), see("Verzeichnis", part = false),
-                        note = "Kana ohne Modell bietet zuerst „Automatisch nach Updates suchen“ an, Literatur erst darunter; das Thema geht nicht mit"),
+                    Way("Menü", listOf(click("Menü"), click("Literatur"), type("Thema", "Feedback in der Hochschullehre"), aim("Literatursuche starten")), see("Verzeichnis", part = false)),
+                    // Kana opens the search with the topic filled in (APD-25).
+                    Way("Kana", listOf(strgL, type("Frag", "Literatur zu Feedback in der Hochschullehre suchen", focused = true), enter, aim("Literatursuche starten")),
+                        see("Verzeichnis", part = false)),
                 ),
             ),
             Task(
                 "pdf", "PDF schwärzen", 4, "Bis zur Dateiauswahl im PDF-Werkzeugkasten (Werkzeug eingeschaltet).",
                 listOf(
-                    Way("Menü", listOf(click("Menü"), more("PDF-Werkzeugkasten"), scroll("PDF-Werkzeugkasten"), click("PDF-Werkzeugkasten"), aim("PDF öffnen")), see("PDF öffnen", part = false),
-                        note = "eingeschaltete Werkzeuge unter „Mehr“ liegen unter dem Rand der Seitenleiste"),
-                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "schwärzen", focused = true), enter, kanaAsk, click("PDFs bearbeiten"), aim("PDF öffnen")), see("PDF öffnen", part = false),
-                        note = "Kana ohne Modell bietet zu „schwärzen“ zuerst „Helligkeit (hell oder dunkel)“ an; darunter „PDFs bearbeiten“"),
+                    // APD-26: a switched-on tool stands right below the areas of the side menu.
+                    Way("Menü", listOf(click("Menü"), click("PDF-Werkzeugkasten"), aim("PDF öffnen")), see("PDF öffnen", part = false)),
+                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "schwärzen", focused = true), enter, aim("PDF öffnen")), see("PDF öffnen", part = false)),
                     Way("Kana", listOf(strgL, type("Frag", "PDF schwärzen", focused = true), enter, aim("PDF öffnen")), see("PDF öffnen", part = false)),
                 ),
                 tools = setOf("pdf"),
@@ -464,37 +464,35 @@ class KernaufgabenTest {
                 "datei", "Datei wiederfinden", 4, "Ein Protokoll vom letzten Monat über die Suche in Dateien.",
                 listOf(
                     Way("Menü", listOf(click("Menü"), click("Dateien"), type("In Dateien suchen", "Protokoll")), see("Protokoll Institutsrat")),
-                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "Protokoll Institutsrat", focused = true), enter), see("Protokoll Institutsrat"),
-                        finding = "Strg+K sucht keine Dateien"),
+                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "Protokoll Institutsrat", focused = true), enter), see("Protokoll Institutsrat")),
                 ),
                 setup = { c -> java.io.File(c.drive.root, "Protokoll Institutsrat November.md").writeText("# Protokoll Institutsrat\n\nTOP 1: Lehrangebot\n") },
             ),
             Task(
                 "mail", "Mail beantworten", 4, "Bis das Postfach offen ist (Werkzeug eingeschaltet).",
                 listOf(
-                    Way("Menü", listOf(click("Menü"), more("Mail & Kalender"), scroll("Mail & Kalender"), click("Mail & Kalender")), see("Übersicht", part = false), note = "wie beim PDF"),
-                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "Postfach", focused = true), enter), see("Übersicht", part = false),
-                        finding = "Strg+K „Postfach“ öffnet den Chat-Modus Postfach (lokales Modell nötig), nicht Mail & Kalender"),
-                    Way("Kana", listOf(strgL, type("Frag", "Mail beantworten", focused = true), enter, click("› Mail & Kalender", part = true)), see("Übersicht", part = false),
-                        note = "Kana ohne Modell bietet zuerst „Mailserver statt Outlook“ an, Mail & Kalender erst darunter"),
+                    Way("Menü", listOf(click("Menü"), click("Mail & Kalender")), see("Übersicht", part = false)),
+                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "Postfach", focused = true), enter), see("Übersicht", part = false)),
+                    Way("Kana", listOf(strgL, type("Frag", "Mail beantworten", focused = true), enter), see("Übersicht", part = false)),
                 ),
                 tools = setOf("mail"),
             ),
             Task(
                 "ruhig", "Ruhigere Bewegungen einschalten", 4, "Die Einstellung finden und einschalten.",
                 listOf(
-                    Way("Menü", listOf(click("Menü"), click("Einstellungen"), scroll("Navigatorin"), click("Navigatorin", part = true), scroll("Ruhigere Bewegungen"), click("Ruhigere Bewegungen", part = true)), calm),
-                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "ruhigere Bewegungen", focused = true), enter, kanaAsk, scroll("Ruhigere Bewegungen"), click("Ruhigere Bewegungen", part = true)), calm, note = KANA_CALM),
-                    Way("Kana", listOf(strgL, type("Frag", "ruhigere Bewegungen", focused = true), enter, scroll("Ruhigere Bewegungen"), click("Ruhigere Bewegungen", part = true)), calm, note = KANA_CALM),
+                    // APD-26: the settings search finds single options and switches them right there.
+                    Way("Menü", listOf(click("Menü"), click("Einstellungen"), type("Einstellungen durchsuchen", "ruhig"), click("Ruhigere Bewegungen", part = true)), calm),
+                    // Strg+K and Kana open Einstellungen › Kana with the option in view.
+                    Way("Strg+K", listOf(strgK, type("Bereich, Einstellung", "ruhigere Bewegungen", focused = true), enter, click("Ruhigere Bewegungen", part = true)), calm),
+                    Way("Kana", listOf(strgL, type("Frag", "ruhigere Bewegungen", focused = true), enter, click("Ruhigere Bewegungen", part = true)), calm),
                 ),
             ),
             Task(
                 "aushang", "Aushang für die Sprechstunde gestalten", 3, "Bis die Gestaltung offen ist.",
                 listOf(
-                    Way("Menü", listOf(click("Menü"), click("Erstellen"), click("Aushang")), see("Mit Kana ändern"),
-                        note = "in der Gestaltung steht „Exportieren“ senkrecht, ein Buchstabe je Zeile"),
-                    Way("Kana", listOf(strgL, type("Frag", "Aushang gestalten", focused = true), enter, click("Seitenleiste › Erstellen", part = true), click("Aushang")), see("Mit Kana ändern"),
-                        note = "Kana ohne Modell bietet zuerst den Chat-Modus Gestalten an, dann „Erstellen“ – nicht die Vorlage Aushang"),
+                    Way("Menü", listOf(click("Menü"), click("Erstellen"), click("Aushang")), see("Mit Kana ändern")),
+                    // APD-25: Kana opens the design Aushang itself.
+                    Way("Kana", listOf(strgL, type("Frag", "Aushang gestalten", focused = true), enter), see("Mit Kana ändern")),
                 ),
             ),
         )

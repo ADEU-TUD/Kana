@@ -54,6 +54,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -154,10 +156,18 @@ fun SettingsOverview(c: AppContainer, onNavigate: (String) -> Unit, deviceItem: 
             deviceItem?.let { Command(it.title, it.route, trLater("Einstellungen"), "windows autostart infobereich datenordner") },
             syncSettingsItem()?.let { Command(it.title, it.route, trLater("Einstellungen"), "sync synchronisieren cloud onedrive google drive nextcloud zweiter pc laptop") },
         ), query)
-        if (hits.isEmpty()) {
+        // APD-26: single options too (Kana's map), an on/off one with its switch right here – „ruhig“ › Ruhigere Bewegungen.
+        val options = remember(query) {
+            io.github.thepytales.llmhub.data.AppMap.search(
+                query, io.github.thepytales.llmhub.data.AppMap.build(android = IS_ANDROID)
+                    .filter { it.kind == io.github.thepytales.llmhub.data.MapKind.OPTION && it.route.startsWith("settings/") }, 5,
+            ).map { it.target }
+        }
+        if (hits.isEmpty() && options.isEmpty()) {
             Text(tr("Keine passende Einstellung."), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(8.dp))
         } else {
-            SettingsGroup("Treffer", hits.map { SettingsItem(it.route, Icons.Outlined.Tune, it.title, it.keywords) }, onNavigate)
+            if (options.isNotEmpty()) OptionHits(c, options, onNavigate)
+            if (hits.isNotEmpty()) SettingsGroup(if (options.isEmpty()) "Treffer" else "Seiten", hits.map { SettingsItem(it.route, Icons.Outlined.Tune, it.title, it.keywords) }, onNavigate)
         }
         return
     }
@@ -322,6 +332,50 @@ private fun SettingsGroup(title: String, entries: List<SettingsItem>, onNavigate
                         headlineContent = { Text(tr(e.title)) },
                         supportingContent = { Text(e.subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Single options found by the settings search (APD-26): a tap opens the page with the option in view and lit up; an
+ * on/off option has its switch in the line, so it can be set right from the search.
+ */
+@Composable
+private fun OptionHits(c: AppContainer, options: List<io.github.thepytales.llmhub.data.AppTarget>, onNavigate: (String) -> Unit) {
+    val s by c.settings.settings.collectAsStateWithLifecycle()
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        GroupLabel(tr("Einstellungen"), Modifier.padding(start = 8.dp))
+        val look = LocalChatLook.current
+        Surface(shape = look.cardShape, color = look.card, border = look.cardBorder) {
+            Column {
+                options.forEachIndexed { i, t ->
+                    if (i > 0) HorizontalDivider(Modifier.padding(start = 56.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    val setting = io.github.thepytales.llmhub.agent.LoraAgent.SETTING_SPOTS.entries.firstOrNull { it.value == t.spot }
+                        ?.let { (id, _) -> io.github.thepytales.llmhub.agent.LoraAgent.SETTINGS.firstOrNull { it.id == id } }
+                        ?.takeIf { st -> st.values.map { it.first }.toSet() == setOf("true", "false") }
+                    fun open() {
+                        t.spot?.let { Spotlight.show(it) }
+                        onNavigate(t.route)
+                    }
+                    val on = setting?.get(s) == "true"
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        // An on/off option switches like every switch line of the app; the arrow opens its page.
+                        modifier = if (setting != null) Modifier.toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { v ->
+                            c.settings.update { setting.set(it, v.toString()) }
+                        } else Modifier.clickable(onClick = ::open),
+                        leadingContent = { Icon(Icons.Outlined.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                        headlineContent = { Text(tr(t.title)) },
+                        supportingContent = { Text(tr(t.path), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        trailingContent = {
+                            if (setting != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                                Switch(checked = on, onCheckedChange = null)
+                                IconButton(onClick = ::open) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = tr("Zur Einstellung")) }
+                            } else Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
+                        },
                     )
                 }
             }

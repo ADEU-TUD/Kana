@@ -100,7 +100,7 @@ object LoraCommands {
             ?: (if (t.kind == MapKind.TOOL) AppTool.byId(t.id.removePrefix("tool.")) else null)?.takeIf { it.id !in enabledTools && !it.planned }
         return when {
             off != null -> LoraReply(tr("Dafür gibt es „{0}“ – {1} Einschalten?", tr(off.label), tr(off.description)), listOf(LoraStep.EnableTool(off)))
-            t.kind == MapKind.MODE || t.kind == MapKind.TEMPLATE -> LoraReply(tr("Ich öffne „{0}“.", tr(t.title)), listOf(LoraStep.OpenMode(t)))
+            t.opens -> LoraReply(tr("Ich öffne „{0}“.", tr(t.title)), listOf(LoraStep.OpenMode(t)))
             else -> LoraReply(tr("Hier ist es: {0}.", tr(t.path)), listOf(LoraStep.Navigate(t)))
         }
     }

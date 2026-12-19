@@ -69,7 +69,11 @@ fun Spot(id: String, modifier: Modifier = Modifier, content: @Composable () -> U
         if (active) {
             delay(250)
             runCatching { requester.bringIntoView() }
-            delay(Spotlight.DURATION_MS)
+            // Once more when the page has settled (APD-26): sections loading later moved the option out of view again
+            // (Einstellungen › Kana ended at the bottom of the page). Nothing moves when it is still in view.
+            delay(450)
+            runCatching { requester.bringIntoView() }
+            delay((Spotlight.DURATION_MS - 450).coerceAtLeast(0))
             while (Spotlight.hold && Spotlight.target.value == id) delay(300)
             if (Spotlight.target.value == id) Spotlight.target.value = null
         }
