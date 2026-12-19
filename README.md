@@ -27,14 +27,15 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
   Quellenliste am Ende der Antwort verlinken. Anhänge, Dokumentkarten, die Literaturliste und Fehler sehen einheitlich
   aus; Kana signiert jede Antwort klein neben dem Modellnamen. Gilt für alle Stile, Hoher Kontrast bleibt WCAG AAA.
 - **Aufgeräumte Seitenleiste**: oben *Neuer Chat* und bis zu vier Bereiche (Standard: *Erstellen*, *Literatur*,
-  *Transkription*, *Dateien*), darunter ausklappbar **„Mehr“** mit *Bilder erzeugen*, *Geplante Aufgaben* und allen
-  eingeschalteten Werkzeugen (auf-/zugeklappt bleibt gespeichert). Rechtsklick bzw. langes Drücken holt einen Bereich
+  *Transkription*, *Dateien*), direkt darunter die eingeschalteten Werkzeuge (seit 1.0.85, APD-26: ohne „Mehr“ und
+  ohne Scrollen auch bei 1366 × 768), dann ausklappbar **„Mehr“** mit *Bilder erzeugen* und *Geplante Aufgaben*
+  (auf-/zugeklappt bleibt gespeichert). Rechtsklick bzw. langes Drücken holt einen Bereich
   nach oben, schiebt ihn unter „Mehr“ oder **blendet ihn aus** (alle außer *Erstellen* und *Dateien*; auch unter
   *Einstellungen › Werkzeuge › Seitenleiste*) – Ausgeblendetes bleibt über Strg+K und Kana erreichbar. Darunter Projekte,
   angeheftete Chats und die Chats nach Tagen. Modellübersicht, Modellvergleich, Verbrauch und die lokalen Modelle stehen
   in den Einstellungen unter *Modelle* bzw. *Daten*.
 - **Einschaltbare Werkzeuge** (*Einstellungen › Werkzeuge*): große Werkzeuge haben je einen Schalter und sind anfangs
-  aus; eingeschaltete erscheinen unter „Mehr“, zugehörige Modi (z. B. *Lernspiel*) erst dann in `/`, Strg+K und Kanas
+  aus; eingeschaltete erscheinen in der Seitenleiste direkt unter den Bereichen, zugehörige Modi (z. B. *Lernspiel*) erst dann in `/`, Strg+K und Kanas
   Landkarte. Passt eine Anfrage zu einem ausgeschalteten Werkzeug, schlägt Kana es über dem Eingabefeld vor („Quiz“ →
   *Lernspiele*). Einschaltbar sind der *PDF-Werkzeugkasten*, der *Tresor*, *Lernspiele*, *Stapel & Massenkontrolle*, die
   *Antrags-Werkstatt* und (Windows) *Mail & Kalender* und der *Videoeditor*. Gestalten (Poster, Flyer …) ist kein Werkzeug mehr, sondern Teil von *Erstellen*. Der Browser
@@ -250,8 +251,9 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
     als eine Rückfrage. Einstellungen ändert Kana weiter erst nach „Ja“, riskante Aktionen zeigen zuerst die Vorschau.
     Gemessen auf 386 ungesehenen Wünschen: 84 % der Befehle sofort richtig, **0 % falsch ausgeführt** (die bisherigen
     Regeln: 38 % und 19 %), alle freien Anfragen weitergegeben. In Strg+K steht der erkannte Befehl als erster Eintrag (⚡).
-    Das Modell kommt als Download (41 MB) – angeboten im Dialog vom ersten Start oder unter *Einstellungen › Kana*, dort
-    auch Schalter, Modellkarte und *Löschen*. Ohne Modell arbeitet Kana wie bisher.
+    Das Modell kommt als Download (41 MB) – angeboten im Dialog vom ersten Start, beim ersten Kana-Wunsch nach dem Start
+    als ruhige Karte in Kanas Bereich (seit 1.0.85, APD-25: kein Dialog mehr mitten im Wunsch) oder unter
+    *Einstellungen › Kana*, dort auch Schalter, Modellkarte und *Löschen*. Ohne Modell arbeitet Kana wie bisher.
   - **Mischmodus** (*Einstellungen › Kana › Wo Kana arbeitet*): **Gemischt (empfohlen)** – Befehle sofort auf dem Gerät;
     kurze, einfache Aufgaben (umformulieren, kurz erklären, eine kurze Nachricht) mit einem installierten Sprachmodell
     auf diesem Gerät, wenn die Hardware reicht; alles andere (lange Dokumente, Analysen, Bilder, Websuche, mehrere
@@ -537,6 +539,19 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
   *Zeilen & Spalten › Spalte links einfügen*, „drehen“ den Modus *Seiten* im PDF-Werkzeugkasten). Enter oder Klick führt
   ihn aus wie das Menü; was dort ausgegraut ist, ist es auch in Strg+K. Die Menüs stehen dafür nicht doppelt im Code:
   Solange Strg+K offen ist, lesen die markierten Menüs ihre Einträge unsichtbar mit (`ui/MenuCommands.kt`).
+  **Strg+K und Kana finden alles** (seit 1.0.85, APD-25, APD-26, gemessen mit `KernaufgabenTest`): Strg+K sucht auch
+  ohne Kana Befehle in **Kanas Karte** (Bereiche, Einstellungsseiten, einzelne Optionen, Werkzeuge, Modi, TU Vorlagen,
+  Designs wie *Aushang*) und in den **Dateinamen** des Kana-Ordners. Alle Treffer stehen in einer Liste; der oberste ist
+  markiert, **Enter öffnet den markierten**, die Pfeiltasten wählen einen anderen. Passt nichts sicher (ein Wunsch in
+  eigenen Worten), steht *Kana fragen* oben – Enter gibt ihn Kana. „Brief“ öffnet die TU-Vorlage Brief, „Postfach“
+  *Mail & Kalender*, „schwärzen“ den PDF-Werkzeugkasten, „ruhigere Bewegungen“ die Einstellung (im Bild, leuchtend),
+  ein Dateiname die Datei. **Kana ohne Sprachmodell** gewichtet Hauptwörter und Werkzeuge vor Verben aus
+  Einstellungen: „Literatur zu Feedback suchen“ öffnet die Literatursuche mit dem Thema, „Mail beantworten“ *Mail &
+  Kalender*, „Aushang gestalten“ den Aushang in der Gestaltung. **Platz bei 1366 × 768**: Auf *Erstellen* steht die
+  Suche nach TU Vorlagen oben, beim Suchen stehen die Treffer direkt darunter, ein Klick öffnet die Vorlage (Vorschau
+  über ⓘ); *Literatur* hat „Literatursuche starten“ direkt unter Thema und Kontext, Zeitraum, Sprachen, Datenbanken und
+  Umfang klappen unter *Eingrenzen* auf; die Suche in den Einstellungen findet einzelne Optionen und schaltet An/Aus
+  gleich dort; in der Gestaltung bleibt die Kopfzeile mit *Exportieren* auch im schmalen Fenster einzeilig.
   **Weiterarbeiten**: Startseite (neben *Zuletzt* und *Favoriten*) und *Erstellen* zeigen die zuletzt bearbeiteten Dateien
   aller Werkzeuge und öffnen sie **dort, wo man aufgehört hat** – Cursor im Dokument (mit Seite bzw. Überschrift), Zelle
   und Blatt der Tabelle, Folie, Seite in Gestalten und im PDF, Zeitmarke im Video und im Transkript (`data/RecentWork.kt`,
