@@ -197,8 +197,6 @@ class LoraRound2Test {
 
     @Test
     fun preferencesAreOnlyRememberedAfterAsking() = withContainer { c ->
-        // The memory lives in the data folder of the whole test JVM: preferences other tests left behind go first (it wobbled).
-        LoraPrefs.all(c).forEach { c.memory.delete(it.id) }
         val tidy = ToolActions.byId("files.tidy")!!
         // Kana asks after the user chose „nach Semester“ …
         val offer = LoraPrefs.offerFor(c, tidy, args("nach" to "semester"))
@@ -253,8 +251,7 @@ class LoraRound2Test {
             assertEquals(LoraFlow.DRAFT, flow.state)
             LoraFlows.start(c, flow.id)
             // The risky step waits with its preview …
-            // The plan is paused right after the step's status is set: wait for both, not only the first (it raced).
-            val waiting = waitFor(c, flow.id) { it.steps[0].status == FlowStep.CONFIRM && it.state == LoraFlow.PAUSED }
+            val waiting = waitFor(c, flow.id) { it.steps[0].status == FlowStep.CONFIRM }
             assertEquals(LoraFlow.PAUSED, waiting.state)
             assertTrue(waiting.steps[0].preview.isNotEmpty())
             // … „Ausführen“ carries on to the end.
