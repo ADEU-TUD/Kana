@@ -269,6 +269,18 @@ class LoraRound2Test {
     }
 
     @Test
+    fun plansOfTwoAppsDoNotGetInEachOthersWay() = withContainer { c ->
+        // A plan still running in another app of the same JVM (an earlier test) used to swap the one store: what this
+        // app showed (flows) froze and steps read old states – aPlanRunsStepByStepAndWaitsForRiskyOnes failed under load.
+        val (flow, _) = LoraFlows.draft(c, "Summe", listOf("sheet.summary" to emptyMap()), android = false)!!
+        val shown = LoraFlows.flows(c)
+        withContainer { other -> assertNull(LoraFlows.get(other, flow.id)) }
+        LoraFlows.toggle(c, flow.id, 0)
+        assertFalse(shown.value.single { it.id == flow.id }.steps[0].enabled, "die Karte sieht die Änderung")
+        assertFalse(LoraFlows.get(c, flow.id)!!.steps[0].enabled)
+    }
+
+    @Test
     fun aRunningPlanCarriesOnAfterARestart() = withContainer { c ->
         val sheet = FakeHost(notes)
         ActionHosts.sheet = sheet
