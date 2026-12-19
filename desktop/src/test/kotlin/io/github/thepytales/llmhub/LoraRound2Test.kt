@@ -44,7 +44,11 @@ class LoraRound2Test {
         val base = Files.createTempDirectory("lora-runde2").toFile()
         if (System.getProperty("adeu.data").isNullOrBlank()) System.setProperty("adeu.data", File(base, "daten").absolutePath)
         return try {
-            block(AppContainer(Context(File(base, "files").apply { mkdirs() }, File(base, "cache").apply { mkdirs() })))
+            // The settings are shared by every app in this JVM (Paths.data): memory and learning as on a new device.
+            val c = AppContainer(Context(File(base, "files").apply { mkdirs() }, File(base, "cache").apply { mkdirs() }))
+            val d = io.github.thepytales.llmhub.data.AppSettings()
+            c.settings.update { it.copy(memoryMode = d.memoryMode, loraLearn = d.loraLearn) }
+            block(c)
         } finally {
             base.deleteRecursively()
         }
