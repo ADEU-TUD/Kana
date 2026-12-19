@@ -73,7 +73,8 @@ object LoraCommands {
         out += Entry(FREE_COMPLEX, "frei", "Freie Anfrage, komplex", "Analysen, lange Dokumente, Recherche, Websuche, Bilder, Programmieren, Werkzeugketten")
         out += Entry(TEMPLATE, "vorlage", "TU Vorlage öffnen", "Brief, Mail, Protokoll, Bescheinigung … – welche, findet die Suche in den Vorlagen")
         for (t in AppMap.build(emptyList(), android) + SETTINGS_OVERVIEW) {
-            if (t.kind == MapKind.TEMPLATE) continue
+            // TU Vorlagen and designs (APD-25) are found by name through the search, not by a label of their own.
+            if (t.kind == MapKind.TEMPLATE || t.kind == MapKind.DESIGN) continue
             out += Entry(PLACE + t.id, "ort", t.title, t.path + " · " + t.description + " · " + t.synonyms, android = t.android)
         }
         for (s in LoraAgent.SETTINGS) out += Entry(SET + s.id, "stell", s.label, s.values.joinToString(" / ") { "${it.first} = ${it.second}" })
