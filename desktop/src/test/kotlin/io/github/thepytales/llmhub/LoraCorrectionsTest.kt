@@ -26,7 +26,9 @@ class LoraCorrectionsTest {
     private fun container(): AppContainer {
         val base = Files.createTempDirectory("adeu-korrekturen").toFile()
         if (System.getProperty("adeu.data").isNullOrBlank()) System.setProperty("adeu.data", File(base, "daten").absolutePath)
+        // The settings are shared by every app in this JVM (Paths.data): start from „Kana lernt“ as a new device would.
         return AppContainer(Context(File(base, "files").apply { mkdirs() }, File(base, "cache").apply { mkdirs() }))
+            .also { c -> c.settings.update { it.copy(loraLearn = true) } }
     }
 
     @Test
@@ -68,8 +70,12 @@ class LoraCorrectionsTest {
         assertFalse(LoraCorrections.learn(c, "wo liegt mein krempel", "app", "ort:area.files"))
         c.settings.update { it.copy(loraLearn = true) }
         assertTrue(LoraCorrections.learn(c, "wo liegt mein krempel", "app", "ort:area.files"))
-        c.settings.update { it.copy(loraLearn = false) }
-        assertNull(LoraCorrections.meant(c, "wo liegt mein krempel", "app"), "switched off: not used either")
+        try {
+            c.settings.update { it.copy(loraLearn = false) }
+            assertNull(LoraCorrections.meant(c, "wo liegt mein krempel", "app"), "switched off: not used either")
+        } finally {
+            c.settings.update { it.copy(loraLearn = true) }
+        }
     }
 
     @Test
