@@ -377,3 +377,34 @@ vorher: Ein Mac mit Apple-Chip und mindestens 16 GB Arbeitsspeicher.
   tun: *Modelle auf diesem Gerät* › Qwen 3.5 9B laden und starten, dann im Postfach eine Antwort entwerfen lassen.
   erwartet: Das Modell lädt, startet ohne Fehlermeldung und antwortet im Postfach.
   ort: area.local
+
+== APD-18 Barrierefreiheit mit Screenreader
+geräte: windows, android
+vorher: NVDA (Windows) bzw. TalkBack (Android) eingeschaltet; die ganze Liste steht in docs/BARRIEREFREIHEIT-PRUEFLISTE.md.
+- Titel als Überschrift
+  tun: In Dateien, Literatur und Einstellungen mit H (NVDA) bzw. der Überschriften-Navigation (TalkBack) springen.
+  erwartet: Der Titel jedes Bildschirms wird als Überschrift angesagt.
+  ort: area.files
+- Dokument ohne Tastenfalle
+  tun: Ein Dokument öffnen, in den Text klicken, F6 drücken, dann Esc.
+  erwartet: F6 springt in die Formatleiste und NVDA sagt den Knopf an; Esc bringt den Cursor an dieselbe Stelle zurück.
+  geräte: windows
+- Animationen des Systems aus
+  tun: Im System die Animationen ausschalten (Windows: *Animationseffekte*, Android: *Animationen entfernen*) und Kana
+    zu einer Einstellung führen lassen.
+  erwartet: Nichts gleitet oder pulsiert; Kana blendet neben der Stelle ein, ohne zu fliegen.
+
+== APD-19 Hilfe zur aktuellen Ansicht
+geräte: alle
+- Hilfe über „?“
+  tun: In Literatur auf das „?“ neben dem Titel klicken bzw. tippen.
+  erwartet: Eine kurze Hilfe mit drei Handgriffen und Bildzeichen erscheint; „Kana fragen“ öffnet Kanas Bereich.
+  ort: area.literature
+- Hilfe mit F1 und Tour
+  tun: Im PDF-Werkzeugkasten F1 drücken, dann *Tour starten*.
+  erwartet: Die Hilfe zum PDF-Werkzeugkasten erscheint; die Tour beginnt mit dem ersten Leuchtrahmen.
+  geräte: windows
+- Kana verweist auf die Hilfe
+  tun: Im Chat Kana fragen: „Wie geht das hier?“
+  erwartet: Kana antwortet mit einer Karte *Hilfe: Chat*; *Hilfe öffnen* zeigt sie.
+  ort: area.chat

@@ -202,6 +202,8 @@ fun AppRoot(c: AppContainer, openChat: MutableStateFlow<String?>, openRoute: Mut
     LoraHelperHost(c) { r ->
         runCatching { if (r == "chat" || r.startsWith("chat?")) nav.openChat(r) else nav.navigate(r) { launchSingleTop = true } }
     }
+    // Hilfe zur aktuellen Ansicht (APD-19): „?“ beside a title, Kana.
+    ViewHelpHost(android = true, onTour = { LoraTours.start(it) }, onAskKana = { LoraHelper.open() })
     // Where the user is, so Kana's suggestions fit the screen ("settings/{section}" with its section filled in).
     LaunchedEffect(entry) {
         val e = entry ?: return@LaunchedEffect

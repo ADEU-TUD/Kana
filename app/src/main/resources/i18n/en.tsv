@@ -258,6 +258,10 @@ Leerraum geändert	Spacing changed
 Leerzeichen eingefügt	Space inserted
 Leerzeichen gelöscht	Space deleted
 Links ausrichten	Align left
+Links die Bereiche: Kana, Modelle, Darstellung, Werkzeuge, Daten und mehr.	On the left the areas: Kana, Models, Appearance, Tools, Data and more.
+Links die Dateien des Servers; Ziehen lädt hoch und herunter.	On the left the server's files; dragging uploads and downloads.
+Links die Ordner, in der Mitte die Mails; ein Klick öffnet eine Mail.	On the left the folders, in the middle the mails; a click opens a mail.
+Links die Orte: Kana-Ordner, Hochgeladen, Erstellt, Markiert und der Papierkorb.	On the left the places: Kana folder, Uploaded, Created, Starred and the trash.
 Kana sucht Namen im Transkript der Clips – mit dem Namensschutz und deiner Liste. Jede Stelle wird im Export und in der Vorschau überpiept, stumm geschaltet oder die Stimme verfremdet; Untertitel und Text zeigen „[Name]“. Alles bleibt auf diesem Gerät.	Kana looks for names in the transcript of the clips – with the name protection and your list. Each place is beeped, muted or the voice disguised in the export and the preview; subtitles and text show “[Name]”. Everything stays on this device.
 Marker gelöscht	Marker deleted
 Marker gesetzt	Marker set
@@ -278,6 +282,7 @@ Nichts offen auf diesem Gerät	Nothing open on this device
 Noch keine Schritte – jede Änderung erscheint hier.	No steps yet – every change appears here.
 Notiz (was war anders?)	Note (what was different?)
 Oben ausrichten	Align top
+Oben die beiden Modelle wählen.	Pick the two models at the top.
 PDF-Werkzeugkasten · {0} Änderung(en) nicht gespeichert	PDF toolbox · {0} change(s) not saved
 Passt nicht	Does not fit
 Piepen	Beep
@@ -285,6 +290,7 @@ Prüfe Gesichter, Namen im Ton und in Untertiteln …	Checking faces, names in t
 Prüfung beginnen	Start checking
 Prüfungen am Gerät	Checks on the device
 Rechts ausrichten	Align right
+Rechts die Eigenschaften dessen, was gewählt ist.	On the right the properties of what is selected.
 Schützt {0} Stelle(n) mit Namen im Ton …	Protecting {0} place(s) with names in the sound …
 Seiteneinstellung	Page setting
 So geht's	How to do it
@@ -314,6 +320,7 @@ Trotzdem exportieren	Export anyway
 Umbenannt in „{0}“	Renamed to “{0}”
 Ungespeicherte Arbeit wiederherstellen?	Restore unsaved work?
 Unten ausrichten	Align bottom
+Unten die Frage an beide Modelle eingeben.	Type the question for both models at the bottom.
 Untertitel eingefügt	Subtitle inserted
 Untertitel gelöscht	Subtitle deleted
 Untertitel geändert	Subtitle changed
@@ -349,6 +356,9 @@ Gewählt ist der TU-Server – dafür fehlt der Schlüssel des Uni-Servers (Eins
 Herunterladen …	Download …
 Hier sind die TU Vorlagen: {0}.	Here are the TU templates: {0}.
 Hilfe zur App	Help on the app
+Hilfe zur aktuellen Ansicht	Help for the current view
+Hilfe öffnen	Open help
+Hilfe: {0}	Help: {0}
 hilft in {0}	helping in {0}
 Hochladen	Upload
 Hostnamen, IP-Adressen, Benutzer, Mail-Adressen und Passwörter werden vorher ersetzt – aber nicht alles lässt sich sicher erkennen: Namen von Personen in Logs oder interne Projektnamen können mitgehen. Bei Logs mit personenbezogenen Daten lieber den PC wählen.	Host names, IP addresses, users, e-mail addresses and passwords are replaced first – but not everything can be recognized reliably: names of people in logs or internal project names may go along. For logs with personal data, better choose the PC.
@@ -362,6 +372,7 @@ In {0} Sitzungen ausgeführt.	Run in {0} sessions.
 Ist fertig	It is done
 Jeder Befehl läuft erst nach deinem Klick – im Terminal, wo du alles siehst.	Every command runs only after your click – in the terminal, where you see everything.
 Kleine Modelle schlagen öfter falsche oder unvollständige Befehle vor – lies jede Karte, bevor du klickst.	Small models propose wrong or incomplete commands more often – read every card before you click.
+Kleine Spiele zum Üben – von Kana gebaut, für Lehre und Selbststudium.	Small games for practice – built by Kana, for teaching and self-study.
 Konnte nicht ins Terminal schreiben.	Could not write into the terminal.
 Korrekturen exportieren	Export corrections
 Korrekturen gespeichert.	Corrections saved.
@@ -374,6 +385,7 @@ Kana arbeitet nur über den Server	Kana works on the server only
 Kana arbeitet „Nur lokal“, aber auf diesem Gerät ist noch kein Sprachmodell installiert (Einstellungen › Modelle auf diesem Gerät). Befehle verstehe ich trotzdem.	Kana is set to “Local only”, but no language model is installed on this device yet (Settings › Models on this device). I still understand commands.
 Kana entscheidet je Anfrage: Befehle erkennt sie sofort auf diesem Gerät. Kurze, einfache Aufgaben (umformulieren, kurz erklären, eine kurze Nachricht) beantwortet ein Sprachmodell auf diesem Gerät, wenn eines installiert ist und die Hardware reicht. Alles andere – lange Dokumente, Analysen, Bilder, Websuche, mehrere Schritte – läuft wie bisher über den Server.	Kana decides per request: she recognizes commands instantly on this device. Short, simple tasks (rephrasing, a brief explanation, a short message) are answered by a language model on this device if one is installed and the hardware is sufficient. Everything else – long documents, analyses, images, web search, several steps – runs on the server as before.
 Kana erkennt sofort und offline, was du meinst – Bereich öffnen, Einstellung umstellen, PDF zusammenfügen.	Kana recognizes instantly and offline what you mean – open an area, change a setting, merge PDFs.
+Kana erklärt Befehle und schlägt sie vor; ausgeführt wird erst nach deinem Klick.	Kana explains commands and suggests them; nothing runs before your click.
 Kana hält hier an – sag ihr, wie es weitergehen soll.	Kana stops here – tell her how to go on.
 Kana kann jetzt mehr auf diesem Gerät erledigen – schneller, offline und ohne dass etwas hinausgeht. Such aus, was du möchtest; alles lässt sich später unter Einstellungen › Kana und › Modelle auf diesem Gerät ändern.	Kana can now do more on this device – faster, offline and without anything leaving it. Choose what you want; everything can be changed later under Settings › Kana and › Models on this device.
 Kana legt den öffentlichen Schlüssel nach deinem Klick in ~/.ssh/authorized_keys.	After your click Kana puts the public key into ~/.ssh/authorized_keys.
@@ -608,6 +620,7 @@ Alle Sitzungen als Kalenderdatei – ohne Feiertage und vorlesungsfreie Zeit	All
 Alle Stile sortieren alphabetisch nach Erstautor:in; gleiche Autor:innen und Jahr bekommen a/b. Fehlende Angaben ergänzt die App aus Crossref, der Deutschen Nationalbibliothek, Google Books und OpenAlex.	All styles sort alphabetically by first author; same authors and year get a/b. Missing details are added by the app from Crossref, the German National Library, Google Books and OpenAlex.
 Alle Termine	All appointments
 Alle TU Vorlagen ansehen	Browse all TU templates
+Alle Tasten: Strg+/	All keys: Ctrl+/
 Alle Untertitel entfernen	Remove all subtitles
 Alle Versionen ansehen	View all versions
 Alle verwalten	Manage all
@@ -641,6 +654,8 @@ Alles wieder wie vorher.	Everything is back as before.
 Alles wird nach „{0}“ kopiert, dann startet Kana neu und arbeitet dort. Der bisherige Ordner bleibt als Sicherung – 	Everything is copied to “{0}”, then Kana restarts and works there. The previous folder stays as a backup – 
 Alles, was die App in Outlook geändert hat – gelöscht oder gesendet wird nie etwas.	Everything the app has changed in Outlook – nothing is ever deleted or sent.
 Alles, was die KI im Projekt erstellt (Briefe, PDF, Word, PowerPoint, Excel …), landet dort im Unterordner „{0}“.	Everything the AI creates in the project (letters, PDF, Word, PowerPoint, Excel …) ends up there in the subfolder “{0}”.
+Alles, was du hochgeladen oder mit der App erstellt hast, an einem Ort.	Everything you uploaded or created with the app, in one place.
+Alles, was sich an der App einstellen lässt – nach Bereichen geordnet.	Everything you can set in the app – sorted by area.
 Allgemein	General
 Alphabetisch im gewünschten Zitierstil – fehlende Angaben werden ergänzt	Alphabetical in the desired citation style – missing details are added
 Alphabetisch sortiert, im gewählten Stil. Fehlende Angaben (DOI, Seiten, Heft, Verlag, Ort …) ergänzt die App aus Crossref, der Deutschen Nationalbibliothek, Google Books und OpenAlex – nur aus eindeutig passenden Einträgen.	Sorted alphabetically, in the chosen style. Missing details (DOI, pages, issue, publisher, place …) are added by the app from Crossref, the German National Library, Google Books and OpenAlex – only from clearly matching entries.
@@ -658,6 +673,7 @@ Als Excel	As Excel
 Als Excel speichern	Save as Excel
 Als Excel-Datei	As an Excel file
 Als Fließtext	As continuous text
+Als Flussdiagramm oder Mindmap ordnet die App die Kästen selbst an.	As a flowchart or mind map, the app arranges the boxes by itself.
 Als gelesen markieren	Mark as read
 Als geplante Aufgabe speichern …	Save as scheduled task …
 Als GitHub-Issue	As a GitHub issue
@@ -665,6 +681,7 @@ Als JSON exportieren	Export as JSON
 Als Kapitel	As chapter
 Als Liste	As list
 Als Markdown kopieren	Copy as Markdown
+Als Mermaid-Text lässt sich das Diagramm auch tippen.	You can also type the diagram as Mermaid text.
 Als PDF speichern	Save as PDF
 Als PDF/A-2b vorbereiten	Prepare as PDF/A-2b
 Als PDF/Word exportieren	Export as PDF/Word
@@ -895,6 +912,7 @@ Auf diesem PC erkennen	Recognize on this PC
 Auf diesem PC: mit der Texterkennung von Windows, nichts verlässt den PC. Mit KI-Modell: besser bei Handschrift und schlechten Scans, die Seitenbilder gehen an den Server.	On this PC: with Windows text recognition, nothing leaves the PC. With an AI model: better for handwriting and poor scans, the page images go to the server.
 Auf diesem Rechner gibt es den eingebauten Browser nicht.	The built-in browser is not available on this computer.
 Auf diesem System nicht verfügbar.	Not available on this system.
+Auf einem Server arbeiten – mit Dateien, Tabs und Kana im Terminal.	Work on a server – with files, tabs and Kana in the terminal.
 auf einen Bereich holst du ihn nach oben, schiebst ihn unter „Mehr“ oder blendest ihn aus.	on an area you move it to the top, push it under “More” or hide it.
 Auf Englisch	In English
 Auf vorhandene anwenden	Apply to existing ones
@@ -906,6 +924,7 @@ Aufgaben dürfen im Hintergrund laufen – auch wenn die App geschlossen ist.	Ta
 Aufgaben laufen nur, solange das Fenster offen ist.	Tasks only run while the window is open.
 Aufgaben laufen nur, wenn Kana gestartet wurde. Verpasste Termine werden beim nächsten Start nachgeholt.	Tasks only run when Kana has been started. Missed runs are caught up at the next start.
 Aufgaben laufen weiter, wenn du das Fenster schließt (Symbol im Infobereich).	Tasks keep running when you close the window (icon in the notification area).
+Aufgaben, die Kana zu festen Zeiten von selbst erledigt.	Tasks Kana does by herself at set times.
 Aufgaben, die der Agent zu festen Zeiten ausführt.	Tasks the agent carries out at fixed times.
 Aufklappen	Expand
 Auflage	Edition
@@ -979,6 +998,7 @@ Ausgelassen – bleibt in „{0}“	Left out – stays in “{0}”
 Ausgewogen.	Balanced.
 Ausgewählt	Selected
 Aushang	Notice
+Aushänge, Poster und Bilder für Folien gestalten – auf einer Fläche wie in Canva.	Design notices, posters and pictures for slides – on a canvas like in Canva.
 Auslassen (bleibt in „{0}“)	Leave out (stays in “{0}”)
 Ausprobieren	Try it out
 Ausreißer	Outlier
@@ -1165,6 +1185,7 @@ Bildbeschreibung (Alternativtext)	Image description (alternative text)
 Bildbeschreibung (Alternativtext, beim Vollbild auch Bildunterschrift)	Image description (alternative text, for full-screen also the caption)
 Bilder	Images
 Bilder anzeigen	Show images
+Bilder aus einer Beschreibung erzeugen lassen.	Have pictures generated from a description.
 Bilder auswählen	Choose images
 Bilder der Seiten öffnen	Open pictures of the pages
 Bilder erzeugen	Create images
@@ -1259,6 +1280,7 @@ Chat-Menü	Chat menu
 Chats	Chats
 Chats durchsuchen	Search chats
 Chats im Tresor sind verschlüsselt gespeichert (AES-256) – ohne PIN auch als Datei nicht lesbar.	Chats in the vault are stored encrypted (AES-256) – without the PIN not readable even as a file.
+Chats mit vertraulichem Inhalt, verschlüsselt und mit PIN geschützt.	Chats with confidential content, encrypted and protected by a PIN.
 Chats, die sie nutzen, laufen danach ohne Umgebung.	Chats that use it then run without an environment.
 Chatten	Chatting
 Checkliste	Checklist
@@ -1327,6 +1349,7 @@ Das Design wurde im Chat geändert – die neue Fassung ist geladen.	The design 
 Das Dokument entsteht gerade	The document is being created
 Das Dresdner Elbufer bei Sonnenuntergang im Stil eines Aquarells	The Elbe riverbank in Dresden at sunset in watercolour style
 Das E-Book ist entpackt zu groß.	The e-book is too large when unpacked.
+Das Ergebnis erscheint als Chat; eine Benachrichtigung sagt Bescheid.	The result appears as a chat; a notification tells you.
 Das Gedächtnis ist ausgeschaltet (Einstellungen › Gedächtnis).	The memory is switched off (Settings › Memory).
 Das Modell durchsucht frühere Chats, wenn du dich darauf beziehst.	The model searches earlier chats when you refer to them.
 Das PDF ließ sich nicht laden.	The PDF could not be loaded.
@@ -1426,6 +1449,7 @@ Dateien hinzugefügt.	Files added.
 Dateien im ZIP ließen sich nicht lesen und wurden übersprungen.	files in the ZIP could not be read and were skipped.
 Dateien in den Medienpool	Files into the media pool
 Dateien ließen sich nicht lesen und wurden übersprungen.	files could not be read and were skipped.
+Dateien mit der Büroklammer anhängen oder einfach in das Fenster ziehen.	Attach files with the paper clip or simply drag them into the window.
 Dateien und Dokumente öffnen	Open files and documents
 Dateien werden gelesen …	Reading files …
 Dateien wählen – mit Strg mehrere	Choose files – several with Ctrl
@@ -1494,6 +1518,7 @@ Diese Woche	This week
 Diesen Anhang gibt es in der Mail nicht.	The mail has no such attachment.
 Dieses Jahr	This year
 Die Karte zum Prüfen ist offen: Nur dieser Text geht an den Chat.	The card for checking is open: only this text goes to the chat.
+Die Leiste wählt das Werkzeug: Auswählen, Stift, Notiz, Form, Verbinden.	The bar picks the tool: Select, Pen, Note, Shape, Connect.
 Die Vorschau wartet im Kana-Panel auf „Einordnen“.	The preview waits in Kana's panel for “Sort”.
 Die Vorschau wartet in Kana (rechts oben) auf „Einordnen“.	The preview waits in Kana (top right) for “Sort”.
 Die Vorschau wartet in Kana auf „Einordnen“.	The preview waits in Kana for “Sort”.
@@ -1636,6 +1661,7 @@ Die ganze Oberfläche vergrößern.	Enlarge the whole interface.
 Die genaue Prüfung (Grafikkarte, Arbeitsspeicher) ist auf diesem PC gesperrt – vermutlich durch IT-Richtlinien. Die Empfehlungen beruhen deshalb auf den Grundangaben und sind eher vorsichtig; installieren lassen sich alle Modelle trotzdem.	The detailed check (graphics card, memory) is blocked on this PC – probably by IT policies. The recommendations are therefore based on the basic details and are rather cautious; all models can still be installed.
 Die geteilte Datei konnte nicht gelesen werden: {0}	The shared file could not be read: {0}
 Die GitHub-Optionen im Chat und bei geplanten Aufgaben erscheinen, sobald ein gültiges Token hinterlegt ist (Hauptkonto oder ein weiteres Token).	The GitHub options in the chat and for scheduled tasks appear as soon as a valid token is stored (main account or another token).
+Die Gliederung links springt zu Überschriften; das Symbol oben links öffnet sie wieder.	The outline on the left jumps to headings; the symbol at the top left opens it again.
 Die Grafikkarte rechnet mit – auch größere Modelle laufen flüssig.	The graphics card helps compute – even larger models run smoothly.
 Die heruntergeladene Datei ist unvollständig oder verändert (Prüfsumme stimmt nicht). Bitte noch einmal versuchen.	The downloaded file is incomplete or modified (checksum does not match). Please try again.
 Die KI arbeitet gerade an diesem Dokument – bitte kurz warten.	The AI is working on this document right now – please wait a moment.
@@ -1693,6 +1719,7 @@ Diese Mail gibt es in Outlook nicht mehr (verschoben oder gelöscht).	This mail 
 Diese Portale haben keine offene Schnittstelle für Apps (oder verbieten das automatische Abfragen). Die App öffnet dort die Suche zum Thema oben. ResearchGate ist keine Literaturdatenbank, sondern ein Netzwerk, in dem 	These portals have no open interface for apps (or forbid automated queries). The app opens the search for the topic above there. ResearchGate is not a literature database but a network in which 
 Diese werden mit einem Passwort verschlüsselt, das Sie gleich festlegen. Beim Import wird es abgefragt.	These are encrypted with a password you set in a moment. It is asked for on import.
 Diese Übersicht	This overview
+Dieselbe Frage an zwei Modelle – die Antworten nebeneinander.	The same question to two models – the answers side by side.
 Diesen Monat	This month
 Diesen Ordner gibt es nicht.	This folder does not exist.
 Diesen Ordner nehmen	Use this folder
@@ -1732,9 +1759,13 @@ Der Rohschnitt schneidet Pausen und Füllwörter heraus – oder ich kürze mit 
 Die Aufnahme ist für den Uni-Server zu groß und auf diesem Gerät ist kein Erkennungsmodell geladen (Einstellungen › Transkription).	The recording is too large for the university server and no recognition model is loaded on this device (Settings › Transcription).
 Die Datei ist vielleicht noch in einem anderen Programm geöffnet.	The file may still be open in another program.
 Die Ergebnisse liegen in Erstellt bzw. neben den Dateien.	The results are in Created or next to the files.
+Die Ergebnisse prüfst du Datei für Datei und übernimmst oder änderst sie.	You check the results file by file and accept or change them.
 Die Nextcloud ist noch nicht verbunden (Einstellungen › Verbindungen).	Nextcloud is not connected yet (Settings › Connections).
 Die Spalte „{0}“ finde ich nicht.	I can't find the column “{0}”.
 Die Suche findet Dateien nach Namen, Schlagwörtern und Inhalt.	The search finds files by name, tags and content.
+Die Suche findet Spiele nach Titel und Thema.	The search finds games by title and topic.
+Die Suche findet Wörter in allen Transkripten.	The search finds words in all transcripts.
+Die Suche oben findet Seiten und einzelne Optionen; An/Aus schaltet gleich dort.	The search at the top finds pages and single options; on/off switches right there.
 Die Tabelle ist schon sauber.	The spreadsheet is already clean.
 Diese Aktion gibt es hier nicht.	This action does not exist here.
 Diese Folie finde ich nicht.	I can't find this slide.
@@ -1865,6 +1896,7 @@ Ein Fine-grained Token gilt immer nur für einen Besitzer – dein Konto oder ei
 Ein geschützter Bereich für sensible Forschung, z. B. Interviews oder Daten von Studierenden.	A protected area for sensitive research, e.g. interviews or student data.
 Ein Hörsaal voller Studierender, die an einem Projekt arbeiten, warmes Morgenlicht	A lecture hall full of students working on a project, warm morning light
 Ein Inhaltsverzeichnis fügst du über „Einfügen › Inhaltsverzeichnis“ ein – es listet die Überschriften, Word ergänzt die Seitenzahlen.	Add a table of contents via “Insert › Table of contents” – it lists the headings, Word adds the page numbers.
+Ein Klick auf einen Abschnitt spielt ihn ab; „Ab hier abspielen“ im Rechtsklick-Menü.	A click on a passage plays it; “Play from here” in the right-click menu.
 Ein neues Gespräch mit dem gewählten Modell.	A new conversation with the selected model.
 Ein Ordner auf dem Gerät für das Projekt – auch in Nextcloud oder Google Drive, wenn deren App ihn im Auswahldialog anbietet. 	A folder on the device for the project – also in Nextcloud or Google Drive if their app offers it in the picker. 
 Ein Ordner auf diesem PC für das Projekt – z. B. in Google Drive, OneDrive, Nextcloud oder auf einem Netzlaufwerk. 	A folder on this PC for the project – e.g. in Google Drive, OneDrive, Nextcloud or on a network drive. 
@@ -2101,6 +2133,7 @@ F12	F12
 F4 Abspielen/Anhalten, F3/F5 zurück/vor, F6 wiederholen – auch beim Tippen.	F4 play/pause, F3/F5 back/forward, F6 repeat – also while typing.
 F9 · F10	F9 · F10
 Fachgerecht, mit Liste der Fachbegriffe	Technically accurate, with a list of technical terms
+Fachliteratur zu einem Thema suchen, prüfen und als Verzeichnis ausgeben.	Search for academic literature on a topic, check it and output it as a reference list.
 Fakultät …\nInstitut …\nProfessur …	Faculty …\nInstitute …\nChair …
 Fallbeispiel aus dem Unterricht für die Analyse im Seminar	Case example from teaching for analysis in the seminar
 Falsche PIN.	Wrong PIN.
@@ -2254,6 +2287,7 @@ Frag diesen Ordner (Kana)	Ask this folder (Kana)
 Frage	Question
 Frage an beide Modelle	Question to both models
 Frage stellen, Datei anhängen oder eine Vorlage wählen.	Ask a question, attach a file or choose a template.
+Frage unten eingeben, Enter schickt sie ab; Umschalt+Enter beginnt eine neue Zeile.	Type the question at the bottom, Enter sends it; Shift+Enter starts a new line.
 Frage zur Seite	Ask about the page
 Frage zur Seite „{0}“: 	Question about the page “{0}”: 
 Fragebogen für LimeSurvey	Questionnaire for LimeSurvey
@@ -2286,6 +2320,7 @@ Frist {0} in den Kalender	Deadline {0} to the calendar
 Fristen	Deadlines
 Fristen und Termine aus Mails	Deadlines and appointments from mails
 Fristen, Excel, Literatur unter der letzten Antwort anbieten.	Offer deadlines, Excel, literature under the last answer.
+Fristen, Posten und Seitenzahlen behält die Werkstatt im Blick.	The workshop keeps an eye on deadlines, budget items and page counts.
 Früher in diesem Monat	Earlier this month
 Frühere Chats durchsuchen	Search earlier chats
 Frühere Chats einbeziehen	Include earlier chats
@@ -2336,6 +2371,7 @@ Für die Transkription auf diesem Gerät wird einmalig ein Erkennungsmodell gela
 Für Dienst-PCs, die GitHub nicht erreichen: einen Ordner eintragen (z. B. auf dem Netzlaufwerk „\\\\server\\freigabe\\ADEU-Update“), in dem die Dateien eines Releases liegen – version.json, die Windows-ZIP und die APK.	For work PCs that cannot reach GitHub: enter a folder (e.g. on the network drive “\\\\server\\share\\ADEU-Update”) that contains the files of a release – version.json, the Windows ZIP and the APK.
 Für diese Anfrage passt	For this request,
 Für diese Anfrage passt {0} besser ({1}). Eingestellt ist gerade {2}.	{0} fits this request better ({1}). Currently selected: {2}.
+Für diese Ansicht gibt es keine Tour – aber eine kurze Hilfe mit den wichtigsten Handgriffen.	There is no tour for this view – but a short help with the most important steps.
 Für diese Sprache ist auf dem Gerät kein Wörterbuch eingerichtet (Windows: Einstellungen › Zeit und Sprache › Sprache). Die Prüfung mit der KI geht trotzdem.	No dictionary is set up on the device for this language (Windows: Settings › Time & language › Language). The check with the AI still works.
 Für diesen Abschnitt gibt es keine gemessenen Wortzeiten. 	There are no measured word times for this section. 
 Für diesen Chat	For this chat
@@ -2567,6 +2603,8 @@ Hier beenden	Close here
 Hier bleibt alles auf dem Gerät – die Texterkennung bräuchte ein Bildmodell auf dem Server.	Everything stays on the device here – text recognition would need an image model on the server.
 Hier ist die Ausschreibung (PDF). Lege den Antrag an und sag mir, was ich bis wann brauche.	Here is the call (PDF). Set up the proposal and tell me what I need by when.
 Hier ist die Ausschreibung: 	Here is the call: 
+Hier ist die Hilfe zu dieser Ansicht.	Here is the help for this view.
+Hier ist die Hilfe zu „{0}“.	Here is the help for “{0}”.
 Hier ist es – leuchtend markiert	Here it is – highlighted
 Hier ist es: {0}.	Here it is: {0}.
 Hier liegen die Dateien des Projekts. „+“ holt neue dazu; ziehen legt sie in die Zeitleiste, ein Klick zeigt sie im Quellmonitor.	The project's files live here. "+" adds new ones; drag them onto the timeline, a click shows them in the source monitor.
@@ -2640,6 +2678,7 @@ Ich zeige es dir.	I'll show you.
 Ich öffne „{0}“.	I'm opening “{0}”.
 Idee	Idea
 Ideen sammeln	Brainstorm ideas
+Ideen sammeln, Abläufe und Mindmaps zeichnen.	Collect ideas, draw processes and mind maps.
 Ignorieren	Ignore
 Ihr {0} ist fertig – Ihr Text wurde so übernommen, wie Sie ihn eingegeben haben.	Your {0} is ready – your text was taken over exactly as you entered it.
 Ihre Funktion und Einrichtung	Your role and institution
@@ -2811,6 +2850,7 @@ Internet: {0}	Internet: {0}
 Intervall	Interval
 Interview transkribieren	Transcribe an interview
 Interviewleitfaden	Interview guide
+Interviews, Vorlesungen und Sitzungen in Text verwandeln – auf diesem Gerät oder auf dem Uni-Server.	Turn interviews, lectures and meetings into text – on this device or on the university server.
 Issue erstellen	Create issue
 Ist das Dokument für Screenreader nutzbar? – PDF anhängen	Can screen readers use the document? – attach the PDF
 J · K · L	J · K · L
@@ -3391,11 +3431,13 @@ Logos	Logos
 Lokal	Local
 Lokale MCP-Server gibt es nur in der Windows-Version.	Local MCP servers are only available in the Windows version.
 Lokale Modelle	Local models
+Lokale Modelle lädst du einmal herunter; danach arbeiten sie ohne Internet.	You download local models once; after that they work without internet.
 Lokale Modelle sind nicht verfügbar.	Local models are not available.
 Lokale Ordner	Local folders
 Lokale Server laufen nur in der Windows-Version.	Local servers only run in the Windows version.
 Lokales Programm	Local program
 Kana	Kana
+Kana (Strg+L) erledigt Schritte in der App für dich: „Öffne den Brief an …“.	Kana (Ctrl+L) does steps in the app for you: “Open the letter to …”.
 Kana als Helferin	Kana as a helper
 Kana antippen	Tap Kana
 Kana arbeitet nur im Chat mit. Ihr Panel öffnest du weiter mit Strg+L, über den Knopf oben im Chat oder Strg+K › „Kana fragen“.	Kana only helps in the chat. You can still open her panel with Ctrl+L, via the button at the top of the chat or Ctrl+K › “Ask Kana”.
@@ -3410,6 +3452,7 @@ Kana erledigt es im Chat – oder unten eine Vorlage wählen.	Kana does it in th
 Kana erscheint nirgends – weder auf der Startseite noch im Chat oder im Sprachmodus; dort steht dann das Symbol der App. Die Ideen auf der Startseite bleiben.	Kana appears nowhere – not on the start page, in the chat or in voice mode; the app's symbol is shown there instead. The ideas on the start page stay.
 Kana erstellt aus diesem Chat einen KI-Nutzungsnachweis – Modelle, Zweck, Zeitraum – für die Prüfungsordnung, einen Verlag oder als Fußnote.	Kana creates an AI use statement from this chat – models, purpose, period – for the examination regulations, a publisher or as a footnote.
 Kana findet Einstellungen, öffnet Modi und TU Vorlagen, schlägt Werkzeuge vor, sucht frühere Chats, trägt Fristen in den Kalender ein und gibt Fachfragen an einen Chat weiter. Einfache Wünsche löst sie auf dem Gerät, ohne Anfrage; nur für echte Gespräche fragt sie ein Modell. Sie läuft nur auf Abruf und liest nie im Hintergrund mit. In Projekten „Nur auf diesem Gerät“ sucht sie nur lokal.	Kana finds settings, opens modes and TU templates, suggests tools, searches earlier chats, adds deadlines to the calendar and passes subject questions on to a chat. She handles simple wishes on the device without a request; she only asks a model for real conversations. She only runs when called and never reads along in the background. In “Only on this device” projects she only searches locally.
+Kana findet Optionen auch: „Schalte ruhigere Bewegungen ein“.	Kana finds options, too: “Turn on calmer motion”.
 Kana fragen	Ask Kana
 Kana fragen: Wo finde ich …?	Ask Kana: where do I find …?
 Kana freut sich	Kana is happy
@@ -3444,12 +3487,14 @@ Kana machen lassen	Let Kana do it
 Kana mit Schere, Hefter und Stempel	Kana with scissors, stapler and stamp
 Kana prüft alle paar Sekunden neu. „Trotzdem öffnen“ kann Änderungen des anderen PCs überschreiben.	Kana checks again every few seconds. “Open anyway” can overwrite changes from the other PC.
 Kana richtet dafür einmalig einen Browser ein (Chromium, ca. 170 MB, ohne Admin-Rechte). Danach öffnen sich Links aus Chat, Literatur und Dokumenten hier als Tabs – mit Fragen zur Seite, Zusammenfassung und Übernahme in die Literatur. Anmeldungen (z. B. über die TU) bleiben erhalten.	For this, Kana sets up a browser once (Chromium, approx. 170 MB, no admin rights). After that, links from chat, literature and documents open here as tabs – with questions about the page, a summary and taking it over into the literature. Sign-ins (e.g. via the TU) are kept.
+Kana räumt auf: „Finde Duplikate“ – immer mit Vorschau und Rückgängig.	Kana tidies up: “Find duplicates” – always with a preview and undo.
 Kana sagen, was entstehen soll.	Tell Kana what to create.
 Kana schließen	Close Kana
 Kana schläft – antippen zum Fragen	Kana is asleep – tap to ask
 Kana schlägt Schnitte vor	Kana proposes cuts
 Kana schlägt nichts zum Schneiden vor.	Kana proposes nothing to cut.
 Kana schlägt {0} Schnitt(e) vor – spart {1}	Kana proposes {0} cut(s) – saves {1}
+Kana schreibt Abschnitte vor und prüft, was noch fehlt.	Kana drafts sections and checks what is still missing.
 Kana schreibt …	Kana is writing …
 Kana sortiert Briefe	Kana sorts letters
 Kana startet mit Windows – Aufgaben laufen auch, wenn du die App nicht geöffnet hast.	Kana starts with Windows – tasks also run when you haven't opened the app.
@@ -3617,6 +3662,7 @@ Mit dem Finger (oder der Maus) über die Stellen malen, die sich ändern sollen.
 Mit dem Finger oder der Maus zeichnen.	Draw with your finger or the mouse.
 Mit dem großen „+“ unten rechts legst du Ordner und Dokumente an oder lädst Dateien hoch.	With the big “+” at the bottom right you create folders and documents or upload files.
 Mit dem PC synchronisieren	Sync with the PC
+Mit dem Plus legst du Ordner und Dokumente an oder lädst Dateien hoch.	With the plus you create folders and documents or upload files.
 Mit dem Sprachmodell des Videoeditor-Pakets (RNNoise).	With the language model of the video editor package (RNNoise).
 Mit dem Sprachmodell erstellen	Create with the language model
 Mit der Ausschreibung passt Kana sie an.	With the call, Kana adapts them.
@@ -3678,6 +3724,7 @@ Modelle auf dem Gerät	Models on the device
 Modelle auf diesem Gerät	Models on this device
 Modelle für besondere Zwecke. Für den Alltag reichen die Modelle auf der ersten Seite.	Models for special purposes. For everyday use, the models on the first page are enough.
 Modelle suchen (Name, Stärke, Anbieter …)	Search models (name, strength, provider …)
+Modelle und Daten	Models and data
 Modelle vergleichen	Compare models
 Modelle werden einmalig geladen (am besten im WLAN) und laufen danach komplett offline. Für die Sprechererkennung kommt einmalig ein kleines Zusatzmodell (26 MB) dazu. Parakeet ist auf Rechnern ohne Grafikkarte am schnellsten, Whisper Turbo erkennt am genauesten.	Models are downloaded once (preferably on Wi-Fi) and then run completely offline. For speaker recognition, a small additional model (26 MB) is added once. Parakeet is fastest on computers without a graphics card, Whisper Turbo recognizes most accurately.
 Modellstandard	Model default
@@ -3778,6 +3825,7 @@ neue Angaben für das Gedächtnis	new details for the memory
 Neue Artikel	New articles
 Neue Aufgabe	New task
 Neue Ausschreibung mit Kana einlesen	Read in a new call with Kana
+Neue Briefe, Protokolle, Folien und Designs – aus den TU Vorlagen oder frei mit Kana.	New letters, minutes, slides and designs – from the TU templates or freely with Kana.
 Neue Chats	New chats
 Neue Chats starten mit „Automatisch“: Je Anfrage schlägt die App das passende Modell vor – Bilder und Alltag: Standardmodell, Programmieren: Qwen, schwierige Analysen: GLM-5.3, sehr lange Dokumente: GLM-5.3 Flash.	New chats start with “Automatic”: for each request the app suggests the right model – images and everyday tasks: default model, programming: Qwen, difficult analyses: GLM-5.3, very long documents: GLM-5.3 Flash.
 Neue Frist	New deadline
@@ -3972,7 +4020,9 @@ Nüchtern wie Microsoft 365: Weiß, neutrales Grau, Blau, kleine Ecken, keine Sc
 Oben	Top
 Oben ist Platz für	There is room at the top for
 Oben rechts	Top right
+Oben sagst du Kana, was entstehen soll; sie sucht die passende Vorlage.	At the top you tell Kana what to make; she looks for the right template.
 Oben stehen „Neuer Chat“ und bis zu vier Bereiche, alles andere unter „Mehr“.	At the top are “New chat” and up to four areas, everything else is under “More”.
+Oben wählst du, was du tun willst: ansehen, Seiten ordnen, markieren, unterschreiben oder umwandeln.	At the top you choose what to do: view, arrange pages, highlight, sign or convert.
 Oben wählst du, was du tun willst: ansehen, Seiten ordnen, markieren, unterschreiben, umwandeln oder die KI fragen.	At the top you choose what to do: view, arrange pages, highlight, sign, convert or ask the AI.
 Ohne Texterkennung gespeichert.	Saved without text recognition.
 Ohne Texterkennung: {0}	Without text recognition: {0}
@@ -4076,6 +4126,7 @@ Outlook-Ordner ansehen	View Outlook folders
 PDF speichern unter	Save PDF as
 PDF-Werkzeugkasten › Ansehen, Seiten, Markieren …	PDF toolbox › View, Pages, Highlight …
 Paper auswählen (PDF, Word …)	Choose paper (PDF, Word …)
+Papier fotografieren oder einlesen und als durchsuchbares PDF ablegen.	Photograph or scan paper and save it as a searchable PDF.
 Papier scannen: mehrere Seiten fotografieren (Handy) oder mit dem Scanner einlesen (Windows), Kanten finden, gerade rücken, Kontrast – als durchsuchbares PDF mit Texterkennung in Dateien › Scans.	Scan paper: photograph several pages (phone) or read them with the scanner (Windows), find the edges, straighten, contrast – as a searchable PDF with text recognition in Files › Scans.
 Papierkorb	Trash
 Papierkorb leeren	Empty trash
@@ -4083,6 +4134,7 @@ Papierkorb leeren?	Empty trash?
 Parakeet erkennt die Sprache selbst (25 europäische Sprachen).	Parakeet detects the language itself (25 European languages).
 Parakeet v3 ist nicht mehr geladen.	Parakeet v3 is no longer loaded.
 Passen die Ecken nicht, legst du sie unter „Ecken anpassen“ mit dem Finger oder der Maus auf die Ecken des Papiers.	If the corners are off, put them onto the corners of the paper under “Adjust corners” with your finger or the mouse.
+Passen die Ecken nicht, legst du sie unter „Ecken anpassen“ zurecht.	If the corners don't fit, you set them under “Adjust corners”.
 Passende Dateien	Matching files
 Passt	Fits
 Passwort	Password
@@ -4116,6 +4168,7 @@ PDF nicht erreichbar (HTTP {0})	PDF not reachable (HTTP {0})
 PDF speichern als …	Save PDF as …
 PDF zusammenfassen	Summarize a PDF
 PDF öffnen	Open PDF
+PDF öffnen – mehrere gleichzeitig, jedes in einem eigenen Tab.	Open PDFs – several at once, each in its own tab.
 PDF, Word & Co., die nur die Chats in diesem Projekt durchsuchen, lassen sich nach dem Erstellen hinzufügen (⋮ › Projekt bearbeiten).	PDF, Word & co. that only the chats in this project search can be added after creating it (⋮ › Edit project).
 PDF, Word, PowerPoint oder HTML verwenden.	Use PDF, Word, PowerPoint or HTML.
 PDF, Word, PowerPoint, Excel, Text- und Code-Dateien werden gelesen und mitgeschickt.{0}	PDF, Word, PowerPoint, Excel, text and code files are read and sent along.{0}
@@ -4125,6 +4178,7 @@ PDF-Formular ausfüllen	Fill in a PDF form
 PDF-Werkzeugkasten	PDF toolbox
 PDF-Werkzeugkasten eingeschaltet	PDF toolbox switched on
 PDF/A (Archiv)	PDF/A (archive)
+PDFs ansehen, ordnen, markieren, ausfüllen, unterschreiben, schwärzen und umwandeln.	View, arrange, highlight, fill in, sign, redact and convert PDFs.
 PDFs bearbeiten	Edit PDFs
 PDFs in Tabs ansehen, zusammenfügen, teilen, Seiten drehen und sortieren, markieren und kommentieren, unterschreiben, Formulare ausfüllbar machen, Scans durchsuchbar machen (OCR), Word/Excel/PowerPoint/Bilder ↔ PDF umwandeln, Fragen an das PDF, Tabellen herausziehen.	View PDFs in tabs, merge, split, rotate and sort pages, highlight and comment, sign, make forms fillable, make scans searchable (OCR), convert Word/Excel/PowerPoint/images ↔ PDF, ask questions about the PDF, extract tables.
 PDFs in Tabs ansehen, zusammenfügen, teilen, Seiten drehen, löschen und sortieren, Seitenzahlen setzen, markieren und kommentieren, unterschreiben	View PDFs in tabs, merge, split, rotate, delete and reorder pages, add page numbers, highlight and comment, sign
@@ -4425,6 +4479,7 @@ Schreibe im Antrag	In the proposal
 Schreibe im Antrag „{0}“ ({1}) den Abschnitt „{2}“: 	In the proposal “{0}” ({1}), write the section “{2}”: 
 Schreiben	Write
 Schreiben nach DIN 5008 – Ihr Text wird genau so übernommen	Letter according to DIN 5008 – your text is taken over exactly
+Schreiben wie in Word und Google Docs; Tabellen und Folien öffnen hier genauso.	Write like in Word and Google Docs; spreadsheets and slides open here the same way.
 Schreiben … („/“ für Formate)	Write … (“/” for formats)
 Schreibstil	Writing style
 Schreibt die Antwort …	Writing the answer …
@@ -4478,6 +4533,7 @@ Seite entfernen	Remove page
 Seite entfernt	Page removed
 Seite flach hinlegen, von oben fotografieren – Kana findet die Kanten. Über den Sync landet das PDF auch auf dem PC.	Lay the page flat and photograph it from above – Kana finds the edges. Through the sync the PDF also lands on the PC.
 Seite fotografieren oder einscannen	Photograph or scan a page
+Seite von oben fotografieren oder am PC mit dem Scanner einlesen; die Kanten findet die App.	Photograph the page from above or scan it on the PC; the app finds the edges.
 Seite {0}	Page {0}
 Seite {n} von {N}	Page {n} of {N}
 Seiten	Pages
@@ -4889,6 +4945,7 @@ Texterkennung: Seite {0} von {1} …	Text recognition: page {0} of {1} …
 Textfarbe	Text colour
 Textfeld	Text box
 Thema	Topic
+Thema eingeben, Enter oder „Literatursuche starten“.	Enter the topic, then Enter or “Start literature search”.
 Thema und Kontext angeben – der Agent sucht in mehreren Datenbanken, wertet zentrale Arbeiten per Schneeballsuche aus, wählt passende Werke anhand der Abstracts aus, legt sie in der Sammlung ab und schreibt ein Suchprotokoll für den Methodenteil.	Enter topic and context – the agent searches several databases, follows key works by snowball search, selects suitable works based on the abstracts, stores them in the collection and writes a search log for the methods section.
 Thema verfehlt	Off topic
 Themen für Abschlussarbeiten	Thesis topics
@@ -5050,11 +5107,14 @@ Unten über „Untertitel“ aus der Transkription holen oder eine SRT-/VTT-Date
 Unter der Adresse liegt kein PDF (vielleicht erst anmelden).	There is no PDF at this address (maybe sign in first).
 Unter Dokumenteigenschaften › Ansicht „Dokumenttitel anzeigen“ wählen.	Choose “Show document title” under Document properties › View.
 Unter Einstellungen › Transkription ein Modell laden (einmalig, z. B. Parakeet v3 mit 670 MB).	Load a model under Settings › Transcription (once, e.g. Parakeet v3 with 670 MB).
+Unter dem Titel stehen die Menüs Datei, Bearbeiten, Ansicht, Einfügen, Format und Extras.	Below the title are the menus File, Edit, View, Insert, Format and Tools.
 unter „Erstellen“	under “Create”
 Unter „Erstellen“ in der Seitenleiste: TU Vorlagen (Briefe, Mails, Lehre, Forschung) und unter Windows Gestalten (Poster, Flyer, Social Media) mit Meine Designs. Vorlagen mit vielen Feldern lassen sich auch Schritt für Schritt mit Kana ausfüllen. Mit dem Stern landen sie unter Favoriten auf der Startseite.	Under “Create” in the side menu: TU templates (letters, mails, teaching, research) and, on Windows, Design (posters, flyers, social media) with My designs. Templates with many fields can also be filled in step by step with Kana. With the star they appear under Favourites on the start screen.
 Unter „Erstellen“ in der Windows-App bearbeiten und exportieren.	Edit and export under “Create” in the Windows app.
+Unter „Gestalten“ entstehen Aushänge, Poster und Bilder für Folien.	Under “Design” you make notices, posters and pictures for slides.
 Unter „Mehr“ verschieben	Move to “More”
 Unter „Seiten“ fügst du PDFs zusammen, teilst sie, drehst und löschst Seiten.	Under “Pages” you merge PDFs, split them, rotate and delete pages.
+Unter „Zeitplan“ wählst du Tage und Uhrzeit.	Under “Schedule” you choose days and time.
 Unterbrechen	Interrupt
 Unterrichtsentwurf (Stundenentwurf)	Lesson plan (detailed)
 Unterrichtsentwurf besprechen	Discuss a lesson plan
@@ -5098,6 +5158,7 @@ Verbinde mit Outlook … (startet es bei Bedarf im Hintergrund)	Connecting to Ou
 Verbinden	Connect
 Verbindung klappt	Connection works
 Verbindung testen	Test connection
+Verbindung wählen; jede Sitzung bekommt einen eigenen Tab.	Choose a connection; every session gets its own tab.
 Verbindung zum Server unterbrochen	Connection to the server interrupted
 Verbindungen	Connections
 Verbrauch	Usage
@@ -5168,6 +5229,7 @@ Videoeditor	Video editor
 Videoprojekt anlegen	Create video project
 Videos auswählen	Choose videos
 Videos mit der Vorgabe „{0}“ exportieren	Export videos with the preset “{0}”
+Viele Dateien auf einmal prüfen oder auswerten, z. B. Abgaben aus OPAL.	Check or evaluate many files at once, e.g. submissions from OPAL.
 Viele Dateien mit demselben Auftrag nacheinander im Hintergrund bearbeiten (Ordner, ZIP, Mehrfachauswahl) – mit Pause und Fortsetzen. Als Massenkontrolle: Abgaben nach einem Bewertungsraster mit Kalibrierung vorbewerten lassen; die KI schlägt vor, du entscheidest; Ergebnistabelle mit Ausreißern, Rückmeldung je Person.	Process many files with the same instruction one after the other in the background (folder, ZIP, multiple selection) – with pause and resume. As bulk grading: have submissions pre-graded according to a rubric with calibration; the AI suggests, you decide; result table with outliers, feedback for each person.
 Vielen Dank	Thank you
 Vielen Dank!	Thank you!
@@ -5400,6 +5462,7 @@ Whisper übersetzt direkt beim Erkennen.	Whisper translates directly while recog
 Whiteboard	Whiteboard
 Whiteboard …	Whiteboard …
 Wichtig	Important
+Wichtige Tasten	Important keys
 Wichtiger Hinweis	Important note
 Wie bei Obsidian: Der Kana-Ordner (Dateien, Chats und Einstellungen) liegt in einem Cloud-Ordner (Nextcloud, Google Drive für Desktop oder OneDrive), der auf deinen PCs eingerichtet ist. Deren Programm hält ihn überall gleich – am Büro-PC beginnen, am Laptop weiterarbeiten, ohne Umzug.	As with Obsidian: the Kana folder (files, chats and settings) is in a cloud folder (Nextcloud, Google Drive for desktop or OneDrive) that is set up on your PCs. Their program keeps it the same everywhere – start on the office PC, continue on the laptop, without moving anything.
 Wie das Projekt (beste Qualität)	As the project (best quality)
@@ -5639,6 +5702,7 @@ Zum Ende	To the end
 Zum Kalender	To the calendar
 Zum Kürzen braucht es ein Transkript – zuerst „Untertitel erzeugen“ oder transkribieren.	Shortening needs a transcript – first “Create subtitles” or transcribe.
 Zum Lesen, Drucken und Weitergeben.	For reading, printing and passing on.
+Zum Schluss als MP4 für OPAL oder YouTube exportieren.	Finally export as MP4 for OPAL or YouTube.
 Zum Startbildschirm hinzufügen	Add to home screen
 Zum Teilen den Cursor vor das Wort setzen, mit dem der neue Abschnitt beginnt. Ohne gemessene Wortzeit die Wiedergabe genau an diese Stelle bringen – die Abspielposition wird dann der neue Anfang.	To split, put the cursor before the word with which the new section begins. Without a measured word time, bring the playback exactly to this point – the playback position then becomes the new start.
 Zum Vergleichen merken	Remember for comparing
@@ -6003,15 +6067,29 @@ zugeklappt	folded
 überpiept	beeped
 Σ Summe der Spalte darunter einfügen	Σ Insert sum of the column below
 – keine (Hauptcode) –	– none (main code) –
+„/“ im Eingabefeld zeigt die Modi, z. B. Literatur, Gestalten oder Postfach.	“/” in the input field shows the modes, e.g. Literature, Design or Mailbox.
 „Als PDF speichern“ legt alle Seiten mit Texterkennung in Dateien › Scans ab – durchsuchbar und per Sync auch auf den anderen Geräten.	“Save as PDF” puts all pages with text recognition into Files › Scans – searchable and, through the sync, also on the other devices.
+„Als PDF speichern“ legt alle Seiten mit Texterkennung unter Dateien › Scans ab.	“Save as PDF” stores all pages with text recognition under Files › Scans.
 „Automatisch“ verwendet die Farben des gewählten Stils (empfohlen).	“Automatic” uses the colours of the selected style (recommended).
 „Automatisch“: {0}	“Automatic”: {0}
+„Beschreibung verbessern“ ergänzt die Beschreibung für das Modell.	“Improve description” adds to the description for the model.
 „Contents“, „Pull requests“ und „Issues“ (Read and write) für die gewünschten Repositories. Für Repositories von Organisationen weiter unten je ein weiteres Token eintragen.	“Contents”, “Pull requests” and “Issues” (read and write) for the desired repositories. For repositories of organizations, enter one more token each further below.
+„Datei öffnen“ wählt eine Aufnahme; du kannst sie auch in das Fenster ziehen.	“Open file” picks a recording; you can also drag it into the window.
+„Dateien hinzufügen“ nimmt einzelne Dateien oder ein ZIP (z. B. OPAL-Abgaben).	“Add files” takes single files or a ZIP (e.g. OPAL submissions).
 „Gedächtnis“, wie viele es sind, und schaltet es für einen Chat aus. Die Angaben bleiben auf diesem Gerät und gehen nur als Teil Ihrer Anfragen an den Server – mit Pseudonymisierung ohne echte Namen.	“Memory” shows how many there are and turns it off for a chat. The details stay on this device and only go to the server as part of your requests – with pseudonymization, without real names.
 „Grundschule am Park“, „Goethe-Gymnasium“, „Kita Sonnenschein“ und der Ort in „die Schulleiterin in Pirna“	“Grundschule am Park”, “Goethe-Gymnasium”, “Kita Sonnenschein” and the place in “die Schulleiterin in Pirna”
 „Je Satz“ und „Alle … s“ setzen die Zeit vor das Wort, bei dem sie gemessen wurde. Ohne gemessene Wortzeiten gibt es nur die Zeiten der Abschnittsanfänge – geschätzt wird nichts. Der Export übernimmt diese Einstellung.	“Per sentence” and “Every … s” put the time before the word at which it was measured. Without measured word times there are only the times of the section starts – nothing is estimated. The export takes over this setting.
 „Meine Daten dazukopieren“ ergänzt nur Dateien, die dort noch fehlen.	“Copy my data in” only adds files that are still missing there.
 „Mit Kana öffnen“ und „Kana fragen“ im Explorer	“Open with Kana” and “Ask Kana” in Explorer
+„Mit Kana“ entwirft eine Antwort; gesendet wird erst nach deinem Klick.	“With Kana” drafts a reply; nothing is sent before your click.
+„Neue Aufgabe“: was zu tun ist, in eigenen Worten.	“New task”: what to do, in your own words.
+„Neuer Antrag“ beginnt mit Titel und Ausschreibung.	“New proposal” starts with title and call.
+„Neuer Stapel“ legt fest, was mit jeder Datei geschehen soll.	“New batch” sets what should happen to each file.
+„Neuer Tresor-Chat“ beginnt einen geschützten Chat.	“New vault chat” starts a protected chat.
+„Sortierregeln“ verschieben Mails von selbst in Ordner.	“Sorting rules” move mails into folders by themselves.
+„Speichern unter“ legt eine Kopie ab – das Original bleibt, bis du es überschreibst.	“Save as” stores a copy – the original stays until you overwrite it.
+„Sperren“ schließt den Tresor sofort; nach einer Weile ohne Eingabe sperrt er sich selbst.	“Lock” closes the vault at once; after a while without input it locks itself.
+„Spielen“ startet es; in der Sammlung bleiben alle Spiele.	“Play” starts it; all games stay in the collection.
 „{0}“ als Bild-in-Bild bei {1}.	"{0}" as picture-in-picture at {1}.
 „{0}“ enthält keinen lesbaren Text.	“{0}” contains no readable text.
 „{0}“ enthält keinen Text (Scan) – die ersten {1} Seiten werden als Bilder angehängt.	“{0}” contains no text (scan) – the first {1} pages are attached as images.
@@ -6157,6 +6235,7 @@ ohne Kopfzeile	no header
 Kopfzeile: {0}	Header: {0}
 ohne Fußzeile	no footer
 Fußzeile: {0}	Footer: {0}
+Förderanträge von der Ausschreibung bis zur Einreichung planen und schreiben.	Plan and write funding proposals from the call to the submission.
 Ab hier beginnt eine neue Seite. Der Abschnitt kann eine eigene Kopf- und Fußzeile haben (Felder: {seite}, {seiten}).	A new page starts here. The section can have its own header and footer (fields: {seite}, {seiten}).
 Eigene Kopfzeile	Own header
 Kopfzeile (leer: keine)	Header (empty: none)
@@ -6170,6 +6249,7 @@ Auswahlliste	Dropdown list
 Auswahlliste (Datenüberprüfung) …	Dropdown list (data validation) …
 Bereich, z. B. C2:C200	Range, e.g. C2:C200
 Die Liste ist leer	The list is empty
+Die Liste zeigt, welche Modelle erreichbar sind und wofür sie gut sind.	The list shows which models are available and what they are good at.
 Fixierung aufheben	Unfreeze panes
 Ganze Zelle	Whole cell
 Groß/klein beachten	Match case
@@ -6225,6 +6305,7 @@ Verknüpfte Diagramme aktualisiert	Linked charts updated
 Verteilung berechnen	Calculate distribution
 Verteilung steht ab {0}: {1}.	Distribution starts at {0}: {1}.
 Welche Spalte soll ich auszählen?	Which column should I count?
+Welche Sprachmodelle die App nutzt, was lokal liegt und wie viel verbraucht wurde.	Which language models the app uses, what is stored locally and how much was used.
 Welcher Bereich? Zum Beispiel A1:B10	Which range? For example A1:B10
 Zusammenfassung steht ab {0}: {1}.	Summary starts at {0}: {1}.
 Ändern sich die Daten, aktualisiert sich das Diagramm im Dokument beim nächsten Öffnen.	When the data changes, the chart in the document updates the next time it is opened.
@@ -6319,6 +6400,7 @@ Keine Gesichter gefunden.	No faces found.
 Gesichter finden	Find faces
 Tonhöhe	Pitch
 {0} Halbtöne	{0} semitones
+{0} Handgriffe	{0} steps
 Für echte Anonymität zusätzlich Namen und Orte im Ton prüfen – eine verschobene Stimme lässt sich teilweise zurückrechnen.	For real anonymity also check names and places in the sound – a shifted voice can partly be shifted back.
 Gesicht {0} ({1}–{2} s)	Face {0} ({1}–{2} s)
 Verpixeln	Pixelate
@@ -6403,10 +6485,13 @@ Nochmal	Again
 Alle {0} anzeigen	Show all {0}
 Befehl anheften	Pin command
 Unter diesem Namen steht „{0}“ in Strg+K.	“{0}” appears under this name in Ctrl+K.
+Unter „Eingrenzen“ wählst du Zeitraum, Sprachen, Datenbanken und Zitierstil.	Under “Narrow down” you choose period, languages, databases and citation style.
 Heute erledigt	Done today
 ffmpeg fehlt – das Video lässt sich nicht abspielen.	ffmpeg is missing – the video cannot be played.
 Barrierefreiheit und Hausstil	Accessibility and house style
 Schlüssel prüfen	Check key
+Schlüssel und Anbieter richtest du unter Einstellungen › Modelle ein.	You set up keys and providers under Settings › Models.
+Schlüssel und Passwörter bleiben auf diesem Gerät.	Keys and passwords stay on this device.
 Modell wechseln	Change model
 Neuen Chat beginnen	Start a new chat
 Werkzeuge einschalten	Turn on tools
@@ -6655,6 +6740,7 @@ Für das nächste Training von Kana Befehle. Sieh die Wünsche durch und nimm al
 Gemischt, nur lokal oder nur über den Server; Kana Befehle.	Mixed, local only or server only; Kana Befehle.
 Aus – Namen, Kontaktdaten und Nummern gehen unverändert an den Server.	Off – names, contact details and numbers go to the server unchanged.
 Postfach nur auf diesem Gerät	Mailbox only on this device
+Postfach und Kalender der Uni – lesen, sortieren und mit Kana beantworten.	The university's mailbox and calendar – read, sort and answer with Kana.
 Tresor für sensible Forschung	Vault for sensitive research
 Erkennung	Recognition
 Nach Anrede, Titel, Rolle und Grußformel, in Tabellen und häufige Vor- und Nachnamen. Aus: nur feste Muster und die eigene Liste.	After a form of address, title, role and greeting, in tables, and frequent first and last names. Off: only fixed patterns and your own list.
@@ -6696,6 +6782,7 @@ Für {0} fehlt die ONNX Runtime der App (Spracherkennung) – die App sucht nach
 Ein kleines Modell auf diesem Gerät findet passende Stellen auch mit anderen Worten („Hiwi“ findet „studentische Hilfskraft“) – ohne Server, auch in Projekten, deren Daten das Gerät nicht verlassen. In unseren Tests stand die gesuchte Stelle bei 89 von 90 Fragen unter den ersten fünf (nur nach Wörtern: 75 von 90), etwa 40 ms je Abschnitt.	A small model on this device finds matching passages even in other words ("Hiwi" finds "student assistant") – without a server, also in projects whose data stays on the device. In our tests the passage looked for was among the first five for 89 of 90 questions (by words only: 75 of 90), about 40 ms per passage.
 {0} ist nicht geladen.	{0} is not loaded.
 Die Stimme hat für diesen Text nichts erzeugt.	The voice produced nothing for this text.
+Die Suche darunter findet TU Vorlagen nach Namen – ein Klick öffnet die Vorlage.	The search below finds TU templates by name – a click opens the template.
 Bis dahin liest die Stimme des Systems vor.	Until then the system voice reads aloud.
 Gesprochen von Thorsten Müller (Thorsten-Voice, frei als CC0), trainiert mit Piper (MIT); Aussprache nach espeak-ng (GPL-3.0). Liest auch, wenn ein Text das Gerät nicht verlassen darf, und im Sprachmodus mit „Nur lokal“.	Spoken by Thorsten Müller (Thorsten-Voice, free as CC0), trained with Piper (MIT); pronunciation by espeak-ng (GPL-3.0). Also reads when a text must not leave the device, and in voice mode with "Local only".
 Mit „Nur lokal“ bleibt Sprache auf dem Gerät – dafür unter Einstellungen › Transkription ein Erkennungsmodell laden.	With "Local only" speech stays on the device – load a recognition model under Settings › Transcription for this.
@@ -6831,10 +6918,13 @@ Zweck: {0}	Purpose: {0}
 auf diesem Gerät langsamer als {0} Wörter/s – das schnellste passende	slower than {0} words/s on this device – the fastest that fits
 für fast alles: Chat, Zusammenfassen, Umformulieren, Übersetzen	for almost everything: chat, summarizing, rephrasing, translating
 „Kana Edition“ heißt: von uns ausgewählt, als fertige Datei übernommen, auf Geräten gemessen und für Kana eingestellt (Kontextlänge, Vorlage). Die Gewichte sind unverändert. Basismodell, Urheber und Lizenz sind die des Originals; die Urheber haben Kana weder geprüft noch gebilligt.	“Kana Edition” means: chosen by us, taken over as a ready file, measured on devices and set up for Kana (context length, template). The weights are unchanged. Base model, authors and licence are those of the original; the authors have neither checked nor endorsed Kana.
+„Lernspiel bauen lassen“: Thema und Art beschreiben, Kana baut das Spiel.	“Have a learning game built”: describe topic and kind, Kana builds the game.
+„Literaturverzeichnis erstellen“ setzt die gewählten Werke im Zitierstil.	“Create reference list” sets the chosen works in the citation style.
 Ganz lesen auf diesem Gerät	Read it whole on this device
 Das Modell läuft auf diesem Gerät – die Zeiten sind die Vorhersage für dieses Gerät. Nichts verlässt das Gerät.	The model runs on this device – the times are the forecast for this device. Nothing leaves the device.
 Überblick	Overview
 ≈ {0} s	≈ {0} s
+ⓘ an einer Vorlage zeigt Vorschau und Details, bevor du sie verwendest.	ⓘ on a template shows preview and details before you use it.
 ≈ {0} Min.	≈ {0} min
 ≈ {0} Std. {1} Min.	≈ {0} h {1} min
 Abschnitt {0} von {1} · noch {2}	Section {0} of {1} · {2} left
@@ -6850,6 +6940,7 @@ Liest die Anfrage ein … {0} %	Reading the request … {0} %
 {0} Werkzeugschritte – Kana antwortet jetzt mit dem, was sie hat.	{0} tool steps – Kana now answers with what it has.
 Das Gerät ist warm – Kana macht eine Pause zum Abkühlen	The device is warm – Kana pauses to let it cool down
 Das dauert auf diesem Gerät zu lange – Kana hat angehalten. Eine kürzere Frage stellen (z. B. nur ungelesene Mails von heute) oder das Postfach am PC fragen?	This takes too long on this device – Kana has stopped. Ask a shorter question (e.g. only today’s unread mails) or ask the mailbox on the PC?
+Das fertige Transkript lesen, hören, berichtigen und weiterverwenden.	Read, listen to, correct and reuse the finished transcript.
 Das dauert auf diesem Gerät zu lange – Kana hat angehalten. Ein Server-Modell wählen oder eine kürzere Frage stellen?	This takes too long on this device – Kana has stopped. Choose a server model or ask a shorter question?
 Das Gerät wird zu warm – Kana hat angehalten, damit es nicht überhitzt. In ein paar Minuten noch einmal versuchen oder eine kürzere Frage stellen.	The device is getting too warm – Kana has stopped so it does not overheat. Try again in a few minutes or ask a shorter question.
 Kana hat in {0} Werkzeugschritten keine Antwort gefunden. Eine engere Frage stellen oder „weiter“ schreiben.	Kana found no answer in {0} tool steps. Ask a narrower question or write “weiter” (continue).
@@ -6868,6 +6959,7 @@ Alles lokal	Everything local
 Alles lokal einrichten	Set up everything locally
 Alles lokal einrichten – Schritt für Schritt	Set up everything locally – step by step
 Alles lokal, Gemischt oder alles über API	Everything local, mixed or everything via API
+Alles lässt sich später unter Einstellungen ändern.	Everything can be changed later under Settings.
 Alles über API	Everything via API
 Andere Modelle für dieses Gerät	Other models for this device
 Anderen Schlüssel eintragen	Enter another key
@@ -6968,6 +7060,7 @@ Sprechen statt tippen, im Chat und bei Kana	Speak instead of typing, in the chat
 Stimme des Systems; die natürliche Stimme (64 MB) klingt besser.	System voice; the natural voice (64 MB) sounds better.
 Suche nach Bedeutung	Search by meaning
 Vorlesen und Sprachmodus	Reading aloud and voice mode
+Vorlesungen und Interviews schneiden, betiteln, untertiteln und exportieren.	Cut, title, subtitle and export lectures and interviews.
 Web, Literatur, Nextcloud, Updates	Web, literature, Nextcloud, updates
 Websuche, Literatur, Nextcloud und Updates brauchen Internet, aber keinen API-Schlüssel.	Web search, literature, Nextcloud and updates need internet, but no API key.
 Websuche, Quellen, Bibliotheken, Synchronisierung	Web search, sources, libraries, synchronization
@@ -7006,6 +7099,8 @@ nur über API	only via API
 Einrichtung	Setup
 Einstellungen › Wo Kana arbeitet › Einrichtung	Settings › Where Kana works › Setup
 Schritt für Schritt alle Modelle für dieses Gerät laden – ohne API-Schlüssel.	Load all models for this device step by step – without an API key.
+Schritt für Schritt alles einrichten, was Kana zum Arbeiten braucht.	Set up step by step everything Kana needs to work.
+Schritt {0}	Step {0}
 # Server-Terminal (AP-118)
 Ablaufdaten zeigen, Erneuerung erst testen, dann erneuern (Let’s Encrypt/certbot).	Show expiry dates, test the renewal first, then renew (Let’s Encrypt/certbot).
 Achtung: Der Server-Schlüssel hat sich geändert	Warning: the server key has changed
@@ -7040,6 +7135,7 @@ Im Terminal	In the terminal
 Im Terminal ausgeführt – Ausgabe dort.	Run in the terminal – output there.
 Installiert die PHP-Pakete genau nach composer.lock, ohne Entwicklungswerkzeuge.	Installs the PHP packages exactly according to composer.lock, without development tools.
 Jeder Schritt läuft erst nach deinem Klick – einzeln, der Reihe nach.	Each step only runs after your click – one by one, in order.
+Jeder Schritt sagt, wozu er da ist; „Weiter“ geht zum nächsten.	Every step says what it is for; “Next” goes to the next one.
 Jetzt: {0}	Now: {0}
 Kein Modell auf diesem Gerät: Vorschläge kommen vom Server ({0}). Vorher werden Hosts, IP-Adressen, Benutzer, Mail-Adressen und alle Geheimnisse ersetzt.	No model on this device: suggestions come from the server ({0}). Hosts, IP addresses, users, mail addresses and all secrets are replaced first.
 Kein Schlüssel in der Datei.	No key in the file.
@@ -7124,8 +7220,12 @@ Ich richte die App jetzt mit dir ein – in wenigen Minuten, Schritt für Schrit
 Eine Frage je Schritt – meine Empfehlung ist schon ausgewählt.	One question per step – my recommendation is already selected.
 Du kannst jeden Schritt überspringen und alles später unter Einstellungen ändern.	You can skip any step and change everything later under Settings.
 „Später“ unterbricht – du machst dann an derselben Stelle weiter (sag mir einfach „Kana einrichten“).	“Later” pauses – you continue at the same step (just tell me “set up Kana”).
+„Teilen“ am Abspielkopf oder Anfang und Ende markieren und „Herausschneiden“.	“Split” at the playhead, or mark start and end and “Cut out”.
+„Tresor einrichten“ setzt eine PIN; den Wiederherstellungsschlüssel gut aufheben.	“Set up vault” sets a PIN; keep the recovery key in a safe place.
+„Video schneiden“: Videos auswählen oder einfach hierher ziehen.	“Edit a video”: choose videos or simply drag them here.
 Mehrere sind möglich. Danach schlage ich passende Werkzeuge und Vorlagen vor.	You can pick several. I will then suggest fitting tools and templates.
 Hier entscheidest du, wohin deine Texte gehen, wenn ich oder ein Chat antworte.	Here you decide where your texts go when I or a chat answer.
+Hier fragst du ein Sprachmodell – mit Dateien, Quellen und Modi für besondere Aufgaben.	Here you ask a language model – with files, sources and modes for special tasks.
 Uni-Server der TU Dresden (empfohlen)	TU Dresden university server (recommended)
 Schnell und stark. Deine Daten bleiben an der TU Dresden (ScaDS.AI). Du brauchst dafür einen kostenlosen Schlüssel – ich zeige dir im nächsten Schritt, wie.	Fast and capable. Your data stays at TU Dresden (ScaDS.AI). You need a free key for it – I will show you how in the next step.
 Nur sinnvoll für sehr sensible Daten oder wenn Kana ganz ohne Server arbeiten soll. Langsamer und schlichter als der Uni-Server, braucht einen starken Rechner und mehrere GB Speicher für die Modelle.	Only worthwhile for very sensitive data or if Kana should work entirely without a server. Slower and simpler than the university server, needs a powerful computer and several GB of storage for the models.
@@ -7252,6 +7352,9 @@ Ersatz: {0}	Replacement: {0}
 Kein Ersatz installiert	No replacement installed
 Die Schriften des TU-Designs (Noto Sans) gibt es kostenlos – für ein genaues Ergebnis installieren.	The fonts of the TU design (Noto Sans) are free – install them for an exact result.
 „Einbetten“ legt die installierten Schriften in die Word-Datei, damit sie auf anderen Rechnern gleich aussieht (die Datei wird größer). Schriften, deren Lizenz das verbietet, bleiben draußen.	“Embed” puts the installed fonts into the Word file so it looks the same on other computers (the file gets larger). Fonts whose licence forbids it are left out.
+„Erzeugen“ – die Bilder landen auch in Dateien.	“Generate” – the pictures also end up in Files.
+„Exportieren …“ gibt Word, Text oder Untertitel aus; „Im Chat verwenden“ fasst zusammen.	“Export …” outputs Word, text or subtitles; “Use in the chat” summarizes.
+„Exportieren“ gibt PNG, PDF oder SVG aus.	“Export” outputs PNG, PDF or SVG.
 Ersatz übernehmen	Apply replacement
 Nichts eingebettet: {0}	Nothing embedded: {0}
 nur Standardschriften	only standard fonts
@@ -7338,6 +7441,7 @@ Handzettel aus Folien	Handout from slides
 Doppelseitig mit Bundsteg	Double-sided with binding margin
 Verschiebt ungerade Seiten nach rechts und gerade nach links, damit beim Lochen oder Binden nichts verloren geht.	Moves odd pages right and even pages left so nothing is lost when punching or binding.
 Beschnitt und Schnittmarken	Bleed and crop marks
+Beschreibe das Bild in eigenen Worten.	Describe the picture in your own words.
 Für die Druckerei: 3 mm Beschnittzugabe rundum und Schnittmarken in den Ecken.	For the print shop: 3 mm bleed all round and crop marks in the corners.
 Kein passender Ersatz installiert – die Datei wird mit einer Standardschrift gezeigt.	No fitting replacement installed – the file is shown with a default font.
 Gleiche Zeichenbreiten – Umbrüche und Seitenzahl bleiben.	Same character widths – line breaks and page count stay.
@@ -7489,6 +7593,7 @@ Erste Schritte	First steps
 Die Schritte zum fertigen Video – Schneiden, Titel und Untertitel, Musik, Exportieren – mit Knöpfen, die sie ausführen.	The steps to a finished video – cutting, titles and subtitles, music, export – with buttons that do them.
 Am Abspielkopf teilen, Anfang und Ende eines Stücks markieren und herausschneiden, Anfang oder Ende eines Clips kürzen.	Split at the playhead, mark the start and end of a piece and cut it out, trim the start or end of a clip.
 Hilfe im Videoeditor	Help in the video editor
+Hilfe zu dieser Ansicht (F1)	Help for this view (F1)
 Erste Schritte, Tour, Tastenkürzel und Kana fragen.	First steps, tour, keyboard shortcuts and asking Kana.
 1 Clip	1 clip
  (Strg+L)	 (Ctrl+L)
@@ -7521,18 +7626,21 @@ Strg+X	Ctrl+X
 Strg+C	Ctrl+C
 Strg+V	Ctrl+V
 Die Zwischenablage ist leer.	The clipboard is empty.
+Die bessere Antwort übernimmst du als Chat.	You keep the better answer as a chat.
 Nur Text einfügen	Paste text only
 Strg+Umschalt+V	Ctrl+Shift+V
 Link öffnen	Open link
 Link entfernen	Remove link
 Mit Kana überarbeiten …	Revise with Kana …
 Strg+J	Ctrl+J
+Strg+J: Kana schreibt an der Cursorstelle. F6 springt aus dem Text in die Formatleiste.	Ctrl+J: Kana writes at the cursor. F6 jumps from the text to the formatting bar.
 Strg+A	Ctrl+A
 # Autokorrektur (AP-125)
 Autokorrektur …	AutoCorrect …
 Autokorrektur	AutoCorrect
 Beim Tippen in Dokumenten. Strg+Z direkt danach nimmt eine Korrektur zurück.	While typing in documents. Ctrl+Z right after it takes a correction back.
 „Anführungszeichen“ und Apostroph ’	“Smart quotes” and apostrophe ’
+„Aufnehmen“ nimmt direkt mit dem Mikrofon auf.	“Record” records directly with the microphone.
 -- wird –, ... wird …	-- becomes –, ... becomes …
 (c) wird ©, (r) wird ®, -> wird →	(c) becomes ©, (r) becomes ®, -> becomes →
 Satzanfang groß	Capitalise first letter of sentences
@@ -7694,6 +7802,7 @@ Der Thesaurus ließ sich nicht laden: {0}	The thesaurus could not be loaded: {0}
 Diagramm aus Tabelle	Chart from table
 Diagramm aus Tabelle …	Chart from table …
 Die Form steht als Zeichnung im Dokument; ✎ öffnet sie im Diagramm-Editor.	The shape is a drawing in the document; ✎ opens it in the diagram editor.
+Die Formatleiste zeigt, was ins Fenster passt; der Rest liegt unter „⋯“.	The formatting bar shows what fits into the window; the rest is under “⋯”.
 Drei	Three
 E-Mail (freiwillig)	E-mail (optional)
 ENTWURF	DRAFT
@@ -7732,6 +7841,7 @@ Keine Synonyme gefunden.	No synonyms found.
 Keine Unterschiede im Text.	No differences in the text.
 Linien	Lines
 Links (cm)	Left (cm)
+Links Vorlagen, Text, Formen und Bilder; ein Klick oder Ziehen legt sie auf die Fläche.	On the left templates, text, shapes and pictures; a click or dragging puts them on the canvas.
 Listen-Optionen	List options
 Listen-Optionen …	List options …
 Markiere zuerst den Text, der zum Baustein werden soll.	First select the text that is to become the building block.

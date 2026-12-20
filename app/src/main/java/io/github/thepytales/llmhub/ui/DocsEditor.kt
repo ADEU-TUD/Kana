@@ -1157,6 +1157,7 @@ private fun FlowDocHeader(
             }
             menus?.invoke()
         }
+        ViewHelpButton(view = "doc")
         IconButton(onClick = onComments) {
             BadgedBox(badge = { if (doc.openComments > 0) Badge { Text("${doc.openComments}") } }) {
                 Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = tr("Kommentare"))

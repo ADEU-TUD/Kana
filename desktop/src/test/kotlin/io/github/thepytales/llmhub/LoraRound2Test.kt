@@ -336,9 +336,9 @@ class LoraRound2Test {
         assertEquals("files", LoraTours.find("Tour durch Dateien", "chat")?.id)
         withContainer { c ->
             val reply = LoraAgent(c).localTour("Zeig mir, wie das geht", android = false)
-            // On the chat there is no tour: Kana names the tools that have one.
+            // On the chat there is no tour: Kana offers the help of the view (APD-19) or names the tools that have one.
             assertNotNull(reply)
-            assertTrue(reply.steps.isEmpty() || reply.steps.single() is LoraStep.Tour)
+            assertTrue(reply.steps.isEmpty() || reply.steps.single() is LoraStep.Tour || reply.steps.single() is LoraStep.Help)
             LoraTours.markSeen(c, "pdf")
             assertTrue("pdf" in LoraTours.seen(c))
             LoraTours.onRoute(c, "pdf", android = false)

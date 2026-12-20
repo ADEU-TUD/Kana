@@ -379,6 +379,7 @@ internal fun runLoraStep(step: LoraStep, go: (String) -> Unit): Boolean = when (
         true
     }
     is LoraStep.Tour -> LoraTours.byId(step.tourId)?.let { LoraTours.start(it, go); true } ?: false
+    is LoraStep.Help -> ViewHelp.show(step.route)
     else -> false
 }
 
@@ -896,6 +897,7 @@ private fun ReplyBlock(c: AppContainer, turn: LoraTurn, reply: LoraReply, onAnsw
                     if (step.dropped.isNotEmpty()) HintText(tr("Weggelassen, weil es das hier nicht gibt: {0}", step.dropped.joinToString()))
                 }
                 is LoraStep.Tour -> TourCard(turn, i, step, go)
+                is LoraStep.Help -> HelpCard(turn, i, step)
                 is LoraStep.MailSort -> MailSortCard(c, step.runId)
                 is LoraStep.Choose -> ChoiceButtons(step, chosen = state, enabled = !LoraHelper.busy) { label ->
                     turn.state[i] = label ?: "other"

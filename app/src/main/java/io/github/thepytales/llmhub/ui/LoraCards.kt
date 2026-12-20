@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Check
@@ -81,6 +82,15 @@ internal fun TourCard(turn: LoraTurn, i: Int, step: LoraStep.Tour, go: (String) 
     ResultCard(icon = Icons.Outlined.Explore, title = tr("Tour: {0}", tr(tour.title)), subtitle = tr("{0} Schritte", tour.steps.size)) {
         if (turn.state[i] == "done") DoneRow(tr("Läuft – unten im Fenster geht es weiter"))
         else FilledTonalButton(onClick = { LoraTours.start(tour, go); turn.state[i] = "done"; if (!LoraLayout.docked) LoraHelper.close() }) { Text(tr("Tour starten")) }
+    }
+}
+
+/** The help of a view (APD-19) as a card under Kana's answer: „Hilfe öffnen“. */
+@Composable
+internal fun HelpCard(turn: LoraTurn, i: Int, step: LoraStep.Help) {
+    val page = ViewHelp.forRoute(step.route) ?: return
+    ResultCard(icon = Icons.AutoMirrored.Outlined.HelpOutline, title = tr("Hilfe: {0}", tr(page.title)), subtitle = tr("{0} Handgriffe", page.steps.size)) {
+        FilledTonalButton(onClick = { ViewHelp.show(step.route); turn.state[i] = "done" }) { Text(tr("Hilfe öffnen")) }
     }
 }
 
