@@ -146,6 +146,7 @@ An mehrere senden	Send to several
 Anderen Schlüssel	Another key
 Anhören	Listen
 Anonymisierung im Video „{0}“: {1} Gesicht(er) vor dem Export verpixelt.	Anonymisation in the video “{0}”: {1} face(s) pixelated before the export.
+Anordnen	Arrange
 Auf den Server legen …	Put it on the server …
 Auf diesem Gerät ist noch kein Sprachmodell installiert (Einstellungen › Modelle auf diesem Gerät). Bis dahin laufen freie Anfragen über den Server bzw. gar nicht („Nur lokal“).	No language model is installed on this device yet (Settings › Models on this device). Until then free requests run on the server, or not at all (“Local only”).
 Auf diesem PC ist kein Sprachmodell installiert, und mit {0} GB Arbeitsspeicher wäre ein brauchbares Modell für Shell-Befehle zu langsam. Der TU-Server ist hier die bessere Wahl.	No language model is installed on this PC, and with {0} GB of memory a usable model for shell commands would be too slow. The TU server is the better choice here.
@@ -2256,6 +2257,8 @@ Folien im TUD-Design – aus Ihren Stichpunkten oder angehängten Dokumenten	Sli
 Folien mit KI erstellen …	Create slides with AI …
 Folien wie vorher.	Slides as before.
 Folien {0}	Slides {0}
+Folienleiste anzeigen	Show slide strip
+Folienleiste ausblenden	Hide slide strip
 Folientitel	Slide title
 Folienübersicht	Slide overview
 Form	Shape
@@ -3517,6 +3520,7 @@ Kana vergisst alle {0} Vorlieben. Die übrigen Einträge unter Einstellungen ›
 Kana winkt	Kana waves
 Kana wurde auf Version {0} aktualisiert.	Kana has been updated to version {0}.
 Kana wurde auf „{0}“ geöffnet – hier beendet, damit nichts überschrieben wird.	Kana was opened on “{0}” – closed here so that nothing is overwritten.
+Kana zeichnen lassen	Let Kana draw
 Kana zeichnet: Ablauf oder Thema beschreiben, z. B. „Antrag stellen, prüfen, bei Fehlern zurück, sonst genehmigen“	Kana draws: describe a process or topic, e.g. “submit the application, check it, back if incomplete, otherwise approve”
 Kana zeigt es	Kana shows it
 Kana {0} ist da (installiert: {1}).	Kana {0} is here (installed: {1}).
@@ -3847,6 +3851,7 @@ Neue Massenkontrolle	New bulk grading
 Neue PIN (4–12 Ziffern)	New PIN (4–12 digits)
 Neue PIN gesetzt – der Tresor ist offen.	New PIN set – the vault is open.
 Neue Regel	New rule
+Neue Seite	New page
 Neue Umgebung	New environment
 Neue Version verfügbar	New version available
 Neue Versionen meldet die App beim Start. Einstellungen › Updates sucht auf Knopfdruck.	The app reports new versions at start. Settings › Updates checks at the press of a button.
@@ -4550,6 +4555,10 @@ Seite entfernen	Remove page
 Seite entfernt	Page removed
 Seite flach hinlegen, von oben fotografieren – Kana findet die Kanten. Über den Sync landet das PDF auch auf dem PC.	Lay the page flat and photograph it from above – Kana finds the edges. Through the sync the PDF also lands on the PC.
 Seite fotografieren oder einscannen	Photograph or scan a page
+Seite löschen	Delete page
+Seite nach hinten	Move page back
+Seite nach vorn	Move page forward
+Seite verdoppeln	Duplicate page
 Seite von oben fotografieren oder am PC mit dem Scanner einlesen; die Kanten findet die App.	Photograph the page from above or scan it on the PC; the app finds the edges.
 Seite {0}	Page {0}
 Seite {n} von {N}	Page {n} of {N}
@@ -5286,6 +5295,7 @@ vor {0} Min.	{0} min. ago
 vor {0} Tagen	{0} days ago
 vorbei	past
 Voreinstellungen	Presets
+Vorführen	Present
 Vorführen ab dieser Folie (Umschalt+F5)	Present from this slide (Shift+F5)
 Vorgegeben durch update-quelle.txt im App-Ordner	Set by update-quelle.txt in the app folder
 Vorhandenen Kana-Ordner wählen	Choose an existing Kana folder

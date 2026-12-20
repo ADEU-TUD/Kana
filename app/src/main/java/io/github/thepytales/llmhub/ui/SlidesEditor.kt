@@ -61,6 +61,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.material.icons.outlined.ViewSidebar
 import androidx.compose.material.icons.outlined.SpeakerNotes
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.animation.togetherWith
@@ -276,47 +277,58 @@ fun SlidesBody(
             }
         },
     ) {
-        // Toolbar.
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            leading()
-            var add by remember { mutableStateOf(false) }
-            Box {
-                ToolLabel(tr("+ Neue Folie ▾")) { add = true }
-                DropdownMenu(expanded = add, onDismissRequest = { add = false }) {
-                    // Layouts als Galerie (AP-127 d): each one as a small slide, like PowerPoint's „Neue Folie“.
-                    LayoutGallery(frame) { l -> add = false; addSlide(l) }
-                }
-            }
-            VerticalDivider(Modifier.height(24.dp).padding(horizontal = 2.dp))
-            ToolIcon(Icons.Outlined.ContentCopy, tr("Folie duplizieren (Strg+D)")) { duplicate() }
-            ToolIcon(Icons.Outlined.ArrowUpward, tr("Nach vorn (Strg+Umschalt+↑)"), enabled = sel > 1) { move(-1) }
-            ToolIcon(Icons.Outlined.ArrowDownward, tr("Nach hinten (Strg+Umschalt+↓)"), enabled = sel in 1 until slides.lastIndex) { move(1) }
-            ToolIcon(Icons.Outlined.Delete, tr("Folie löschen"), enabled = slides.size > 1) { delete() }
-            VerticalDivider(Modifier.height(24.dp).padding(horizontal = 2.dp))
-            var aiMenu by remember { mutableStateOf(false) }
-            Box {
-                ToolIcon(Icons.Outlined.AutoAwesome, tr("KI für diese Folie")) { aiMenu = true }
-                DropdownMenu(expanded = aiMenu, onDismissRequest = { aiMenu = false }, commands = tr("KI für diese Folie")) {
-                    SLIDE_AI.forEach { (label, instruction) ->
-                        DropdownMenuItem(text = { Text(label) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp)) }, onClick = {
-                            aiMenu = false
-                            inlineAi.start("s$sel", doc, SlideDeck.markdown(listOf(SlideDeck.Slide(), slides[sel])).substringAfter("---").trim(), label, instruction)
-                        })
+        // Toolbar (APD-16): one row of groups like Dokument and Gestalten; what does not fit opens from „⋯“.
+        val panels = remember { EditorPanels.of(c) }
+        var add by remember { mutableStateOf(false) }
+        var aiMenu by remember { mutableStateOf(false) }
+        OverflowBar(
+            listOf(
+                {
+                    if (!narrow) ToolIcon(Icons.Outlined.ViewSidebar, if (panels.slideStrip) tr("Folienleiste ausblenden") else tr("Folienleiste anzeigen"), active = panels.slideStrip) { panels.setSlideStrip(!panels.slideStrip) }
+                    leading()
+                },
+                {
+                    Box {
+                        ToolLabel(tr("+ Neue Folie ▾")) { add = true }
+                        DropdownMenu(expanded = add, onDismissRequest = { add = false }) {
+                            // Layouts als Galerie (AP-127 d): each one as a small slide, like PowerPoint's „Neue Folie“.
+                            LayoutGallery(frame) { l -> add = false; addSlide(l) }
+                        }
                     }
-                    DropdownMenuItem(text = { Text(tr("Folie schöner machen …")) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp)) }, onClick = { aiMenu = false; suggest = sel })
-                    HorizontalDivider()
-                    Text(tr("Ganze Präsentation"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-                    DropdownMenuItem(text = { Text(tr("Sprechernotizen für alle Folien")) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp)) }, onClick = { aiMenu = false; askDeck(tr("Sprechernotizen"), NOTES_ALL_SLIDES) })
-                    DropdownMenuItem(text = { Text(tr("Stil vereinheitlichen")) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp)) }, onClick = { aiMenu = false; askDeck(tr("Stil vereinheitlichen"), STYLE_SLIDES) })
-                    DropdownMenuItem(text = { Text(tr("Volle Folien teilen (ohne KI)")) }, onClick = { aiMenu = false; splitFull() })
-                }
-            }
-            ToolIcon(Icons.Outlined.Image, tr("Bild einfügen"), enabled = !writing) { pickImage() }
-            ToolIcon(Icons.Outlined.SpeakerNotes, tr("Kommentieren")) { onComment(slides[sel].title) }
-            ToolIcon(Icons.Outlined.GridView, tr("Folienübersicht"), active = sorter) { sorter = !sorter }
-            ToolIcon(Icons.Outlined.Slideshow, tr("Vorführen ab dieser Folie (Umschalt+F5)")) { presenting = sel }
-            ToolLabel(tr("Handout (PDF)")) { handout = true }
-        }
+                    ToolIcon(Icons.Outlined.ContentCopy, tr("Folie duplizieren (Strg+D)")) { duplicate() }
+                    ToolIcon(Icons.Outlined.ArrowUpward, tr("Nach vorn (Strg+Umschalt+↑)"), enabled = sel > 1) { move(-1) }
+                    ToolIcon(Icons.Outlined.ArrowDownward, tr("Nach hinten (Strg+Umschalt+↓)"), enabled = sel in 1 until slides.lastIndex) { move(1) }
+                    ToolIcon(Icons.Outlined.Delete, tr("Folie löschen"), enabled = slides.size > 1) { delete() }
+                },
+                {
+                    ToolIcon(Icons.Outlined.Image, tr("Bild einfügen"), enabled = !writing) { pickImage() }
+                    ToolIcon(Icons.Outlined.SpeakerNotes, tr("Kommentieren")) { onComment(slides[sel].title) }
+                    Box {
+                        ToolIcon(Icons.Outlined.AutoAwesome, tr("KI für diese Folie")) { aiMenu = true }
+                        DropdownMenu(expanded = aiMenu, onDismissRequest = { aiMenu = false }, commands = tr("KI für diese Folie")) {
+                            SLIDE_AI.forEach { (label, instruction) ->
+                                DropdownMenuItem(text = { Text(label) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp)) }, onClick = {
+                                    aiMenu = false
+                                    inlineAi.start("s$sel", doc, SlideDeck.markdown(listOf(SlideDeck.Slide(), slides[sel])).substringAfter("---").trim(), label, instruction)
+                                })
+                            }
+                            DropdownMenuItem(text = { Text(tr("Folie schöner machen …")) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp)) }, onClick = { aiMenu = false; suggest = sel })
+                            HorizontalDivider()
+                            Text(tr("Ganze Präsentation"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                            DropdownMenuItem(text = { Text(tr("Sprechernotizen für alle Folien")) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp)) }, onClick = { aiMenu = false; askDeck(tr("Sprechernotizen"), NOTES_ALL_SLIDES) })
+                            DropdownMenuItem(text = { Text(tr("Stil vereinheitlichen")) }, leadingIcon = { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp)) }, onClick = { aiMenu = false; askDeck(tr("Stil vereinheitlichen"), STYLE_SLIDES) })
+                            DropdownMenuItem(text = { Text(tr("Volle Folien teilen (ohne KI)")) }, onClick = { aiMenu = false; splitFull() })
+                        }
+                    }
+                },
+                {
+                    ToolIcon(Icons.Outlined.GridView, tr("Folienübersicht"), active = sorter) { sorter = !sorter }
+                    ToolButton(Icons.Outlined.Slideshow, tr("Vorführen"), onClick = { presenting = sel })
+                    ToolLabel(tr("Handout (PDF)")) { handout = true }
+                },
+            ),
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
+        )
         HorizontalDivider()
         when {
             sorter -> Sorter(slides, sel, frame, onPick = { selected = it; sorter = false })
@@ -327,7 +339,7 @@ fun SlidesBody(
                 SlideWork(c, doc, slides, sel, frame, writing, inlineAi, ::update, Modifier.weight(1f))
             }
             else -> Row(Modifier.weight(1f)) {
-                LazyColumn(Modifier.width(190.dp).fillMaxHeight(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (panels.slideStrip) LazyColumn(Modifier.width(176.dp).fillMaxHeight(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Folienleiste wie PowerPoint (AP-127 d): ziehen zum Verschieben, Rechtsklick für die Folie.
                     itemsIndexed(slides, key = { i, _ -> i }) { i, s ->
                         StripThumb(
@@ -360,7 +372,7 @@ fun SlidesBody(
                         ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Add, contentDescription = tr("Folie hinzufügen (Strg+M)")) } }
                     }
                 }
-                VerticalDivider()
+                if (panels.slideStrip) VerticalDivider()
                 SlideWork(c, doc, slides, sel, frame, writing, inlineAi, ::update, Modifier.weight(1f))
             }
         }

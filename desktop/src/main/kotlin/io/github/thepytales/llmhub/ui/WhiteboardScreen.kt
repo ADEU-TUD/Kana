@@ -20,6 +20,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -159,25 +162,43 @@ fun WhiteboardScreen(c: AppContainer, id: String, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     LaunchedEffect(version) { if (version > 0) { delay(600); withContext(Dispatchers.IO) { current = Whiteboards.save(current) } } }
+    var renaming by remember { mutableStateOf(false) }
+    if (renaming) TextPrompt(tr("Umbenennen"), current.title, onDismiss = { renaming = false }) { t ->
+        renaming = false
+        if (t.isNotBlank()) { current = current.copy(title = t.trim()); version++ }
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val narrow = maxWidth < 700.dp
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { Whiteboards.save(current); onBack() }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = tr("Zurück")) }
-            OutlinedTextField(current.title, { t -> current = current.copy(title = t); version++ }, singleLine = true, modifier = Modifier.width(320.dp))
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = {
-                val doc = DocsHandoff.open(c, current.title, "# ${current.title}\n\n" + Diagrams.block(current.diagram))
-                Notices.info(tr("Dokument „{0}“ mit dem Diagramm angelegt.", doc.title))
-            }) { Text(tr("In ein neues Dokument")) }
-            Diagrams.toMermaid(current.diagram)?.let { m -> TextButton(onClick = { clipboard.setText(AnnotatedString(m)); Notices.info(tr("Mermaid-Text kopiert.")) }) { Text(tr("Mermaid kopieren")) } }
-            TextButton(onClick = {
-                scope.launch {
-                    val f = withContext(Dispatchers.IO) { DesktopActions.pickSaveFile(tr("Als Bild speichern"), current.title.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "Diagramm" } + ".png", "png") } ?: return@launch
-                    withContext(Dispatchers.IO) { f.writeBytes(DiagramRaster.png(current.diagram)) }
-                    Notices.show(Notices.Notice(tr("Gespeichert:") + " " + f.name, action = tr("Öffnen"), onAction = { DesktopActions.open(f) }))
+        // The same head as Dokument, Folien and Gestalten (APD-16): title to rename, „?“, Exportieren with its formats.
+        EditorHeader(
+            title = current.title, onBack = { Whiteboards.save(current); onBack() }, onRename = { renaming = true },
+            status = tr("Gespeichert"), narrow = narrow, icon = Icons.Outlined.AccountTree, help = "whiteboard",
+            exportMenu = { close ->
+                DropdownMenuItem(text = { Text(tr("In ein neues Dokument")) }, leadingIcon = { Icon(Icons.Outlined.Description, null) }, onClick = {
+                    close()
+                    val doc = DocsHandoff.open(c, current.title, "# ${current.title}\n\n" + Diagrams.block(current.diagram))
+                    Notices.info(tr("Dokument „{0}“ mit dem Diagramm angelegt.", doc.title))
+                })
+                DropdownMenuItem(text = { Text(tr("Als PNG")) }, leadingIcon = { Icon(Icons.Outlined.Image, null) }, onClick = {
+                    close()
+                    scope.launch {
+                        val f = withContext(Dispatchers.IO) { DesktopActions.pickSaveFile(tr("Als Bild speichern"), current.title.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "Diagramm" } + ".png", "png") } ?: return@launch
+                        withContext(Dispatchers.IO) { f.writeBytes(DiagramRaster.png(current.diagram)) }
+                        Notices.show(Notices.Notice(tr("Gespeichert:") + " " + f.name, action = tr("Öffnen"), onAction = { DesktopActions.open(f) }))
+                    }
+                })
+                Diagrams.toMermaid(current.diagram)?.let { m ->
+                    DropdownMenuItem(text = { Text(tr("Mermaid kopieren")) }, leadingIcon = { Icon(Icons.Outlined.ContentCopy, null) }, onClick = {
+                        close()
+                        clipboard.setText(AnnotatedString(m))
+                        Notices.info(tr("Mermaid-Text kopiert."))
+                    })
                 }
-            }) { Text(tr("Als PNG")) }
-        }
+            },
+        )
         HorizontalDivider()
         DiagramEditor(board.diagram, Modifier.weight(1f).fillMaxWidth()) { d -> current = current.copy(diagram = d); version++ }
+    }
     }
 }

@@ -555,6 +555,24 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
     oder der Systemeinstellung „Animationen reduzieren“ pulsiert nichts mehr (auch nicht „Denkt nach“, die Schreibmarke
     oder der Leuchtrahmen), und das Logo spielt beim Start keine Animation.
   Tests `ViewHelpTest`, `RunningWorkTest`, `StatesTest`, `EditorFocusTest`, `DocEditorChromeTest`, `MotionTest`.
+- **Folien, Gestalten und Whiteboard im selben Rahmen wie ein Dokument** (Design-Arbeitsplan APD-16): Alle vier Editoren
+  haben denselben Kopf – Zurück, Symbol, Titel (Klick: umbenennen) mit „Gespeichert …“ daneben, **„?“** und rechts
+  **Exportieren** als einziger Hauptknopf (`EditorHeader` in `ui/EditorChrome.kt`). Darunter steht **eine**
+  Werkzeugleiste mit Gruppen, vorn *Rückgängig*; was im schmalen Fenster nicht passt, öffnet **„⋯“** am Ende statt
+  umzubrechen.
+  - **Gestalten**: Die Werkzeugspalte links ist zur Leiste über der Fläche geworden (*Text*, *Formen*, *Bild* mit Wort,
+    der Rest als Symbol, Zoom am Ende); die Seitenleiste unten ist eine schmale Zeile mit Symbolen. Die Fläche ist bei
+    1366 × 768 rund 180 dp breiter; das Eigenschaftenfeld zeigt ohne Auswahl die Seite, sonst nur das Gewählte.
+  - **Whiteboard**: Statt drei Leistenzeilen eine – *Art* (Flussdiagramm, Mindmap …) als Menü, die Werkzeuge,
+    *Anordnen ▾*, Zoom, Mermaid-Text, beim Gewählten *Form ▾*, *Text ändern*, *Löschen*. Das Kana-Feld öffnet ✨ *Kana
+    zeichnen lassen* (bei einem leeren Diagramm gleich offen); die Fläche reicht fast über die ganze Höhe.
+  - **Folien**: Kopf wie im Dokument, *Vorführen* mit Wort, die **Folienleiste lässt sich ausblenden** (Symbol vorn in
+    der Leiste) – die App merkt sich das wie die Gliederung.
+  Tests `EditorFrameTest`, `FrameLookTest` (Bilder in `desktop/build/apd16`).
+
+  | Gestalten vorher | Gestalten nachher | Whiteboard vorher | Whiteboard nachher | Folien nachher |
+  | --- | --- | --- | --- | --- |
+  | ![Gestalten vorher](docs/bilder/apd16-gestalten-vorher.png) | ![Gestalten nachher](docs/bilder/apd16-gestalten-nachher.png) | ![Whiteboard vorher](docs/bilder/apd16-whiteboard-vorher.png) | ![Whiteboard nachher](docs/bilder/apd16-whiteboard-nachher.png) | ![Folien nachher](docs/bilder/apd16-folien-nachher.png) |
 - **Schneller finden und arbeiten** (AP-135, Analyse Q-01 bis Q-03 und Q-12): **Strg+K findet die Befehle des offenen
   Werkzeugs** – jeden Eintrag der Menüs und Leisten in Dokument, Tabelle, Präsentation, Gestalten, Video, PDF und Transkript,
   auch unter Wörtern, die im Menü nicht stehen („Seitenränder“ findet *Datei › Seite einrichten …*, „Spalte einfügen“

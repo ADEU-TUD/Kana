@@ -1,6 +1,6 @@
 # Design-Arbeitsplan Kana (bis 1.0.77 „Lora“, APD)
 
-Stand: 20.12.2026 (**APD-15**, **APD-18**, **APD-19**, **APD-20**, **APD-23** und **APD-24** erledigt, 1.0.86) · 19.12.2026 (**APD-25** und **APD-26** erledigt, Kernaufgaben neu gemessen: 25 von 25 Wegen am Ziel und im Ziel) · 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
+Stand: 20.12.2026 (**APD-16** erledigt: Folien, Gestalten, Whiteboard im selben Rahmen) · 20.12.2026 (**APD-15**, **APD-18**, **APD-19**, **APD-20**, **APD-23** und **APD-24** erledigt, 1.0.86) · 19.12.2026 (**APD-25** und **APD-26** erledigt, Kernaufgaben neu gemessen: 25 von 25 Wegen am Ziel und im Ziel) · 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
 APD-17 Videoeditor; Wunsch des Hauptnutzers, nur die Editoren; die Funktionen dazu stehen im allgemeinen Arbeitsplan als
 AP-125 bis AP-130) · 13.11.2026 (APD-01 Review durchgeführt; die Pakete APD-02 bis APD-14 daraus wurden verworfen, ihre
 Nummern bleiben unbenutzt) · Lebendes Dokument: Status hier pflegen,
@@ -86,7 +86,7 @@ Gilt als Abnahme jedes Pakets. Je Bildschirm:
 | Abschnitt | Pakete |
 | --- | --- |
 | **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ☑** · **APD-20 Bewegung aus einem Guss ☑** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☑** · **APD-25 Strg+K und Kana finden alles ☑** · **APD-26 Platz bei 1366 × 768 ☑** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☑** · **APD-23 Eine Stelle für laufende Arbeiten ☑** · **APD-24 Leere Zustände und Fehler einheitlich ☑** |
-| **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ☑** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☐** · **APD-17b Videoeditor übersichtlich ☐** |
+| **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ☑** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☑** · **APD-17b Videoeditor übersichtlich ☐** |
 | **Später** (14.11.2026, Werkzeug-Analyse) | APD-18 und APD-19 seit 17.12.2026 unter *Jetzt* |
 | **Erledigt** | APD-01 Umfassendes UI-Review (13.11.2026; Pakete daraus verworfen) · Grundlage: AP-123 *Bedienelemente aus einem Guss* (allgemeiner Arbeitsplan, 1.0.71) |
 
@@ -367,7 +367,7 @@ verschieben, wenn APD-16 sie braucht; Gliederung per Symbol wieder öffnen und Z
 *Gliederung anzeigen* wieder auf; der Zustand bleibt über Dokumente und Neustarts (`EditorPanels`). Test
 `DocEditorChromeTest.outlineFoldsAndStaysAsLeft`.
 
-### APD-16 ☐ Folien, Gestalten, Whiteboard im selben Rahmen · M (Wunsch Hauptnutzer 14.11.2026, Eigenregie)
+### APD-16 ☑ Folien, Gestalten, Whiteboard im selben Rahmen · M (Wunsch Hauptnutzer 14.11.2026, Eigenregie)
 Derselbe Kopf und dieselbe Leistenlogik wie APD-15 für Folien, Gestalten und Whiteboard.
 - **Gestalten** bricht bei 1366 × 768 nicht mehr (Befund APD-01: „Exportieren“ senkrecht, Seite winzig, Titel als großes
   Feld).
@@ -377,6 +377,18 @@ Derselbe Kopf und dieselbe Leistenlogik wie APD-15 für Folien, Gestalten und Wh
   Bild; Leiste über der Fläche statt zweiter Spalte, wo der Platz knapp ist.
 - **Fläche zuerst**: Folien-/Seitenleiste schmal und einklappbar, Fläche füllt den Rest.
 **Fertig, wenn**: alle drei Editoren bei 1366 × 768 und 150 % ohne Umbruch und Abschneiden; Vorher/Nachher-Bilder.
+☑ *20.12.2026*: Ein Kopf für alle (`EditorHeader` in `ui/EditorChrome.kt`; das Dokument nutzt ihn auch): Zurück,
+Symbol der Art, Titel mit Status in einer Zeile (Klick benennt um), „?“, eigene Knöpfe, *Exportieren* als Hauptknopf (im
+Whiteboard und in Gestalten mit Menü der Formate). Rückgängig steht in der Leiste, nicht mehr im Kopf. Neu `ToolButton`
+(Symbol mit kurzem Wort) für die Hauptwerkzeuge. **Gestalten**: Werkzeugspalte → eine `OverflowBar` über der Fläche,
+Seitenleiste eine Zeile (76 dp) mit Symbolen, Eigenschaften 264 dp unter 1100 dp Breite (zeigten schon vorher ohne
+Auswahl die Seite, sonst das Gewählte); Fläche bei 1366 × 768 rund 180 dp breiter. **Whiteboard**: drei Leistenzeilen →
+eine (*Art ▾* · Werkzeuge · Rückgängig · *Anordnen ▾* · Zoom/Mermaid · beim Gewählten *Form ▾*, *Text ändern*,
+*Löschen* · ✨), Kana-Feld nur über ✨ (leeres Diagramm: offen); Fläche fast die ganze Höhe statt etwa ein Drittel.
+**Folien**: Kopf wie oben, Leiste als `OverflowBar`, Folienleiste 176 dp und ausblendbar, Zustand gemerkt
+(`EditorPanels.slideStrip`). Tests `EditorFrameTest` (Kopf, eine Leiste, Exportieren einzeilig, Folienleiste gemerkt),
+`FrameLookTest` (Bilder in `build/apd16`), Geräteprüfung *APD-16* in `pruefungen.txt`. **Nicht geändert**: die
+TUD-Vorlagen selbst (die TUD-Form des Posters ragt wie vorher über den Seitenrand – Teil der Vorlage).
 
 ### APD-17b ☐ Videoeditor übersichtlich · L (Wunsch Hauptnutzer 14.11.2026, D, nach APD-17a)
 Umbau nach der gewählten Richtung **„A mit B“** (siehe APD-17a): eine übersichtliche Seite (weniger gleichzeitig, klare Gruppen), klarer Einstieg (leeres

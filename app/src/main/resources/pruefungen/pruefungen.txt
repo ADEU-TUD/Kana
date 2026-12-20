@@ -438,3 +438,20 @@ vorher: Ein Profil ohne API-Schlüssel (oder den Schlüssel unter Einstellungen 
   erwartet: Die Fehlerkarte sagt in einem Satz, dass der Schlüssel fehlt; der Hauptknopf heißt *Schlüssel eintragen* und
     führt zu Einstellungen › API-Zugang, daneben *Modelle auf diesem Gerät*. Der Screenreader liest die Karte vor.
   ort: area.chat
+
+== APD-16 Folien, Gestalten, Whiteboard im selben Rahmen
+geräte: windows, macos, linux
+vorher: Laptop mit 1366 × 768 und 150 % Skalierung (oder ein entsprechend kleines Fenster).
+- Gleicher Kopf überall
+  tun: Nacheinander ein Dokument, eine Präsentation, ein Design (Gestalten) und ein Whiteboard öffnen.
+  erwartet: Überall derselbe Kopf: Zurück, Symbol, Titel mit „Gespeichert …“ daneben, „?“ und rechts der Knopf
+    *Exportieren* in einer Zeile. Ein Klick auf den Titel benennt um.
+  ort: area.files
+- Eine Werkzeugleiste
+  tun: Im Design und im Whiteboard die Werkzeuge ansehen und das Fenster schmaler ziehen.
+  erwartet: Alle Werkzeuge stehen in einer Leiste über der Fläche, nichts bricht um; was nicht passt, öffnet „⋯“ am Ende.
+    Rückgängig steht vorn in der Leiste, nicht im Kopf. Das Whiteboard zeigt das Kana-Feld erst nach ✨.
+- Folienleiste ein/aus
+  tun: In einer Präsentation das Symbol vorn in der Leiste klicken, die App schließen und wieder öffnen.
+  erwartet: Die Folienleiste links verschwindet und die Folie wird breiter; nach dem Neustart bleibt sie zu, bis sie
+    wieder eingeschaltet wird.
