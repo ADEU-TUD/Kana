@@ -160,6 +160,11 @@ class VideoFrameTest {
         settle(12)
     }
 
+    /** Waits until the editor has saved (600 ms after a change, then on another thread) and [done] holds. */
+    private fun SkikoComposeUiTest.untilSaved(done: () -> Boolean) {
+        repeat(50) { if (done()) return; Thread.sleep(100); mainClock.advanceTimeBy(300) }
+    }
+
     private fun SkikoComposeUiTest.shot(name: String) = ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(out, "$name.png"))
 
     /** An empty project: the place of the video says „Video hierher ziehen“; Exportieren waits for a clip. */
@@ -188,6 +193,7 @@ class VideoFrameTest {
         shot("leiste-text")
         onAllNodesWithText("Bauchbinde")[0].performClick()
         settle(4)
+        untilSaved { VideoHub.store.get(p.id)!!.overlays.size == 1 }
         assertEquals("bauchbinde", VideoHub.store.get(p.id)!!.overlays.single().style)
         onNodeWithTag("video.rail.titles", useUnmergedTree = true).performClick()
         settle(4)
@@ -212,6 +218,7 @@ class VideoFrameTest {
         val node = onNodeWithTag("video.callout.${o.id}", useUnmergedTree = true)
         node.performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(40f, 0f)); moveBy(androidx.compose.ui.geometry.Offset(60f, -40f)); up() }
         settle(6)
+        untilSaved { VideoHub.store.get(p.id)!!.overlays.single().x > 0.55f }
         val moved = VideoHub.store.get(p.id)!!.overlays.single()
         assertTrue(moved.x > 0.55f, "nach rechts gezogen: ${moved.x}")
         assertTrue(moved.y < 0.45f, "nach oben gezogen: ${moved.y}")
@@ -222,6 +229,7 @@ class VideoFrameTest {
         // One Strg+Z puts it back.
         onRoot().performKeyInput { keyDown(Key.CtrlLeft); pressKey(Key.Z); keyUp(Key.CtrlLeft) }
         settle(6)
+        untilSaved { kotlin.math.abs(VideoHub.store.get(p.id)!!.overlays.single().x - 0.5f) < 0.001f }
         assertEquals(0.5f, VideoHub.store.get(p.id)!!.overlays.single().x, 0.001f)
     }
 
@@ -258,6 +266,7 @@ class VideoFrameTest {
             settle(4)
             onRoot().performKeyInput { pressKey(Key.Two) }
             settle(10)
+            untilSaved { VideoHub.store.get(p.id)!!.clips.size == 2 }
             val now = VideoHub.store.get(p.id)!!
             assertEquals(listOf(a.absolutePath, b.absolutePath), now.clips.map { it.path }, "ab dem Abspielkopf Kamera 2")
             assertEquals(2.5, now.clips[1].inSec, 0.05)

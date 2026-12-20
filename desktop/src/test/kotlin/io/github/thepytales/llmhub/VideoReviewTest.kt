@@ -222,6 +222,11 @@ class VideoReviewTest {
 
     private fun stored(id: String) = VideoHub.store.get(id)!!
 
+    /** Waits until the editor has saved (600 ms after a change, then on another thread) and [done] holds. */
+    private fun SkikoComposeUiTest.untilSaved(done: () -> Boolean) {
+        repeat(50) { if (done()) return; Thread.sleep(100); mainClock.advanceTimeBy(300) }
+    }
+
     /** The node that shows [text] now – found again by its id after its text changed. */
     private fun SkikoComposeUiTest.fixed(text: String): androidx.compose.ui.test.SemanticsNodeInteraction {
         val id = onNodeWithText(text).fetchSemanticsNode().id
@@ -253,6 +258,7 @@ class VideoReviewTest {
         settle(2)
         onAllNodesWithText("Bauchbinde")[0].performClick()
         settle(4)
+        untilSaved { stored(p.id).overlays.size == 1 }
         assertEquals(1, stored(p.id).overlays.size)
         val name = fixed("Vorname Nachname")
         name.performClick()
