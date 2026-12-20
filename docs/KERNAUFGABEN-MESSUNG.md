@@ -9,7 +9,7 @@ kein Vorschau-Dialog, Strg+K und Kana treffen direkt). **25 von 25 Wegen kommen 
 12). Zusammen 71 statt 99 Schritte, 40 statt 56 Klicks, 0 statt 12 Scrollen, 0 statt 5 Schritte ohne Wirkung, 0 statt
 13 Unterbrechungen, Mausweg 8 672 statt 12 690 px. Je Weg: Menü 32 statt 45 Schritte (10 statt 5 im Ziel), Strg+K 17 statt
 25 (7 statt 1, vorher kamen 3 nicht an), Kana 22 statt 29 (8 statt 6). Die Befunde 1–4 der Ausgangslage sind behoben und
-im Test gestrichen; offen bleibt Befund 5 (Fehlerkarte ohne Schlüssel, APD-24).
+im Test gestrichen; Befund 5 (Fehlerkarte ohne Schlüssel) ist mit APD-24 behoben (20.12.2026: Hauptknopf *Schlüssel eintragen*, daneben *Modelle auf diesem Gerät*).
 
 **Vorher/Nachher**
 

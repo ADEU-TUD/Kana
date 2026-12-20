@@ -95,6 +95,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -724,6 +725,18 @@ class FlowState(markdown: String) {
         show(t, r)
     }
 
+    /**
+     * The Formatleiste as one stop for the keyboard (APD-18): F6 or Alt+F10 in the text jumps there – Tab in the text
+     * indents, like in Word, so the text would otherwise be a trap –, Esc in the bar goes back to the cursor.
+     */
+    val barFocus = FocusRequester()
+
+    /** Back into the text, where the cursor was (Esc in the Formatleiste). */
+    fun focusText() {
+        val t = active ?: segs.firstOrNull { it is FlowSeg.Text } as? FlowSeg.Text ?: return
+        runCatching { t.focus.requestFocus() }
+    }
+
     /** Marks [r] in [t] and scrolls there. */
     fun show(t: FlowSeg.Text, r: IntRange) {
         active = t
@@ -1204,8 +1217,10 @@ fun FlowEditor(
     }
     var view by remember { mutableStateOf(FlowView.PAGES) }
     var zoom by remember { mutableStateOf(1f) }
-    // Gliederung on the left (AP-46) and the Lineal (AP-44), like in Docs: on on wide screens.
-    var outline by remember { mutableStateOf(!narrow) }
+    // Gliederung on the left (AP-46) and the Lineal (AP-44), like in Docs: on on wide screens. Whether the Gliederung
+    // is open stays as the user left it, in every document and after a restart (APD-15).
+    val panels = remember { EditorPanels.of(c) }
+    val outline = panels.outline && !narrow
     var ruler by remember { mutableStateOf(true) }
     val defaults = c.settings.current.docStyleLines
     val raws = remember(state.version) { state.rawMarkdown() }
@@ -1322,7 +1337,7 @@ fun FlowEditor(
             FlowMenus(
                 c, docNow, state, view, onView = { view = it }, zoom = zoom, onZoom = { zoom = it }, host = host, onWrite = { askWrite = true }, onRevise = { askRevise = true },
                 onLink = { state.active?.selection?.takeIf { !it.collapsed }?.let { linkFor = it.min until it.max } },
-                outline = outline, onOutline = { outline = !outline }, ruler = ruler, onRuler = { ruler = !ruler }, onFind = ::openFind,
+                outline = outline, onOutline = { panels.setOutline(!outline) }, ruler = ruler, onRuler = { ruler = !ruler }, onFind = ::openFind,
                 compact = chromeInHost,
             )
         }
@@ -1370,7 +1385,7 @@ fun FlowEditor(
         if (trackBase != null) TrackBar(state, onBase = onTrackBase, onStop = { host.onTrack?.invoke() })
         Row(Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             if (outline && !narrow && !state.focusMode) {
-                FlowOutline(state, onJump = { state.jumpToHeading(it) }, onClose = { outline = false }, modifier = Modifier.width(if (chromeInHost) 208.dp else 240.dp))
+                FlowOutline(state, onJump = { state.jumpToHeading(it) }, onClose = { panels.setOutline(false) }, modifier = Modifier.width(if (chromeInHost) 208.dp else 240.dp))
                 androidx.compose.material3.VerticalDivider()
             }
             Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -1378,6 +1393,8 @@ fun FlowEditor(
                     c, doc, tabId, state, view, zoom, narrow, host, scroll, ruler = ruler && !state.focusMode, onWrite = { askWrite = true },
                     onRevise = ::quickRevise, onFind = ::openFind,
                 )
+                // The closed Gliederung opens again from a symbol at the top left (APD-15, like Docs).
+                if (!outline && !narrow && !state.focusMode) OutlineToggle(onOpen = { panels.setOutline(true) }, modifier = Modifier.align(Alignment.TopStart))
             }
         }
         if (chromeInHost && !narrow && !state.focusMode) FlowStatusBar(state, view, zoom, onZoom = { zoom = it }, tracking = trackBase != null, onTrack = host.onTrack)
@@ -2338,54 +2355,15 @@ private fun FlowToolbar(c: AppContainer, doc: LiveDoc, state: FlowState, host: F
         },
     )
     CompositionLocalProvider(LocalToolIconSize provides 34.dp) {
-        OverflowBar(groups, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp))
-    }
-}
-
-/**
- * A row of tool groups that never cuts anything off (APD-15): the groups that fit stand in the row, the rest open from
- * „⋯“ at its end – like the Formatleiste of Google Docs in a narrow window. Separators stand between the groups.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun OverflowBar(groups: List<@Composable () -> Unit>, modifier: Modifier = Modifier) {
-    var moreOpen by remember { mutableStateOf(false) }
-    // How many groups stand in the row (set while measuring; the menu of „⋯“ shows the others).
-    var shownForMenu by remember { mutableIntStateOf(groups.size) }
-    androidx.compose.ui.layout.SubcomposeLayout(modifier) { constraints ->
-        val loose = androidx.compose.ui.unit.Constraints(maxHeight = constraints.maxHeight)
-        val parts = groups.mapIndexed { i, g ->
-            subcompose("g$i") { Row(verticalAlignment = Alignment.CenterVertically) { if (i > 0) Sep(); g() } }.map { it.measure(loose) }
-        }
-        val widths = parts.map { ps -> ps.sumOf { it.width } }
-        val total = widths.sum()
-        val max = if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE
-        var shown = groups.size
-        val more = if (total <= max) null else {
-            val moreParts = subcompose("more") {
-                Box {
-                    ToolIcon(Icons.Outlined.MoreHoriz, tr("Weitere Werkzeuge"), active = moreOpen) { moreOpen = true }
-                    DropdownMenu(moreOpen, { moreOpen = false }) {
-                        FlowRow(Modifier.widthIn(max = 340.dp).padding(horizontal = 6.dp), verticalArrangement = Arrangement.Center) {
-                            groups.drop(shownForMenu).forEach { g -> Row(verticalAlignment = Alignment.CenterVertically) { g() } }
-                        }
-                    }
-                }
-            }.map { it.measure(loose) }
-            val moreW = moreParts.sumOf { it.width }
-            var used = 0
-            shown = 0
-            while (shown < groups.size && used + widths[shown] + moreW <= max) { used += widths[shown]; shown++ }
-            moreParts
-        }
-        if (shownForMenu != shown) shownForMenu = shown
-        val placed = parts.take(shown).flatten() + more.orEmpty()
-        val height = (placed.maxOfOrNull { it.height } ?: 0).coerceIn(constraints.minHeight, constraints.maxHeight)
-        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else placed.sumOf { it.width }
-        layout(width, height) {
-            var x = 0
-            placed.forEach { pl -> pl.placeRelative(x, (height - pl.height) / 2); x += pl.width }
-        }
+        OverflowBar(
+            groups,
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 1.dp)
+                .focusRequester(state.barFocus)
+                .focusGroup()
+                .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.Escape) { state.focusText(); true } else false },
+        )
     }
 }
 
@@ -2472,8 +2450,6 @@ private fun BarDropdown(text: String, label: String, modifier: Modifier = Modifi
     }
 }
 
-@Composable
-private fun Sep() = Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(22.dp).background(MaterialTheme.colorScheme.outlineVariant))
 
 @Composable
 private fun ColorButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, colors: List<String?>, current: String?, onPick: (String?) -> Unit) {
@@ -3357,6 +3333,8 @@ private fun FlowField(
                         cmd && e.isShiftPressed && e.key == Key.Eight -> { state.kind(ParaKind.BULLET); true }
                         cmd && e.isShiftPressed && e.key == Key.Nine -> { state.kind(ParaKind.CHECK); true }
                         e.key == Key.Escape && state.painter != null -> { state.painter = null; true }
+                        // Out of the text with the keyboard (APD-18, like F6 in Word and Alt+F10 in many editors).
+                        !cmd && (e.key == Key.F6 && !e.isShiftPressed || e.isAltPressed && e.key == Key.F10) -> { runCatching { state.barFocus.requestFocus() }; true }
                         e.key == Key.Tab && state.paraHere().kind.list -> { state.indent(if (e.isShiftPressed) -1 else 1); true }
                         // A tab in the text (AP-44): it goes to the next Tabstopp of the paragraph.
                         e.key == Key.Tab && !cmd && !e.isShiftPressed && !e.isAltPressed -> { state.insertText("\t"); true }

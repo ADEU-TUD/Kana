@@ -2,7 +2,6 @@ package io.github.thepytales.llmhub.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -78,7 +77,7 @@ fun LoraHandoffCard(m: ChatMessage) {
     val line = m.handoff ?: return
     val fresh = remember(m.id) { System.currentTimeMillis() - m.createdAt < 5_000 }
     val glow = remember(m.id) { Animatable(if (fresh) 1f else 0f) }
-    LaunchedEffect(m.id) { if (fresh) glow.animateTo(0f, tween(1800)) }
+    LaunchedEffect(m.id) { if (fresh) glow.animateTo(0f, Motion.fade(1800)) }
     var open by remember(m.id) { mutableStateOf(false) }
     val brand = LocalChatLook.current.brand
     Surface(

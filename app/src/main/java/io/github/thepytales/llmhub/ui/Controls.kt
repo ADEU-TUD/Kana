@@ -1,7 +1,6 @@
 package io.github.thepytales.llmhub.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.InteractionSource
@@ -106,7 +105,7 @@ internal val LocalInTip = staticCompositionLocalOf { false }
 @Composable
 private fun Modifier.pressFeel(source: InteractionSource): Modifier {
     val down by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (down) 0.97f else 1f, tween(if (down) 70 else 160), label = "press")
+    val scale by animateFloatAsState(if (down) 0.97f else 1f, Motion.press(down), label = "press")
     return graphicsLayer { scaleX = scale; scaleY = scale }
 }
 

@@ -42,6 +42,40 @@ class MotionTest {
         assertTrue(assertIs<TweenSpec<Float>>(Motion.enter<Float>(Motion.LONG)).durationMillis <= Motion.FAST, "Überblenden bleibt kurz")
     }
 
+    /**
+     * Alle Übergänge der Oberfläche laufen über [Motion] (APD-20, „Fertig, wenn“): kein eigenes `tween` oder
+     * `infiniteRepeatable` in einem Bildschirm. Ausgenommen sind Bewegungen, die keine Übergänge der Oberfläche sind:
+     * Kanas Figur (eigene Schlüsselbilder), die Startanimation (eigener Ablauf, aus bei reduzierter Bewegung), die
+     * Übergänge zwischen Folien einer Präsentation (Inhalt der Nutzer:innen) und der Pegel im Sprachmodus (folgt dem Ton).
+     */
+    @Test
+    fun everyTransitionGoesThroughMotion() {
+        val allowed = setOf("Motion.kt", "LoraFigure.kt", "LoraGestures.kt", "Logo.kt", "SlidesEditor.kt", "VoiceMode.kt")
+        val raw = Regex("\\b(tween|infiniteRepeatable|rememberInfiniteTransition)\\(")
+        val roots = listOf("../app/src/main/java", "src/main/kotlin").map { java.io.File(it) }.filter { it.isDirectory }
+        assertTrue(roots.size == 2, "Quelltext nicht gefunden (Arbeitsverzeichnis ${java.io.File(".").absolutePath})")
+        val found = roots.flatMap { root ->
+            root.walk().filter { it.isFile && it.extension == "kt" && it.name !in allowed }.flatMap { f ->
+                f.readLines().mapIndexedNotNull { i, line ->
+                    val t = line.trimStart()
+                    if (!t.startsWith("import ") && !t.startsWith("*") && !t.startsWith("//") && raw.containsMatchIn(line)) "${f.name}:${i + 1}: ${t}" else null
+                }
+            }.toList()
+        }
+        assertTrue(found.isEmpty(), "Übergänge ohne Motion:\n" + found.joinToString("\n"))
+    }
+
+    @Test
+    fun pulsesStandStillWithReducedMotion() {
+        Motion.system = true
+        assertFalse(Motion.loops)
+        assertIs<SnapSpec<Float>>(Motion.press<Float>(true), "Knöpfe geben nicht nach")
+        assertTrue(assertIs<TweenSpec<Float>>(Motion.fade<Float>(1800)).durationMillis <= Motion.FAST, "ein Leuchten klingt kurz ab")
+        Motion.system = false
+        assertEquals(Motion.PRESS, assertIs<TweenSpec<Float>>(Motion.press<Float>(true)).durationMillis)
+        assertEquals(1800, assertIs<TweenSpec<Float>>(Motion.fade<Float>(1800)).durationMillis)
+    }
+
     @Test
     fun readingTheSystemSettingNeverFails() {
         // In the test container there is no Windows, macOS or GNOME: the answer is simply "no".

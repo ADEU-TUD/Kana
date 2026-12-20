@@ -222,13 +222,12 @@ fun DocsListScreen(c: AppContainer, onBack: () -> Unit, onOpen: (String) -> Unit
                     }
                 }
                 if (shown.isEmpty()) item {
-                    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(if (docs.isEmpty()) tr("Noch keine Dokumente") else tr("Nichts gefunden"), style = MaterialTheme.typography.titleSmall)
-                        HintText(
-                            tr("Dokumente entstehen hier über „Neu erstellen“, beim Öffnen einer Word-, PowerPoint- oder Excel-Datei, wenn die KI im Chat " +
-                                "ein Dokument schreibt, oder über „Im Editor öffnen“ an Antworten und Anhängen."),
-                        )
-                    }
+                    if (docs.isEmpty()) EmptyState(
+                        tr("Noch keine Dokumente"),
+                        tr("Oben ein neues Dokument anlegen oder eine Word-, PowerPoint- oder Excel-Datei öffnen; auch was die KI im Chat schreibt, landet hier."),
+                        Icons.Outlined.Description, States.Step(tr("Datei öffnen"), importFile),
+                    )
+                    else NoResultsState(query, onClear = { query = ""; kindFilter = null; vaultFilter = null; starredOnly = false })
                 }
                 items(shown, key = { it.id }) { d -> DocRow(c, d, onOpen) }
             }

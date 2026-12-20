@@ -420,6 +420,7 @@ fun ShortcutsDialog(onDismiss: () -> Unit, tool: ToolCommands? = EditorCommands.
         tr("Strg+T") to tr("Transkription"),
         tr("Strg+,") to tr("Einstellungen"),
         tr("Strg+/") to tr("Diese Übersicht"),
+        "F1" to tr("Hilfe zur aktuellen Ansicht"),
         tr("Strg++ / Strg+−") to tr("Zoom (Strg+0: 100 %, auch Strg+Mausrad)"),
         tr("Enter") to tr("Senden (Umschalt+Enter: neue Zeile)"),
         "/" to tr("Befehle im Eingabefeld"),

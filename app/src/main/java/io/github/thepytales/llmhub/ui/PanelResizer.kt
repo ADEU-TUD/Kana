@@ -3,7 +3,6 @@ package io.github.thepytales.llmhub.ui
 import android.content.SharedPreferences
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -119,14 +118,14 @@ fun PanelResizer(width: PanelWidth, panelLeft: Boolean, label: String, vertical:
     val active = hovered || dragged
     val brand = LocalChatLook.current.brand
     val outline = MaterialTheme.colorScheme.outlineVariant
-    val lineColor by animateColorAsState(if (active) brand.copy(alpha = if (dragged) 0.85f else 0.55f) else outline.copy(alpha = 0.8f), tween(160))
-    val gripColor by animateColorAsState(if (active) brand else outline, tween(160))
-    val line by animateDpAsState(if (active) 3.dp else 1.dp, tween(160))
+    val lineColor by animateColorAsState(if (active) brand.copy(alpha = if (dragged) 0.85f else 0.55f) else outline.copy(alpha = 0.8f), Motion.hover())
+    val gripColor by animateColorAsState(if (active) brand else outline, Motion.hover())
+    val line by animateDpAsState(if (active) 3.dp else 1.dp, Motion.hover())
     val draggable = rememberDraggableState { px ->
         val d = with(density) { px.toDp() }
         width.drag(if (panelLeft) d else -d)
     }
-    val gripHeight by animateDpAsState(if (active) 44.dp else 30.dp, tween(160))
+    val gripHeight by animateDpAsState(if (active) 44.dp else 30.dp, Motion.hover())
     // The grip is centred on the line and reaches a little over the panel's edge (drawn above it: zIndex).
     val shift = (GRIP_WIDTH - line) / 2
     Box(

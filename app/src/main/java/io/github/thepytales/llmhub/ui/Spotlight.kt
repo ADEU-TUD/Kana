@@ -1,10 +1,6 @@
 package io.github.thepytales.llmhub.ui
 
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -80,17 +76,14 @@ fun Spot(id: String, modifier: Modifier = Modifier, content: @Composable () -> U
     }
     val shape = RoundedCornerShape(14.dp)
     // The frame pulses only without reduced motion (APD-20); otherwise it stays fully visible.
-    val glow = if (!active) 0f else if (Motion.loops) {
-        val pulse = rememberInfiniteTransition(label = "spot")
-        pulse.animateFloat(0.35f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "spotAlpha").value
-    } else 1f
+    val glow = if (!active) 0f else rememberPulse(0.35f, ms = 700, label = "spot")
     val color = MaterialTheme.colorScheme.primary
     // When the frame appears: one ring runs outward from it (dk11-puls in the design prototype), never with reduced motion.
     val ring = remember { androidx.compose.animation.core.Animatable(1f) }
     LaunchedEffect(active) {
         if (active && !Motion.reduced) {
             ring.snapTo(0f)
-            ring.animateTo(1f, tween(560, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f)))
+            ring.animateTo(1f, Motion.ring(Motion.LONG))
         } else ring.snapTo(1f)
     }
     // Kana taps on the frame (APD-21, stage 2): it answers with a smaller ring.
@@ -99,7 +92,7 @@ fun Spot(id: String, modifier: Modifier = Modifier, content: @Composable () -> U
         val (who, _) = tap ?: return@LaunchedEffect
         if (who == id && active && !Motion.reduced) {
             ring.snapTo(0.45f)
-            ring.animateTo(1f, tween(380, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f)))
+            ring.animateTo(1f, Motion.ring(Motion.MEDIUM))
         }
     }
     val ringWidth = with(androidx.compose.ui.platform.LocalDensity.current) { 2.5.dp.toPx() }

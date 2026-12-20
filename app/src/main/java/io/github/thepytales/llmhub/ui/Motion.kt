@@ -7,6 +7,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -129,6 +130,50 @@ object Motion {
 
     /** Wiederholte Bewegung (Puls, Leuchten) läuft nur ohne reduzierte Bewegung. */
     val loops: Boolean get() = !reduced
+
+    /** Farbe, Linie oder Rahmen beim Überfahren: kurz, auch bei reduzierter Bewegung (es bewegt sich nichts). */
+    fun <T> hover(): FiniteAnimationSpec<T> = tween(FAST, easing = Enter)
+
+    /** Ein Knopf gibt beim Drücken etwas nach (schnell hinein, [FAST] zurück); reduziert: gar nicht. */
+    fun <T> press(down: Boolean): FiniteAnimationSpec<T> = if (reduced) snap() else tween(if (down) PRESS else FAST, easing = Enter)
+
+    /** Nur die Deckkraft ändert sich (Dauer [ms], auch lang: ein Leuchten klingt ab); reduziert: höchstens [FAST]. */
+    fun <T> fade(ms: Int = SHORT): FiniteAnimationSpec<T> = if (reduced) tween(minOf(ms, FAST), easing = LinearOutSlowInEasing) else tween(ms, easing = Enter)
+
+    /** Ein Ring läuft von einem Rahmen nach außen (dk11-puls); entfällt bei reduzierter Bewegung (die Aufrufer prüfen das). */
+    fun <T> ring(ms: Int = LONG): FiniteAnimationSpec<T> = tween(ms, easing = Enter)
+
+    /** Drücken: so lange gibt ein Knopf nach. */
+    const val PRESS = 70
+
+    /** Ein Puls (Denken, Leuchtrahmen, Schreibmarke) dauert so lange hin und zurück. */
+    const val PULSE = 800
+}
+
+/**
+ * Ein Wert, der zwischen [from] und [to] pulsiert (Denken, Leuchtrahmen, Schreibmarke), [ms] je Richtung. Bei
+ * reduzierter Bewegung pulsiert nichts: dann bleibt er bei [to] (voll sichtbar).
+ */
+@androidx.compose.runtime.Composable
+fun rememberPulse(from: Float, to: Float = 1f, ms: Int = Motion.PULSE, label: String = "pulse"): Float {
+    if (!Motion.loops) return to
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = label)
+    return t.animateFloat(
+        from, to,
+        androidx.compose.animation.core.infiniteRepeatable(tween(ms), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = label,
+    ).value
+}
+
+/**
+ * Ein Wert, der gleichmäßig von 0 bis [until] läuft und wieder bei 0 beginnt (drei Punkte, die nacheinander steigen).
+ * Bei reduzierter Bewegung steht er still bei [rest].
+ */
+@androidx.compose.runtime.Composable
+fun rememberCycle(until: Float, ms: Int, rest: Float = 0f, label: String = "cycle"): Float {
+    if (!Motion.loops) return rest
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = label)
+    return t.animateFloat(0f, until, androidx.compose.animation.core.infiniteRepeatable(tween(ms)), label = label).value
 }
 
 /**

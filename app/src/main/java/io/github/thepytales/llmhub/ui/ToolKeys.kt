@@ -28,6 +28,7 @@ object ToolKeys {
             trLater("Strg+J") to trLater("Hilf mir schreiben"),
             trLater("Strg+E") to trLater("Kana neben dem Dokument"),
             trLater("Strg+Umschalt+F") to trLater("Menüs ein- und ausblenden"),
+            trLater("F6 · Alt+F10") to trLater("Zur Formatleiste (Esc: zurück in den Text)"),
             "F7" to trLater("Rechtschreibung prüfen"),
             trLater("Strg+Klick") to trLater("Satz markieren bzw. Link öffnen"),
             "@" to trLater("Bausteine, Tabelle, Datum … einfügen"),

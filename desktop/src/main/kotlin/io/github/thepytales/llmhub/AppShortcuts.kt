@@ -32,8 +32,10 @@ internal object AppShortcuts {
         else -> null
     }
 
-    /** After the focused element had its chance: Strg+B Seitenleiste, Strg+D Dateien. */
-    fun late(e: KeyEvent): String? = if (e.type != KeyEventType.KeyDown || !e.isCmd || e.isShiftPressed || e.isAltPressed) null else when (e.key) {
+    /** After the focused element had its chance: F1 Hilfe zur Ansicht, Strg+B Seitenleiste, Strg+D Dateien. */
+    fun late(e: KeyEvent): String? = if (e.type == KeyEventType.KeyDown && e.key == Key.F1 && !e.isCmd && !e.isShiftPressed && !e.isAltPressed) "help"
+    // F1 above: the help of the open view (APD-19) – after the focused element, the video editor keeps its own F1.
+    else if (e.type != KeyEventType.KeyDown || !e.isCmd || e.isShiftPressed || e.isAltPressed) null else when (e.key) {
         Key.B -> "drawer"
         Key.D -> "files"
         else -> null

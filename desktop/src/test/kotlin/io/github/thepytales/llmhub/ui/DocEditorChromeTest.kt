@@ -227,4 +227,26 @@ class DocEditorChromeTest {
 
     private fun SkikoComposeUiTest.has(text: String, substring: Boolean) =
         onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+
+    /** APD-15: the closed Gliederung opens again from the symbol at the top left, and stays as left in the next document. */
+    @Test
+    fun outlineFoldsAndStaysAsLeft() = runSkikoComposeUiTest(Size(1300f, 900f), Density(1f)) {
+        val panels = EditorPanels.of(c)
+        panels.setOutline(true)
+        try {
+            open("# Antrag\n\nErster Absatz.\n\n## Begründung\n\nText.\n")
+            assertTrue(onAllNodesWithContentDescription("Gliederung schließen").fetchSemanticsNodes().isNotEmpty(), "Gliederung offen")
+            onAllNodesWithContentDescription("Gliederung schließen").onFirst().performClick()
+            settle()
+            assertFalse(panels.outline, "geschlossen gemerkt")
+            assertTrue(onAllNodesWithContentDescription("Gliederung schließen").fetchSemanticsNodes().isEmpty(), "Gliederung zu")
+            onAllNodesWithContentDescription("Gliederung anzeigen").onFirst().performClick()
+            settle()
+            assertTrue(panels.outline, "offen gemerkt")
+            assertTrue(onAllNodesWithContentDescription("Gliederung schließen").fetchSemanticsNodes().isNotEmpty(), "Gliederung wieder offen")
+        } finally {
+            panels.setOutline(true)
+        }
+    }
+
 }

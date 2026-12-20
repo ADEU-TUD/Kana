@@ -1,10 +1,6 @@
 package io.github.thepytales.llmhub.ui
 
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -1161,6 +1157,7 @@ private fun FlowDocHeader(
             }
             menus?.invoke()
         }
+        ViewHelpButton(view = "doc")
         IconButton(onClick = onComments) {
             BadgedBox(badge = { if (doc.openComments > 0) Badge { Text("${doc.openComments}") } }) {
                 Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = tr("Kommentare"))
@@ -1396,7 +1393,7 @@ private fun VaultDialog(c: AppContainer, doc: LiveDoc, onDismiss: () -> Unit) {
 /** Blinking bar at the end of the text the model is writing. */
 @Composable
 fun WritingCaret() {
-    val alpha by rememberInfiniteTransition(label = "caret").animateFloat(0.2f, 1f, infiniteRepeatable(tween(550), RepeatMode.Reverse), label = "alpha")
+    val alpha = rememberPulse(0.2f, ms = 550, label = "caret")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(width = 3.dp, height = 18.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = alpha)))
         Spacer(Modifier.width(8.dp))

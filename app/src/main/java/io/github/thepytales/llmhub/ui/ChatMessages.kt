@@ -1,11 +1,12 @@
 package io.github.thepytales.llmhub.ui
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.material.icons.outlined.ErrorOutline
 import android.util.Base64
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -435,41 +436,49 @@ fun UserBubble(
 }
 
 /**
- * An error in the chat (AP-74): one sentence in plain words, the matching step as a button (Schlüssel prüfen, Modell
- * wechseln …) and „Details“ with the technical message. [onChangeModel] answers „Modell wechseln“ in place.
+ * An error in the chat (AP-74, APD-24): a symbol and one sentence in plain words, the matching step as **the** button
+ * (Schlüssel eintragen, Modell wechseln …), a second way out where there is one ([ErrorHelp.alternative]: without a key
+ * a model on this device), „Erneut versuchen“ beside it and „Details“ with the technical message. [onChangeModel]
+ * answers „Modell wechseln“ in place. Screen readers announce the card when it appears.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ErrorCard(text: String, canRetry: Boolean, onRetry: () -> Unit, onChangeModel: (() -> Unit)? = null) {
     val error = MaterialTheme.colorScheme.error
     val plain = remember(text) { ErrorHelp.explain(text) }
     var details by remember { mutableStateOf(false) }
+    val fix = plain.fix?.takeIf { it != ErrorHelp.Fix.RETRY }
+        ?.takeIf { it != ErrorHelp.Fix.CHANGE_MODEL || onChangeModel != null || it.route != null }
+    val alternative = ErrorHelp.alternative(plain)?.takeIf { it != fix && it.route != null }
+    fun run(f: ErrorHelp.Fix) { if (f == ErrorHelp.Fix.CHANGE_MODEL && onChangeModel != null) onChangeModel() else f.route?.let { LoraHost.go(it) } }
     Surface(
         color = error.copy(alpha = 0.06f),
         border = androidx.compose.foundation.BorderStroke(1.dp, error.copy(alpha = 0.45f)),
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Column(Modifier.accentStripe(error).padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)) {
-            Text(plain.text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.Top) {
+                Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = error, modifier = Modifier.padding(top = 1.dp).size(18.dp))
+                Spacer(Modifier.size(10.dp))
+                Text(plain.text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            }
             if (details && plain.technical != null) {
                 SelectionContainer {
                     Text(
                         plain.technical, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(top = 6.dp),
+                        modifier = Modifier.padding(top = 6.dp, start = 28.dp),
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(
+                Modifier.fillMaxWidth().padding(top = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End), verticalArrangement = Arrangement.Center,
+            ) {
                 if (plain.technical != null) {
                     TextButton(onClick = { details = !details }) { Text(if (details) tr("Details ausblenden") else tr("Details")) }
                 }
                 Spacer(Modifier.weight(1f))
-                val fix = plain.fix?.takeIf { it != ErrorHelp.Fix.RETRY }
-                if (fix != null && (fix != ErrorHelp.Fix.CHANGE_MODEL || onChangeModel != null || fix.route != null)) {
-                    TextButton(onClick = {
-                        if (fix == ErrorHelp.Fix.CHANGE_MODEL && onChangeModel != null) onChangeModel() else fix.route?.let { LoraHost.go(it) }
-                    }) { Text(tr(fix.label)) }
-                }
                 if (canRetry) {
                     TextButton(onClick = onRetry) {
                         Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -477,6 +486,8 @@ fun ErrorCard(text: String, canRetry: Boolean, onRetry: () -> Unit, onChangeMode
                         Text(tr("Erneut versuchen"))
                     }
                 }
+                alternative?.let { a -> TextButton(onClick = { run(a) }) { Text(tr(a.label)) } }
+                fix?.let { f -> Button(onClick = { run(f) }) { Text(tr(f.label)) } }
             }
         }
     }
@@ -710,13 +721,7 @@ fun showsWithoutSteps(m: ChatMessage, results: Map<String?, ChatMessage>, runnin
 /** Shown while the model works on an answer: the brand spark slowly pulsing, like in the Claude app. */
 @Composable
 fun ThinkingIndicator(label: String = tr("Denkt nach …")) {
-    val transition = rememberInfiniteTransition(label = "thinking")
-    val pulse by transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
-        label = "alpha",
-    )
+    val pulse = rememberPulse(0.35f, label = "thinking")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             Icons.Outlined.AutoAwesome, contentDescription = null,

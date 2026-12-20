@@ -418,6 +418,8 @@ fun AppDrawer(
                         )
                     }
                 }
+                // Laufende Arbeiten (APD-23): only while something runs.
+                RunningWorkButton(c, onNavigate)
             }
         }
     }

@@ -3,11 +3,8 @@ package io.github.thepytales.llmhub.ui
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -190,12 +187,7 @@ internal fun elapsedLabel(seconds: Int): String =
 /** The brand symbol, slowly pulsing (in place of Kana while Kana is hidden). */
 @Composable
 private fun PulsingBrandSymbol(modifier: Modifier) {
-    val pulse by rememberInfiniteTransition(label = "symbol").animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
-        label = "alpha",
-    )
+    val pulse = rememberPulse(0.35f, label = "symbol")
     Icon(
         Icons.Outlined.AutoAwesome, contentDescription = null, tint = LocalChatLook.current.brand,
         modifier = modifier.graphicsLayer { alpha = pulse },
@@ -297,7 +289,7 @@ internal fun LoraHome(ideas: List<LoraIdea>, typing: Boolean, loraHeight: Dp, mo
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         if (ideas.isNotEmpty()) {
             // The bubble keeps its place while hidden, so Kana and the greeting stay put when typing starts.
-            val shown by animateFloatAsState(if (typing) 0f else 1f, tween(250), label = "bubble")
+            val shown by animateFloatAsState(if (typing) 0f else 1f, Motion.fade(Motion.SHORT), label = "bubble")
             Column(Modifier.alpha(shown), horizontalAlignment = Alignment.CenterHorizontally) {
                 IdeaBubble(ideas, index, enabled = !typing, onUse = { touches++; ideas[index.mod(ideas.size)].run() }, onNext = ::nextIdea)
                 BubbleTail()
@@ -333,7 +325,7 @@ internal fun LoraHome(ideas: List<LoraIdea>, typing: Boolean, loraHeight: Dp, mo
 internal fun IdeaRow(ideas: List<LoraIdea>, typing: Boolean, modifier: Modifier = Modifier) {
     if (ideas.isEmpty()) return
     var index by remember { mutableIntStateOf(ideaVisits++) }
-    val shown by animateFloatAsState(if (typing) 0f else 1f, tween(250), label = "ideas")
+    val shown by animateFloatAsState(if (typing) 0f else 1f, Motion.fade(Motion.SHORT), label = "ideas")
     Box(modifier.alpha(shown)) {
         IdeaBubble(ideas, index, enabled = !typing, onUse = { ideas[index.mod(ideas.size)].run() }, onNext = { index++ })
     }

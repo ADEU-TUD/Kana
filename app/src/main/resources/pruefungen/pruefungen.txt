@@ -377,3 +377,64 @@ vorher: Ein Mac mit Apple-Chip und mindestens 16 GB Arbeitsspeicher.
   tun: *Modelle auf diesem Gerät* › Qwen 3.5 9B laden und starten, dann im Postfach eine Antwort entwerfen lassen.
   erwartet: Das Modell lädt, startet ohne Fehlermeldung und antwortet im Postfach.
   ort: area.local
+
+== APD-18 Barrierefreiheit mit Screenreader
+geräte: windows, android
+vorher: NVDA (Windows) bzw. TalkBack (Android) eingeschaltet; die ganze Liste steht in docs/BARRIEREFREIHEIT-PRUEFLISTE.md.
+- Titel als Überschrift
+  tun: In Dateien, Literatur und Einstellungen mit H (NVDA) bzw. der Überschriften-Navigation (TalkBack) springen.
+  erwartet: Der Titel jedes Bildschirms wird als Überschrift angesagt.
+  ort: area.files
+- Dokument ohne Tastenfalle
+  tun: Ein Dokument öffnen, in den Text klicken, F6 drücken, dann Esc.
+  erwartet: F6 springt in die Formatleiste und NVDA sagt den Knopf an; Esc bringt den Cursor an dieselbe Stelle zurück.
+  geräte: windows
+- Animationen des Systems aus
+  tun: Im System die Animationen ausschalten (Windows: *Animationseffekte*, Android: *Animationen entfernen*) und Kana
+    zu einer Einstellung führen lassen.
+  erwartet: Nichts gleitet oder pulsiert; Kana blendet neben der Stelle ein, ohne zu fliegen.
+
+== APD-19 Hilfe zur aktuellen Ansicht
+geräte: alle
+- Hilfe über „?“
+  tun: In Literatur auf das „?“ neben dem Titel klicken bzw. tippen.
+  erwartet: Eine kurze Hilfe mit drei Handgriffen und Bildzeichen erscheint; „Kana fragen“ öffnet Kanas Bereich.
+  ort: area.literature
+- Hilfe mit F1 und Tour
+  tun: Im PDF-Werkzeugkasten F1 drücken, dann *Tour starten*.
+  erwartet: Die Hilfe zum PDF-Werkzeugkasten erscheint; die Tour beginnt mit dem ersten Leuchtrahmen.
+  geräte: windows
+- Kana verweist auf die Hilfe
+  tun: Im Chat Kana fragen: „Wie geht das hier?“
+  erwartet: Kana antwortet mit einer Karte *Hilfe: Chat*; *Hilfe öffnen* zeigt sie.
+  ort: area.chat
+
+== APD-23 Eine Stelle für laufende Arbeiten
+geräte: alle
+vorher: Eine längere Aufnahme (einige Minuten) zum Transkribieren.
+- Laufende Arbeit unten in der Seitenleiste
+  tun: Eine Transkription starten und zu Dateien wechseln.
+  erwartet: Unten in der Seitenleiste (Android: unten links) steht ein Ring mit der Zahl der laufenden Arbeiten; ein Klick
+    zeigt die Transkription mit Fortschritt, Öffnen und Abbrechen.
+  ort: area.transcripts
+- Fertig-Hinweis
+  tun: Warten, bis die Transkription fertig ist, und dabei woanders arbeiten.
+  erwartet: Ein Hinweis „Fertig: …“ mit *Öffnen* erscheint; Öffnen zeigt das Transkript. Der Ring verschwindet.
+
+== APD-24 Leere Zustände und Fehler einheitlich
+geräte: alle
+vorher: Ein Profil ohne API-Schlüssel (oder den Schlüssel unter Einstellungen › API-Zugang kurz entfernen).
+- Leere Bereiche
+  tun: Transkripte, Dokumente, Literatur und Stapel öffnen, solange dort noch nichts liegt.
+  erwartet: Überall dasselbe Bild: Symbol (bei Stapeln, Lernspielen und Anträgen Kana), kurzer Titel, ein Satz und der
+    nächste Schritt als Knopf (z. B. *Datei öffnen*, *Importieren*, *Neuer Stapel*).
+  ort: area.transcripts
+- Nichts gefunden
+  tun: In Dateien nach einem Wort suchen, das nirgends vorkommt.
+  erwartet: „Nichts gefunden für „…““ mit *Suche zurücksetzen*; der Knopf leert die Suche.
+  ort: area.files
+- Chat ohne Schlüssel
+  tun: Ohne Schlüssel im Chat eine Frage an ein Modell des Uni-Servers schicken.
+  erwartet: Die Fehlerkarte sagt in einem Satz, dass der Schlüssel fehlt; der Hauptknopf heißt *Schlüssel eintragen* und
+    führt zu Einstellungen › API-Zugang, daneben *Modelle auf diesem Gerät*. Der Screenreader liest die Karte vor.
+  ort: area.chat

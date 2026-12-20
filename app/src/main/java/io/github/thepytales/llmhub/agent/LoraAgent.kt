@@ -68,6 +68,9 @@ sealed interface LoraStep {
     /** A tour through a tool (AP-41). */
     data class Tour(val tourId: String) : LoraStep
 
+    /** The help of a view (APD-19): what it is for, its Handgriffe and keys; the card opens it. */
+    data class Help(val route: String) : LoraStep
+
     /** Kana sortiert Mails (AP-69): a run on the model of this device; its card shows progress, preview and Rückgängig. */
     data class MailSort(val runId: String) : LoraStep
 
@@ -265,6 +268,8 @@ class LoraAgent(private val c: AppContainer) {
         }
         // AP-39: „Merk dir, dass …“ – Kana asks before she remembers.
         LoraPrefs.fromWish(c, wish)?.let { return it to device }
+        // APD-19: „Hilfe“, „Wie geht das hier?“ – the help of the open view.
+        localHelp(wish)?.let { return it to device }
         // AP-41: „Zeig mir, wie das geht“ starts the tour of the open tool.
         localTour(wish, android)?.let { return it to device }
         // AP-69: „Ordne die Mails der letzten Woche in Lehre, Forschung und Verwaltung ein“ – the order is read here, the
@@ -414,13 +419,23 @@ class LoraAgent(private val c: AppContainer) {
         return LoraReply(text, hits = hits)
     }
 
+    /** „Hilfe“, „Wie geht das hier?“, „Was kann ich hier tun?“ (the whole wish): the help of the open view (APD-19). */
+    internal fun localHelp(wish: String): LoraReply? = if (VIEW_HELP.matches(AppMap.norm(wish).trim())) helpHere() else null
+
+    private fun helpHere(): LoraReply? {
+        val route = io.github.thepytales.llmhub.ui.LoraHelper.route.value
+        val page = io.github.thepytales.llmhub.ui.ViewHelp.forRoute(route) ?: return null
+        return LoraReply(tr("Hier ist die Hilfe zu „{0}“.", tr(page.title)), listOf(LoraStep.Help(route)))
+    }
+
     /** „Zeig mir, wie das geht“, „Tour durch den PDF-Werkzeugkasten“: the tour (AP-41), or null. */
     internal fun localTour(wish: String, android: Boolean, sure: Boolean = false): LoraReply? {
         val n = AppMap.norm(wish)
         // [sure]: the command model recognized the wish for a tour (AP-71); the words need not match then.
         if (!sure && !TOUR.containsMatchIn(n)) return null
         val tour = io.github.thepytales.llmhub.ui.LoraTours.find(wish, io.github.thepytales.llmhub.ui.LoraHelper.route.value)?.takeIf { !android || it.android }
-            ?: return LoraReply(tr("Touren gibt es für Dateien, Erstellen, den PDF-Werkzeugkasten und den Videoeditor – öffne einen davon oder nenne ihn."))
+            ?: return helpHere()?.let { r -> r.copy(text = tr("Für diese Ansicht gibt es keine Tour – aber eine kurze Hilfe mit den wichtigsten Handgriffen.")) }
+            ?: LoraReply(tr("Touren gibt es für Dateien, Erstellen, den PDF-Werkzeugkasten und den Videoeditor – öffne einen davon oder nenne ihn."))
         return LoraReply(tr("Ich zeige dir „{0}“.", tr(tour.title)), listOf(LoraStep.Tour(tour.id)))
     }
 
@@ -812,6 +827,7 @@ class LoraAgent(private val c: AppContainer) {
             is LoraStep.Remember -> tr("Soll ich mir das merken?")
             is LoraStep.Plan -> tr("So würde ich vorgehen – passt der Plan?")
             is LoraStep.Tour -> tr("Ich zeige es dir.")
+            is LoraStep.Help -> tr("Hier ist die Hilfe zu dieser Ansicht.")
             is LoraStep.MailSort -> tr("Ich lese die Mails auf diesem Gerät und zeige dir dann die Vorschau.")
             is LoraStep.Choose -> tr("Meinst du „{0}“ oder „{1}“?", s.options.getOrNull(0)?.title.orEmpty(), s.options.getOrNull(1)?.title.orEmpty())
             null -> tr("Wie kann ich helfen?")
@@ -828,6 +844,7 @@ class LoraAgent(private val c: AppContainer) {
             CORRECTION.find(AppMap.norm(wish).trim())?.groupValues?.get(1)?.trim()?.trimEnd('.', '!')?.takeIf { it.length >= 2 }
 
         private val TERM_QUESTION = Regex("(?i)^(?:was (?:ist|sind|bedeutet|heißt|heisst|meint)|wofür steht|wofuer steht|wer ist|what is|what does)\\s+(.{2,60}?)(?:\\s+(?:eigentlich|nochmal|noch mal|genau))?(?:\\s+(?:mean|bedeuten))?\\s*\\??$")
+        private val VIEW_HELP = Regex("(hilfe( hier| bitte| zu (dieser|der) (ansicht|seite))?|wie geht das hier|was kann ich hier( (tun|machen))?|was mache ich hier|erklar mir (diese|die) (ansicht|seite))\\W*")
         private val TOUR = Regex("(zeig mir,? wie (das|es|man) (geht|funktioniert)|\\btour\\b|rundgang|fuhr mich herum|fuehr mich herum|einfuhrung in|erklar mir diesen bereich|wie funktioniert (das|dieses werkzeug) hier)")
         private val EXPLAIN_START = Regex("^(erklar|erklaer|was (ist|sind|bedeutet|heisst|meint)|wer (ist|war)|warum|wieso|weshalb|schreib|formulier|ubersetz|uebersetz|fass|gib mir|nenne|hilf mir beim)")
         private val RECENT = Regex("(letzte[nrm]? chats?|zuletzt|mein(en)? letzte[nrm]? (chat|gesprach)|letzte gesprach)")

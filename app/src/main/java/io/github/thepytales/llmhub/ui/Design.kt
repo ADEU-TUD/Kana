@@ -139,7 +139,11 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
  */
 @Composable
 fun ScreenHeading(content: @Composable () -> Unit) {
-    Box(Modifier.semantics(mergeDescendants = true) { heading() }) { content() }
+    // „?“ beside the title opens the help of this view (APD-19); it is a button of its own, not part of the heading.
+    androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) { heading() }) { content() }
+        ViewHelpButton(Modifier.padding(start = 2.dp))
+    }
 }
 
 /** Name a screen reader reads for an element without visible text of its own, e.g. a switch beside its label (AP-30). */

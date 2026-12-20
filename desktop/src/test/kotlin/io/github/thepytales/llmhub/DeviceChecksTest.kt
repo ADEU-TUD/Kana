@@ -210,8 +210,9 @@ class DeviceChecksTest {
     }
 
     /** Tall enough for the whole list (it grows with every package's steps – AP-129 added eight). */
+    // Tall enough for the whole list of open packages (it grows with every package that brings device checks).
     private fun ui(width: Dp, block: SkikoComposeUiTest.() -> Unit) =
-        runSkikoComposeUiTest(Size(width.value * 2f + 80, 5200 * 2f), Density(2f)) {
+        runSkikoComposeUiTest(Size(width.value * 2f + 80, 7000 * 2f), Density(2f)) {
             mainClock.autoAdvance = false
             block()
         }

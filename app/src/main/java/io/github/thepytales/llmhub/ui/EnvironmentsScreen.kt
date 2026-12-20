@@ -80,7 +80,11 @@ fun EnvironmentsScreen(c: AppContainer, onBack: () -> Unit, onEdit: (String) -> 
                 )
             }
             if (envs.isEmpty()) item {
-                Text(tr("Noch keine Umgebungen."), modifier = Modifier.padding(vertical = 16.dp))
+                EmptyState(
+                    tr("Noch keine Umgebungen"),
+                    tr("Lege eine an, wenn der Agent im Chat Web-APIs mit eigenem Schlüssel nutzen soll."),
+                    Icons.Outlined.Tune, States.Step(tr("Neue Umgebung")) { onEdit("new") },
+                )
             }
             items(envs, key = { it.id }) { e ->
                 val isDefault = settings.defaultEnvId == e.id
