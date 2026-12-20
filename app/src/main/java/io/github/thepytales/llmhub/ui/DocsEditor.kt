@@ -601,10 +601,10 @@ private fun DocPaneBody(c: AppContainer, id: String, onClose: () -> Unit, onOpen
         // Kana sits beside the document on wide screens from the start (AP-16, like Google Docs); closable.
         LaunchedEffect(doc?.id, wide) { if (wide && doc != null && !loraShown && panel == DocPanel.NONE && (kind == DocKind.DOC || kind == DocKind.MARKDOWN || kind == DocKind.SLIDES)) { panel = DocPanel.AI; loraShown = true } }
         val undoRedo: @Composable () -> Unit = {
-            if (doc != null && narrow) {
+            if (doc != null && (narrow || kind == DocKind.SLIDES)) {
                 ToolIcon(Icons.AutoMirrored.Outlined.Undo, tr("Rückgängig (Strg+Z)"), enabled = undo.isNotEmpty()) { undoOnce() }
                 ToolIcon(Icons.AutoMirrored.Outlined.Redo, tr("Wiederholen (Strg+Y)"), enabled = redo.isNotEmpty()) { redoOnce() }
-                VerticalDivider(Modifier.height(24.dp).padding(horizontal = 2.dp))
+                if (kind != DocKind.SLIDES) VerticalDivider(Modifier.height(24.dp).padding(horizontal = 2.dp))
             }
         }
         Column(
@@ -636,22 +636,43 @@ private fun DocPaneBody(c: AppContainer, id: String, onClose: () -> Unit, onOpen
             ) } else
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose) { Icon(if (inSidePanel) Icons.Outlined.Close else Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = if (inSidePanel) tr("Schließen") else tr("Zurück")) }
-                Column(Modifier.weight(1f).clickable(enabled = doc != null) { renaming = true }) {
-                    Text(doc?.title ?: draft?.title?.ifBlank { null } ?: tr("Neues Dokument"), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val status = when {
-                        writing -> "KI schreibt …"
-                        aiWorking -> "KI arbeitet am ${kind.label} …"
-                        doc != null -> kind.label + tr(" · Gespeichert") + (doc.vault?.let { v -> c.docs.vault(v)?.let { tr(" in „{0}“", it.name) } }.orEmpty()) + " · " + time(doc.updatedAt)
-                        else -> ""
-                    }
+                // Folien: the same head as Dokument, Gestalten and Whiteboard (APD-16) – symbol, title and status in one
+                // line, „?“, Exportieren as the main button; Rückgängig stands in the bar of the slides.
+                val slidesHead = kind == DocKind.SLIDES && doc != null
+                if (slidesHead && !narrow) Icon(Icons.Outlined.Slideshow, contentDescription = null, tint = LocalChatLook.current.brand, modifier = Modifier.padding(end = 4.dp).size(30.dp))
+                (if (slidesHead) Modifier.weight(1f) else Modifier.weight(1f).clickable(enabled = doc != null) { renaming = true }).let { headMod ->
+                val title = doc?.title ?: draft?.title?.ifBlank { null } ?: tr("Neues Dokument")
+                val status = when {
+                    writing -> "KI schreibt …"
+                    aiWorking -> "KI arbeitet am ${kind.label} …"
+                    slidesHead -> tr("Gespeichert") + (doc!!.vault?.let { v -> c.docs.vault(v)?.let { tr(" in „{0}“", it.name) } }.orEmpty()) + " · " + time(doc.updatedAt)
+                    doc != null -> kind.label + tr(" · Gespeichert") + (doc.vault?.let { v -> c.docs.vault(v)?.let { tr(" in „{0}“", it.name) } }.orEmpty()) + " · " + time(doc.updatedAt)
+                    else -> ""
+                }
+                if (slidesHead) Row(headMod, verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(6.dp))
+                            .clickable(onClickLabel = tr("Umbenennen")) { renaming = true }.padding(horizontal = 6.dp, vertical = 1.dp),
+                    )
+                    Text(
+                        status, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = if (writing || aiWorking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                } else
+                Column(headMod) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         status, style = MaterialTheme.typography.labelSmall, color = if (writing || aiWorking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
+                }
                 if (doc != null) {
-                    if (!narrow) {
+                    if (slidesHead) ViewHelpButton(view = "doc")
+                    if (!narrow && !slidesHead) {
                         IconButton(onClick = ::undoOnce, enabled = undo.isNotEmpty()) { Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = tr("Rückgängig")) }
                         IconButton(onClick = ::redoOnce, enabled = redo.isNotEmpty()) { Icon(Icons.AutoMirrored.Outlined.Redo, contentDescription = tr("Wiederholen")) }
                     }
@@ -759,6 +780,14 @@ private fun DocPaneBody(c: AppContainer, id: String, onClose: () -> Unit, onOpen
                                 onClose()
                                 Notices.undo(tr("{0} gelöscht", kind.label), restore = { c.docs.save(copy) })
                             })
+                        }
+                    }
+                    if (slidesHead && !narrow) {
+                        Spacer(Modifier.width(4.dp))
+                        Button(onClick = { export = doc.title to DocMarkup.resolveImages(exportMarkdown(doc, null), docBase) }, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+                            Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(tr("Exportieren"), maxLines = 1, softWrap = false)
                         }
                     }
                 }
@@ -1132,47 +1161,24 @@ private fun FlowDocHeader(
     status: String, busy: Boolean, tracking: Int?, onAcceptAll: () -> Unit,
     menus: (@Composable () -> Unit)?, onComments: () -> Unit, onAi: () -> Unit, onExport: () -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onClose) { Icon(if (inSidePanel) Icons.Outlined.Close else Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = if (inSidePanel) tr("Schließen") else tr("Zurück")) }
-        if (!narrow) Icon(Icons.Outlined.Description, contentDescription = null, tint = LocalChatLook.current.brand, modifier = Modifier.padding(end = 4.dp).size(30.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    doc.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false).clip(RoundedCornerShape(6.dp))
-                        .clickable(onClickLabel = tr("Umbenennen"), onClick = onRename).padding(horizontal = 6.dp, vertical = 1.dp),
-                )
-                Text(
-                    status, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    color = if (busy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                )
-                if (tracking != null) {
-                    Spacer(Modifier.width(8.dp))
-                    StatusPill(
-                        if (tracking == 0) tr("Änderungen werden nachverfolgt") else tr("{0} Änderungen offen · alle annehmen", tracking), PillTone.ACCENT,
-                        Modifier.clickable(enabled = tracking > 0, onClick = onAcceptAll),
-                    )
-                }
-            }
-            menus?.invoke()
-        }
-        ViewHelpButton(view = "doc")
+    // The same head as Folien, Gestalten and Whiteboard (APD-16, ui/EditorChrome.kt).
+    EditorHeader(
+        title = doc.title, onBack = onClose, onRename = onRename, status = status, narrow = narrow, icon = Icons.Outlined.Description,
+        busy = busy, closes = inSidePanel, help = "doc", below = menus, onExport = onExport,
+        afterStatus = if (tracking == null) null else ({
+            Spacer(Modifier.width(8.dp))
+            StatusPill(
+                if (tracking == 0) tr("Änderungen werden nachverfolgt") else tr("{0} Änderungen offen · alle annehmen", tracking), PillTone.ACCENT,
+                Modifier.clickable(enabled = tracking > 0, onClick = onAcceptAll),
+            )
+        }),
+    ) {
         IconButton(onClick = onComments) {
             BadgedBox(badge = { if (doc.openComments > 0) Badge { Text("${doc.openComments}") } }) {
                 Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = tr("Kommentare"))
             }
         }
         IconButton(onClick = onAi) { Icon(Icons.Outlined.AutoAwesome, contentDescription = tr("KI-Assistent (Strg+E)"), tint = MaterialTheme.colorScheme.primary) }
-        if (narrow) IconButton(onClick = onExport) { Icon(Icons.Outlined.FileDownload, contentDescription = tr("Exportieren …")) }
-        else {
-            Spacer(Modifier.width(4.dp))
-            Button(onClick = onExport, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
-                Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(tr("Exportieren"))
-            }
-        }
     }
 }
 

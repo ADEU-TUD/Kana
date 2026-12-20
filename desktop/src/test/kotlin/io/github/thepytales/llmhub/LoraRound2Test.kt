@@ -316,7 +316,7 @@ class LoraRound2Test {
 
     @Test
     fun everyPlaceOfTheMapHasItsFrame() {
-        val missing = AppMap.spotIds.filter { id -> !sources.contains("Spot(\"$id\"") && !sources.contains("spot = \"$id\"") }
+        val missing = AppMap.spotIds.filter { id -> !sources.contains("Spot(\"$id\"") && !sources.contains("spot = \"$id\"", ignoreCase = true) }
         assertTrue(missing.isEmpty(), "Ziele der Landkarte ohne Leuchtrahmen: $missing")
         // Every switch of the settings has a frame.
         val bare = Regex("""SwitchRow\(\s*tr\("([^"]+)"\)[^\n]*\n?[^)]*?\)\s*\{""").findAll(sources).count { !it.value.contains("spot") }

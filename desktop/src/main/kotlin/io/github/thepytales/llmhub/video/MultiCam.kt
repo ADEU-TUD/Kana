@@ -150,7 +150,45 @@ object MultiCam {
             audio = p.audio.filter { it.linkedTo != c.id } + newSounds,
             audioTracks = audioTracks,
         )
-        return VideoEdit.addToPool(q, angles.map { it.path }).linked()
+        // The cameras stay with the project for the Mehrkamera-Ansicht (APD-17b).
+        val cams = angles.map { CameraAngle(it.path, it.offset, it.wide) }
+        return VideoEdit.addToPool(q.copy(cameras = cams), angles.map { it.path }).linked()
+    }
+
+    /** The camera [c] comes from (index into [VideoProject.cameras]), or -1. */
+    fun cameraOf(p: VideoProject, c: VideoClip): Int = p.cameras.indexOfFirst { it.path == c.path }
+
+    /**
+     * Switches the shot under [t] to camera [angle] (Mehrkamera-Ansicht, APD-17b – a click on a camera or its number
+     * key, as in Resolve): the piece of V1 at [t] is split there (unless [t] is at its start) and the rest shows the other
+     * camera at the same moment of the conversation; the linked sound stays in sync. Null when there is no piece of a
+     * camera at [t], it is that camera already, or the camera does not cover that time.
+     */
+    fun switchAt(p: VideoProject, t: Double, angle: Int): Pair<VideoProject, String>? {
+        val target = p.cameras.getOrNull(angle) ?: return null
+        val starts = p.starts()
+        var i = p.clips.indices.lastOrNull { k -> t >= starts[k] - 1e-6 && t < starts[k] + p.clips[k].length } ?: return null
+        val from = cameraOf(p, p.clips[i]).takeIf { it >= 0 } ?: return null
+        if (from == angle) return null
+        var q = p
+        if (t - starts[i] > 0.05 && starts[i] + p.clips[i].length - t > 0.05) {
+            val (r, id) = VideoEdit.split(q, VideoEdit.Clip(p.clips[i].id), t) ?: return null
+            q = r
+            i = q.clips.indexOfFirst { it.id == id }.takeIf { it >= 0 } ?: return null
+        }
+        val c = q.clips[i]
+        val shift = target.offset - q.cameras[from].offset
+        val len = Media.probe(File(target.path))?.duration ?: Double.MAX_VALUE
+        if (c.inSec + shift < -1e-3 || c.outSec + shift > len + 1e-3) return null
+        val piece = c.copy(
+            path = target.path, inSec = c.inSec + shift, outSec = c.outSec + shift,
+            fx = if (angle == 0) c.fx else c.fx.copy(regions = c.fx.regions.filter { !it.face }, zoom = emptyList()),
+        )
+        val moved = q.copy(
+            clips = q.clips.map { if (it.id == c.id) piece else it },
+            audio = q.audio.map { if (it.linkedTo == c.id) it.copy(linkOffset = it.linkOffset - shift) else it },
+        )
+        return moved.linked() to piece.id
     }
 
     /** How the cut went: shots and share of each camera (for the message after the cut). */

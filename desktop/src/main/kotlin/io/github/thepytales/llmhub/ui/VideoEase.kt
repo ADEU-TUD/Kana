@@ -396,7 +396,7 @@ internal val CutRangeIcon: ImageVector by lazy {
  */
 @Composable
 internal fun TimelineMenu(
-    h: History, a: VideoActions, s: Sel, t: Double, dismiss: () -> Unit,
+    h: History, a: VideoActions, s: Sel, t: Double, lane: String?, dismiss: () -> Unit,
     onSplitAt: (Sel, Double) -> Unit, onDelete: () -> Unit, onProps: () -> Unit, onSeek: (Double) -> Unit, onMarker: (Double) -> Unit,
 ) {
     val p = h.project
@@ -426,7 +426,7 @@ internal fun TimelineMenu(
         }
         is Sel.Layer -> {
             val l = p.layers.firstOrNull { it.id == s.id } ?: return
-            head(tr("Bild-in-Bild auf V{0}", l.track) + ": " + l.name)
+            head(tr("Bild-in-Bild auf „{0}“", laneName("V${l.track}")) + ": " + l.name)
             item(tr("Hier teilen"), Icons.AutoMirrored.Outlined.CallSplit) { onSplitAt(s, t) }
             item(tr("An den Abspielkopf"), Icons.Outlined.VerticalAlignCenter) { h.edit { pp -> pp.copy(layers = pp.layers.map { if (it.id == l.id) it.copy(startSec = a.pos()) else it }) } }
             item(tr("Eigenschaften"), Icons.Outlined.Tune) { onProps() }
@@ -435,7 +435,7 @@ internal fun TimelineMenu(
         }
         is Sel.Sound -> {
             val snd = p.audio.firstOrNull { it.id == s.id } ?: return
-            head("A${snd.track}: " + snd.name)
+            head(laneName("A${snd.track}") + ": " + snd.name)
             item(tr("Hier teilen"), Icons.AutoMirrored.Outlined.CallSplit) { onSplitAt(s, t) }
             if (snd.linkedTo != null) item(tr("Verknüpfung lösen"), Icons.Outlined.LinkOff) { h.edit { io.github.thepytales.llmhub.video.VideoEdit.unlink(it, snd.id) } }
             item(tr("Eigenschaften"), Icons.Outlined.Tune) { onProps() }
@@ -460,6 +460,13 @@ internal fun TimelineMenu(
         }
         Sel.None -> {
             head(tr("Bei {0}", clock(t, true)))
+            // Lücke schließen (APD-17b): right-click into the gap between two pieces of a track.
+            lane?.let { k -> io.github.thepytales.llmhub.video.VideoEdit.gapAt(p, k, t) }?.let { (g0, g1) ->
+                item(tr("Lücke schließen ({0})", clock(g1 - g0, true)), Icons.Outlined.VerticalAlignCenter) {
+                    h.edit { io.github.thepytales.llmhub.video.VideoEdit.closeGap(it, lane, t) }
+                }
+                HorizontalDivider()
+            }
             item(tr("Ab hier abspielen"), Icons.Outlined.PlayArrow, enabled = p.clips.isNotEmpty()) { onSeek(t); a.player.toggle(h.project) }
             if (p.at(t) != null && t < p.duration) item(tr("Hier teilen"), Icons.AutoMirrored.Outlined.CallSplit) { onSplitAt(s, t) }
             if (a.canCutRange) item(tr("Markiertes Stück herausschneiden"), CutRangeIcon) { a.cutRange() }

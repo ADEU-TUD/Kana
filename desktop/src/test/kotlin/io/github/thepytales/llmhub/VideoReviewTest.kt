@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -221,6 +222,11 @@ class VideoReviewTest {
 
     private fun stored(id: String) = VideoHub.store.get(id)!!
 
+    /** Waits until the editor has saved (600 ms after a change, then on another thread) and [done] holds. */
+    private fun SkikoComposeUiTest.untilSaved(done: () -> Boolean) {
+        repeat(50) { if (done()) return; Thread.sleep(100); mainClock.advanceTimeBy(300) }
+    }
+
     /** The node that shows [text] now – found again by its id after its text changed. */
     private fun SkikoComposeUiTest.fixed(text: String): androidx.compose.ui.test.SemanticsNodeInteraction {
         val id = onNodeWithText(text).fetchSemanticsNode().id
@@ -247,10 +253,12 @@ class VideoReviewTest {
         // Playhead into the clip, then a lower third there (selected, its fields in the panel).
         repeat(12) { onRoot().performKeyInput { pressKey(Key.DirectionRight) } }
         settle(2)
-        onNodeWithContentDescription("Titel & Bauchbinde").performClick()
+        // Text in the rail at the left (APD-17b), then the lower third.
+        onNodeWithTag("video.rail.titles", useUnmergedTree = true).performClick()
         settle(2)
         onAllNodesWithText("Bauchbinde")[0].performClick()
         settle(4)
+        untilSaved { stored(p.id).overlays.size == 1 }
         assertEquals(1, stored(p.id).overlays.size)
         val name = fixed("Vorname Nachname")
         name.performClick()

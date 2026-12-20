@@ -146,6 +146,7 @@ An mehrere senden	Send to several
 Anderen Schlüssel	Another key
 Anhören	Listen
 Anonymisierung im Video „{0}“: {1} Gesicht(er) vor dem Export verpixelt.	Anonymisation in the video “{0}”: {1} face(s) pixelated before the export.
+Anordnen	Arrange
 Auf den Server legen …	Put it on the server …
 Auf diesem Gerät ist noch kein Sprachmodell installiert (Einstellungen › Modelle auf diesem Gerät). Bis dahin laufen freie Anfragen über den Server bzw. gar nicht („Nur lokal“).	No language model is installed on this device yet (Settings › Models on this device). Until then free requests run on the server, or not at all (“Local only”).
 Auf diesem PC ist kein Sprachmodell installiert, und mit {0} GB Arbeitsspeicher wäre ein brauchbares Modell für Shell-Befehle zu langsam. Der TU-Server ist hier die bessere Wahl.	No language model is installed on this PC, and with {0} GB of memory a usable model for shell commands would be too slow. The TU server is the better choice here.
@@ -213,6 +214,7 @@ Diese Zeile wird in jede Sitzung eingetippt und sofort ausgeführt ({0}):	This l
 Effekt bei Clip {0}	Effect on clip {0}
 Eigene Namen, einer je Zeile (z. B. die Teilnehmerliste)	Names of your own, one per line (e.g. the list of participants)
 Ein Klick geht zurück bis direkt nach diesem Schritt; Wiederholen (Strg+Y) holt die Schritte danach zurück.	A click goes back to right after this step; Redo (Ctrl+Y) brings the later steps back.
+Ein Klick setzt den Text am Abspielkopf ein; Inhalt und Dauer stehen dann rechts.	One click puts the text at the playhead; its content and duration are then on the right.
 Ein kleines Modell auf diesem Gerät ordnet, was du Kana oder in Strg+K schreibst, in Millisekunden einer Aktion der App zu – offline, auch mit Tippfehlern. Ist es unsicher, führt es nichts aus, sondern Kana fragt wie bisher ein Sprachmodell.	A small model on this device maps what you write to Kana or in Ctrl+K to an action of the app within milliseconds – offline, even with typos. When it is unsure it carries out nothing; Kana asks a language model as before.
 Ein neues Schlüsselpaar (Ed25519) entsteht auf diesem Gerät. Der private Schlüssel bleibt im Kana-Ordner und ist nur für dein Benutzerkonto lesbar; eine Passphrase schützt ihn zusätzlich.	A new key pair (Ed25519) is created on this device. The private key stays in the Kana folder and only your user account can read it; a passphrase protects it in addition.
 Ein paar kurze Fragen, dann geht es los.	A few short questions, then we can start.
@@ -243,6 +245,7 @@ Für eine flüssige Vorschau entsteht im Hintergrund eine kleine Fassung jeder D
 Gelöscht: „{0}“	Deleted: “{0}”
 Geschrieben: „{0}“	Typed: “{0}”
 Gesichter in {0} Clip(s), die nicht verpixelt sind	Faces in {0} clip(s) that are not pixelated
+Gesichter und Namen schützen, bevor das Video die Uni verlässt. Alles läuft auf diesem Computer.	Protect faces and names before the video leaves the university. Everything runs on this computer.
 Gruppieren	Group
 Hingehen	Go there
 Horizontal zentrieren	Center horizontally
@@ -319,6 +322,7 @@ Ton des Projekts	Project sound
 Ton eingefügt	Sound inserted
 Ton gelöscht	Sound deleted
 Ton geändert	Sound changed
+Ton und Musik	Sound and music
 Trotzdem exportieren	Export anyway
 Umbenannt in „{0}“	Renamed to “{0}”
 Ungespeicherte Arbeit wiederherstellen?	Restore unsaved work?
@@ -363,6 +367,7 @@ Hilfe zur aktuellen Ansicht	Help for the current view
 Hilfe öffnen	Open help
 Hilfe: {0}	Help: {0}
 hilft in {0}	helping in {0}
+im Video	in the video
 Hochladen	Upload
 Hostnamen, IP-Adressen, Benutzer, Mail-Adressen und Passwörter werden vorher ersetzt – aber nicht alles lässt sich sicher erkennen: Namen von Personen in Logs oder interne Projektnamen können mitgehen. Bei Logs mit personenbezogenen Daten lieber den PC wählen.	Host names, IP addresses, users, e-mail addresses and passwords are replaced first – but not everything can be recognized reliably: names of people in logs or internal project names may go along. For logs with personal data, better choose the PC.
 Im Ordner gibt es schon: {0}. Ersetzen?	The folder already has: {0}. Replace?
@@ -412,6 +417,7 @@ Neu: Modelle für dieses Gerät	New: models for this device
 Neuen Schlüssel erzeugen	Create a new key
 Nicht gespeichert: {0}	Not saved: {0}
 nicht im Schnitt	not in the cut
+nicht im Video	not in the video
 nicht ohne Rückfrage: {0}	not without asking: {0}
 Nichts geht an einen Server – dafür schlichtere, langsamere Antworten, kurze Texte, keine Websuche. Braucht ein Sprachmodell auf diesem Gerät.	Nothing goes to a server – in exchange plainer, slower answers, short texts, no web search. Needs a language model on this device.
 Nichts verlässt den PC – auch keine Ausgaben, Logs oder Ordnernamen.	Nothing leaves the PC – no output, logs or folder names either.
@@ -1184,6 +1190,7 @@ Bild …	Image …
 Bild-Chat	Image chat
 Bild-in-Bild	Picture-in-picture
 Bild-in-Bild auf V{0}	Picture-in-picture on V{0}
+Bild-in-Bild auf „{0}“	Picture-in-picture on “{0}”
 Bild-in-Bild: Video oder Bild auswählen	Picture-in-picture: choose a video or picture
 Bild-Modell	Image model
 Bild-in-Bild …	Picture-in-picture …
@@ -2203,6 +2210,7 @@ Fertig.	Done.
 Fertig: {0}	Done: {0}
 Fertig? „Speichern unter“ legt eine Kopie ab – das Original bleibt, bis du es überschreibst.	Done? “Save as” stores a copy – the original stays until you overwrite it.
 Fertige Antworten, Ergebnisse geplanter Aufgaben und Rückfragen des Agenten	Finished answers, results of scheduled tasks and questions from the agent
+Fertige Untertitel aus einer Datei	Ready-made subtitles from a file
 Feste Regeln daraus …	Fixed rules from this …
 Feste Regeln speichern	Save fixed rules
 Fett	Bold
@@ -2256,6 +2264,8 @@ Folien im TUD-Design – aus Ihren Stichpunkten oder angehängten Dokumenten	Sli
 Folien mit KI erstellen …	Create slides with AI …
 Folien wie vorher.	Slides as before.
 Folien {0}	Slides {0}
+Folienleiste anzeigen	Show slide strip
+Folienleiste ausblenden	Hide slide strip
 Folientitel	Slide title
 Folienübersicht	Slide overview
 Form	Shape
@@ -2605,6 +2615,7 @@ Hervorheben	Highlight
 Heute	Today
 Hier bleibt Sprache auf dem Gerät – bitte unter Einstellungen › Transkription ein Erkennungsmodell laden.	Speech stays on the device here – please load a recognition model under Settings › Transcription.
 Hier lässt sich kein Diagramm einfügen – bitte ein Dokument im Editor öffnen.	A diagram cannot be inserted here – please open a document in the editor.
+Hier lässt sich nicht auf Kamera {0} umschalten.	You can't switch to camera {0} here.
 heute	today
 Heute und morgen	Today and tomorrow
 Heute, {0}	Today, {0}
@@ -3030,6 +3041,7 @@ Wo soll der Marker hin?	Where should the marker go?
 Wähle eine Mail aus, um sie hier zu lesen.	Choose a mail to read it here.
 Zeit (s)	Time (s)
 Zeitleiste	Timeline
+Zeitleiste um den Mauszeiger vergrößern · verkleinern	Zoom the timeline in · out around the mouse pointer
 Zum Anfang · Ende	To the start · end
 Zum Clip	To the clip
 Zum Kürzen braucht es ein Modell – hier ist keines erlaubt oder kein API-Schlüssel da.	Shortening needs a model – none is allowed here or there is no API key.
@@ -3067,6 +3079,7 @@ Jetzt ausführen	Run now
 Jetzt messen	Measure now
 Jetzt nach Updates suchen	Check for updates now
 Jetzt neu starten	Restart now
+Jetzt prüfen	Check now
 Jetzt synchronisieren	Sync now
 Jetzt transkribieren	Transcribe now
 Kalender ansehen	View calendar
@@ -3276,6 +3289,7 @@ Kurze Fußnote	Short footnote
 Kurze Pause, damit das Rate-Limit des API-Keys nicht erreicht wird	Short pause so that the rate limit of the API key is not reached
 Kurze Rückfrage	Quick question
 Kurze Zusammenfassung, wenn die Aufgabe fertig ist.	Short summary when the task is done.
+Kurzer Hinweis im Bild	Short note in the picture
 Kurztext bearbeiten	Edit snippet
 Kurztext gelöscht	Snippet deleted
 Kurztexte	Snippets
@@ -3517,6 +3531,7 @@ Kana vergisst alle {0} Vorlieben. Die übrigen Einträge unter Einstellungen ›
 Kana winkt	Kana waves
 Kana wurde auf Version {0} aktualisiert.	Kana has been updated to version {0}.
 Kana wurde auf „{0}“ geöffnet – hier beendet, damit nichts überschrieben wird.	Kana was opened on “{0}” – closed here so that nothing is overwritten.
+Kana zeichnen lassen	Let Kana draw
 Kana zeichnet: Ablauf oder Thema beschreiben, z. B. „Antrag stellen, prüfen, bei Fehlern zurück, sonst genehmigen“	Kana draws: describe a process or topic, e.g. “submit the application, check it, back if incomplete, otherwise approve”
 Kana zeigt es	Kana shows it
 Kana {0} ist da (installiert: {1}).	Kana {0} is here (installed: {1}).
@@ -3577,6 +3592,7 @@ Löscht Seite(n) {0} …	Deletes page(s) {0} …
 Löschung abgelehnt	Deletion rejected
 Löschung angenommen	Deletion accepted
 Lösen	Unpin
+Lücke schließen ({0})	Close gap ({0})
 MP4 für OPAL oder YouTube.	MP4 for OPAL or YouTube.
 Mach aus dem angehängten Paper ein Tagungsposter (A1 hoch) mit Einleitung, Methode, Ergebnissen und Fazit. QR-Code zur DOI, falls vorhanden.	Turn the attached paper into a conference poster (A1 portrait) with introduction, method, results and conclusion. QR code to the DOI if available.
 Mach aus dem angehängten Paper ein Tagungsposter (A1) mit Einleitung, Methode, Ergebnissen und Fazit.	Turn the attached paper into a conference poster (A1) with introduction, method, results and conclusion.
@@ -3722,6 +3738,7 @@ Mittel	Medium
 Mittel (Bildschirm und Druck)	Medium (screen and print)
 Mittelwert	Mean
 Mittig	Centre
+Mitwirkende am Ende	Credits at the end
 Modell	Model
 Modell automatisch wählen	Choose model automatically
 Modell des Chats	Model of the chat
@@ -3757,6 +3774,7 @@ Mo–Fr	Mon–Fri
 Musik / Ton	Music / audio
 Musik / Ton …	Music / sound …
 Musik oder Sprecherton auswählen	Choose music or voice-over
+Musik oder Ton …	Music or sound …
 MÜLLER, müller, Mueller zu „Müller“ aus der eigenen Liste; Mueller auch bei erkannten Namen	MÜLLER, müller, Mueller for “Müller” from your own list; Mueller also for recognized names
 Mündliche Prüfung vorbereiten	Prepare an oral exam
 Nach Art	By type
@@ -3798,6 +3816,7 @@ Name (für /Name)	Name (for /name)
 Name der Liste	Name of the list
 Name oder Kürzel	Name or abbreviation
 Name und Anschrift für Briefe.	Name and address for letters.
+Name und Funktion unten links	Name and role at the bottom left
 Name?	Name?
 Namen	Names
 Namen aus E-Mail-Adressen	Names from e-mail addresses
@@ -3847,6 +3866,7 @@ Neue Massenkontrolle	New bulk grading
 Neue PIN (4–12 Ziffern)	New PIN (4–12 digits)
 Neue PIN gesetzt – der Tresor ist offen.	New PIN set – the vault is open.
 Neue Regel	New rule
+Neue Seite	New page
 Neue Umgebung	New environment
 Neue Version verfügbar	New version available
 Neue Versionen meldet die App beim Start. Einstellungen › Updates sucht auf Knopfdruck.	The app reports new versions at start. Settings › Updates checks at the press of a button.
@@ -4550,6 +4570,10 @@ Seite entfernen	Remove page
 Seite entfernt	Page removed
 Seite flach hinlegen, von oben fotografieren – Kana findet die Kanten. Über den Sync landet das PDF auch auf dem PC.	Lay the page flat and photograph it from above – Kana finds the edges. Through the sync the PDF also lands on the PC.
 Seite fotografieren oder einscannen	Photograph or scan a page
+Seite löschen	Delete page
+Seite nach hinten	Move page back
+Seite nach vorn	Move page forward
+Seite verdoppeln	Duplicate page
 Seite von oben fotografieren oder am PC mit dem Scanner einlesen; die Kanten findet die App.	Photograph the page from above or scan it on the PC; the app finds the edges.
 Seite {0}	Page {0}
 Seite {n} von {N}	Page {n} of {N}
@@ -4780,6 +4804,7 @@ steht anna.mueller@… im Text, gelten auch „Anna“ und „Müller“ als Nam
 Steht im Kopf unter dem Logo, eine Ebene pro Zeile (Fakultät, Institut, Professur).	Appears in the header below the logo, one level per line (faculty, institute, chair).
 Stellen auf	occurrences on
 Stellen kopiert	Passages copied
+Stellen mit Namen überpiepen	Bleep out places with names
 Stellen suchen	Find occurrences
 Stempel	Stamp
 Stern	Star
@@ -4946,6 +4971,7 @@ Text kleiner oder größer.	Smaller or larger text.
 Text kürzen und verständlicher machen	Shorten and simplify a text
 Text mitlaufen lassen	Let the text follow
 Text neben dem Bild	Text beside the image
+Text und Formen	Text and shapes
 Text und Kontakt (je Zeile eine Angabe)	Text and contact (one detail per line)
 Text unter dem Titel (optional)	Text below the title (optional)
 Text ändern	Change text
@@ -5149,6 +5175,7 @@ Untertitel	Subtitle
 Untertitel (SRT oder VTT)	Subtitles (SRT or VTT)
 Untertitel (SRT und VTT)	Subtitles (SRT and VTT)
 Untertitel als SRT und VTT	Subtitles as SRT and VTT
+Untertitel aus dem, was gesprochen wird	Subtitles from what is spoken
 Untertitel aus der Transkription.	Subtitles from the transcription.
 Untertitel für Webseiten und Videoplattformen, mit Sprechernamen.	Subtitles for web pages and video platforms, with speaker names.
 Untertitel SRT	Subtitles SRT
@@ -5241,7 +5268,9 @@ Verzeichnis erstellen	Create reference list
 Video	Video
 Video exportieren	Export video
 Video gespeichert:	Video saved:
+Video hierher ziehen	Drag a video here
 Video speichern	Save video
+Video {0}	Video {0}
 Video › Bildschirm aufnehmen	Video › Record screen
 Videoeditor	Video editor
 Videoprojekt anlegen	Create video project
@@ -5286,6 +5315,7 @@ vor {0} Min.	{0} min. ago
 vor {0} Tagen	{0} days ago
 vorbei	past
 Voreinstellungen	Presets
+Vorführen	Present
 Vorführen ab dieser Folie (Umschalt+F5)	Present from this slide (Shift+F5)
 Vorgegeben durch update-quelle.txt im App-Ordner	Set by update-quelle.txt in the app folder
 Vorhandenen Kana-Ordner wählen	Choose an existing Kana folder
@@ -5844,6 +5874,7 @@ zugeklappt	folded
 {0} Schritte erledigt – die Ergebnisse liegen in Erstellt.	{0} steps done – the results are in Created.
 {0} Schritte, jederzeit wieder über Strg+K oder „Zeig mir, wie das geht“.	{0} steps, available again at any time via Ctrl+K or “Show me how this works”.
 {0} Untertitel aus der Transkription.	{0} subtitles from the transcription.
+{0} Untertitel im Video	{0} subtitles in the video
 {0} Zeilen	{0} rows
 {0} Zellen gesetzt.	{0} cells set.
 {0} antwortet mit HTTP {1}	{0} answers with HTTP {1}
@@ -6090,6 +6121,7 @@ zugeklappt	folded
 Übersicht	Overview
 Überspringen	Skip
 Übertrage die angehängte Präsentation Folie für Folie in diese Präsentation – gleiche Reihenfolge, gleiche Inhalte, aber in die Folientypen der App (Titel, Abschnitt, Inhalt, zwei Spalten, Zitat); Notizen bleiben Notizen.	Transfer the attached presentation slide by slide into this presentation – same order, same content, but in the app's slide types (title, section, content, two columns, quote); notes stay notes.
+Üblich für Vorlesungen und YouTube (-16 LUFS).	Common for lectures and YouTube (-16 LUFS).
 überpiept	beeped
 Σ Summe der Spalte darunter einfügen	Σ Insert sum of the column below
 – keine (Hauptcode) –	– none (main code) –
@@ -6476,6 +6508,7 @@ Folie {0}: {1}.	Slide {0}: {1}.
 Weitere Vorschläge: {0}.	More suggestions: {0}.
 Sprechertexte schreiben	Write speaker notes
 Alle Folien haben schon Notizen – mit „alle“ schreibe ich sie neu.	All slides already have notes – with “alle” I rewrite them.
+Alle Kameras unter der Vorschau; 1 … {0} schaltet um	All cameras below the preview; 1 … {0} switches
 Schreibt Sprechertexte für {0} Folien …	Writing speaker notes for {0} slides …
 Sprechertexte für {0} Folien geschrieben.	Speaker notes written for {0} slides.
 Sprechertexte für {0} Folien aus den Stichpunkten geschrieben (ohne Modell).	Speaker notes for {0} slides written from the points (without a model).
@@ -7254,6 +7287,7 @@ Du kannst jeden Schritt überspringen und alles später unter Einstellungen änd
 „Tresor einrichten“ setzt eine PIN; den Wiederherstellungsschlüssel gut aufheben.	“Set up vault” sets a PIN; keep the recovery key in a safe place.
 „Video schneiden“: Videos auswählen oder einfach hierher ziehen.	“Edit a video”: choose videos or simply drag them here.
 Mehrere sind möglich. Danach schlage ich passende Werkzeuge und Vorlagen vor.	You can pick several. I will then suggest fitting tools and templates.
+Mehrkamera: ab dem Abspielkopf diese Kamera zeigen	Multi-camera: show this camera from the playhead on
 Hier entscheidest du, wohin deine Texte gehen, wenn ich oder ein Chat antworte.	Here you decide where your texts go when I or a chat answer.
 Hier erscheinen Dokumente aus dem Editor, Dateien aus Ablageorten und Projektordnern und die Wissenssammlung.	Documents from the editor, files from storage locations and project folders, and the knowledge collection appear here.
 Hier fragst du ein Sprachmodell – mit Dateien, Quellen und Modi für besondere Aufgaben.	Here you ask a language model – with files, sources and modes for special tasks.
@@ -7476,6 +7510,7 @@ Beschreibe das Bild in eigenen Worten.	Describe the picture in your own words.
 Für die Druckerei: 3 mm Beschnittzugabe rundum und Schnittmarken in den Ecken.	For the print shop: 3 mm bleed all round and crop marks in the corners.
 Kein passender Ersatz installiert – die Datei wird mit einer Standardschrift gezeigt.	No fitting replacement installed – the file is shown with a default font.
 Gleiche Zeichenbreiten – Umbrüche und Seitenzahl bleiben.	Same character widths – line breaks and page count stay.
+Gleichmäßig laut	Even loudness
 Ähnliche Schrift – Zeilenumbrüche und Seitenzahl können sich ändern.	Similar font – line breaks and page count may change.
 Text etwa {0} % breiter	Text about {0} % wider
 Text etwa {0} % schmaler	Text about {0} % narrower
@@ -7553,6 +7588,7 @@ Hier teilen	Split here
 Anfang bis hier entfernen	Remove the start up to here
 Ende ab hier entfernen	Remove the end from here
 Ton wieder an	Sound back on
+Ton {0}	Audio {0}
 Notiz ändern	Edit note
 Bei {0}	At {0}
 Markiertes Stück herausschneiden	Cut out the marked piece
@@ -7585,6 +7621,7 @@ Hier lässt sich nicht teilen – zu nah an einem Schnitt.	Cannot split here –
 Noch keine Clips	No clips yet
 Videos hinzufügen	Add videos
 oder Dateien aus dem Explorer hierher ziehen	or drag files here from the Explorer
+oder klicken und auswählen	or click and choose
 Anfang des Stücks markieren	Mark the start of the piece
 Ende des Stücks markieren	Mark the end of the piece
 Markiertes Stück herausschneiden – der Rest rückt nach (Entf)	Cut out the marked piece – the rest moves up (Del)
@@ -7608,6 +7645,7 @@ Zum Kürzen den Abspielkopf in diesen Clip setzen.	To trim, put the playhead ins
 Zum Einfügen in die Zeitleiste ziehen.	Drag into the timeline to insert.
 Löschen (mit Magnet: Lücke schließen); ohne Auswahl: das Stück zwischen In und Out herausschneiden	Delete (with the magnet: close the gap); with nothing selected: cut out the piece between In and Out
 Was mit dem Clip, Titel oder Ton an dieser Stelle geht	What you can do with the clip, title or sound at that spot
+Was mit dem Clip, Titel oder Ton an dieser Stelle geht; in einer Lücke: Lücke schließen	What you can do with the clip, title or sound here; in a gap: close the gap
 Strg+Mausrad	Ctrl+mouse wheel
 Zeitleiste vergrößern · verkleinern	Zoom the timeline in · out
 Videos aus dem Medienpool oder dem Explorer hierher ziehen	Drag videos here from the media pool or the Explorer
@@ -7845,6 +7883,7 @@ DRINGEND	URGENT
 Eigene Bausteine: Text markieren, dann Einfügen › Markierung als Baustein speichern. Im Text auch mit @ und dem Namen.	Own building blocks: select text, then Insert › Save selection as building block. In the text also with @ and the name.
 Eigener Text	Own text
 Eine	One
+Eine Datei auf eine Tonspur am Abspielkopf legen	Put a file on an audio track at the playhead
 Zwei	Two
 Einzug	Indentation
 Emoji einfügen	Insert emoji
@@ -7959,6 +7998,7 @@ Für die Clips gibt es kein Transkript – zuerst „Untertitel erzeugen“ oder
 Gesichter werden gesucht …	Finding faces …
 Gleicht die Stimmen an …	Evening out the voices …
 Große, fette Schrift in der unteren Bildmitte – gut lesbar auf dem Handy, auch ohne Ton.	Large bold text in the lower middle of the picture – easy to read on a phone, even without sound.
+Großer Titel in der Bildmitte	Large title in the middle of the picture
 Hauptkamera	Main camera
 Hauptkamera, Ton	Main camera, sound
 Hervorhebung	Highlight
@@ -7975,6 +8015,8 @@ Interview: nach Sprecher schneiden	Interview: cut by speaker
 Interview: nach Sprecher schneiden …	Interview: cut by speaker …
 Jetzt {0}.	Now {0}.
 Kamera hinzufügen …	Add camera …
+Kamera {0}	Camera {0}
+Kameras	Cameras
 Kana hat keine Stellen ausgewählt.	Kana did not choose any passages.
 Kana liest das Transkript und wählt die stärksten Stellen. Daraus entsteht ein neues Projekt – „{0}“ bleibt, wie es ist. Der Text geht an das Standardmodell, Namen pseudonymisiert.	Kana reads the transcript and picks the strongest passages. A new project is made from them – “{0}” stays as it is. The text goes to the default model, names pseudonymised.
 Kana liest das Transkript …	Kana is reading the transcript …
@@ -8302,6 +8344,7 @@ Eingrenzen: Zeitraum, Sprachen, Datenbanken, Umfang	Narrow down: period, languag
 Keine Datenbank gewählt – bitte eine auswählen.	No database selected – please choose one.
 Vorschau und Details	Preview and details
 {0} eingeschaltet	{0} switched on
+{0} einklappen	Collapse {0}
 Gefunden	Found
 Dateien › {0}	Files › {0}
 Bereich, Einstellung, Vorlage, Datei – oder sag, was du tun willst …	Area, setting, template, file – or say what you want to do …

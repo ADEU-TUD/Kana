@@ -177,13 +177,19 @@ class DiagramsTest {
         val area = onNode(androidx.compose.ui.test.SemanticsMatcher("Fläche") { n -> n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.any { it.startsWith("Diagramm-Fläche") } == true })
         area.assertExists()
         // Mind map instead of flowchart: rearranged, connectors without arrows.
+        // The kind is a menu of the one bar (APD-16): „Flussdiagramm ▾“ › Mindmap.
+        onNodeWithText("Flussdiagramm ▾").performClick()
+        waitForIdle()
         onNodeWithText("Mindmap").performClick()
         waitForIdle()
         assertEquals("mind", last?.kind)
         assertTrue(last!!.edges.none { it.arrow } || last!!.edges.isNotEmpty())
         // Whiteboard: a note by click.
+        onNodeWithText("Mindmap ▾").performClick()
+        waitForIdle()
         onNodeWithText("Whiteboard").performClick()
-        onNodeWithText("Notizzettel").performClick()
+        waitForIdle()
+        onNode(androidx.compose.ui.test.hasContentDescription("Notizzettel")).performClick()
         area.performTouchInput { click(androidx.compose.ui.geometry.Offset(1000f, 500f)) }
         waitForIdle()
         assertTrue(last!!.nodes.any { it.shape == "note" }, last.toString())

@@ -1,6 +1,21 @@
 package io.github.thepytales.llmhub.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.outlined.ZoomOut
+import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material.icons.outlined.StickyNote2
+import androidx.compose.material.icons.outlined.Polyline
+import androidx.compose.material.icons.outlined.NearMe
+import androidx.compose.material.icons.outlined.Gesture
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.AutoFixHigh
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.automirrored.outlined.Redo
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -9,7 +24,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -65,7 +79,15 @@ import io.github.thepytales.llmhub.net.ThinkingLevel
 import kotlinx.coroutines.launch
 
 /** What a drag on the diagram does (AP-61). */
-internal enum class DiagramTool(val label: String) { SELECT(trLater("Auswählen")), CONNECT(trLater("Verbinden")), PEN(trLater("Stift")), NOTE(trLater("Notizzettel")) }
+internal enum class DiagramTool(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    SELECT(trLater("Auswählen"), Icons.Outlined.NearMe),
+    CONNECT(trLater("Verbinden"), Icons.Outlined.Polyline),
+    PEN(trLater("Stift"), Icons.Outlined.Gesture),
+    NOTE(trLater("Notizzettel"), Icons.Outlined.StickyNote2),
+}
+
+/** The shapes of a box (the menu „Form ▾“ when a box is chosen). */
+private val BOX_SHAPES = listOf("box" to trLater("Rechteck"), "round" to trLater("Abgerundet"), "diamond" to trLater("Raute"), "circle" to trLater("Kreis"), "note" to trLater("Notiz"))
 
 internal val KIND_LABELS = listOf("flow" to trLater("Flussdiagramm"), "mind" to trLater("Mindmap"), "org" to trLater("Organigramm"), "timeline" to trLater("Zeitstrahl"), "board" to trLater("Whiteboard"))
 
@@ -101,6 +123,7 @@ fun DiagramEditor(initial: Diagram, modifier: Modifier = Modifier, onChange: (Di
     var mermaidError by remember { mutableStateOf(false) }
     var wish by remember { mutableStateOf("") }
     var asking by remember { mutableStateOf(false) }
+    var kanaOpen by remember { mutableStateOf(initial.nodes.isEmpty() && initial.kind != "board") }
     val pen = remember { mutableStateListOf<Float>() }
     var linkFrom by remember { mutableStateOf<String?>(null) }
     var linkTo by remember { mutableStateOf<Offset?>(null) }
@@ -135,31 +158,95 @@ fun DiagramEditor(initial: Diagram, modifier: Modifier = Modifier, onChange: (Di
             else -> false
         }
     }.focusRequester(focus).focusable()) {
-        FlowRow(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            KIND_LABELS.forEach { (k, label) ->
-                FilterChip(selected = d.kind == k, onClick = { set(Diagrams.arrange(d.copy(kind = k), force = k != "board")) }, label = { Text(tr(label)) })
-            }
-            VerticalDivider(Modifier.size(1.dp, 24.dp))
-            DiagramTool.entries.forEach { t -> FilterChip(selected = tool == t, onClick = { tool = t; runCatching { focus.requestFocus() } }, label = { Text(tr(t.label)) }) }
-            VerticalDivider(Modifier.size(1.dp, 24.dp))
-            OutlinedButton(enabled = d.kind != "board", onClick = { set(Diagrams.arrange(d, force = true)) }) { Text(tr("Automatisch anordnen")) }
-            if (d.kind == "flow" || d.kind == "org") TextButton(onClick = { set(Diagrams.arrange(d.copy(direction = if (d.direction == "LR") "TD" else "LR"), force = true)) }) { Text(if (d.direction == "LR") tr("Von oben nach unten") else tr("Von links nach rechts")) }
-            TextButton(onClick = { mermaidOpen = !mermaidOpen; if (mermaidOpen) mermaidText = Diagrams.toMermaid(d) ?: "" }) { Text(if (mermaidOpen) tr("Mermaid ausblenden") else tr("Mermaid-Text")) }
-            TextButton(onClick = { zoom = (zoom * 1.2f).coerceAtMost(3f) }) { Text("+") }
-            TextButton(onClick = { zoom = (zoom / 1.2f).coerceAtLeast(0.3f) }) { Text("−") }
-            TextButton(enabled = undo.isNotEmpty(), onClick = { undo.removeLastOrNull()?.let { redo += d; d = it; onChange(it) } }) { Text(tr("Rückgängig")) }
-            selected?.let { id ->
-                VerticalDivider(Modifier.size(1.dp, 24.dp))
-                listOf("box" to trLater("Rechteck"), "round" to trLater("Abgerundet"), "diamond" to trLater("Raute"), "circle" to trLater("Kreis"), "note" to trLater("Notiz")).forEach { (shape, label) ->
-                    FilterChip(selected = d.node(id)?.shape == shape, onClick = { set(d.copy(nodes = d.nodes.map { if (it.id == id) Diagrams.measure(it.copy(shape = shape, w = 0f, h = 0f)).let { m -> m.copy(x = it.x + (it.w - m.w) / 2, y = it.y + (it.h - m.h) / 2) } else it })) }, label = { Text(tr(label)) })
-                }
-                TextButton(onClick = { editText = id }) { Text(tr("Text …")) }
-                TextButton(onClick = ::deleteSelected) { Text(tr("Löschen")) }
-            }
-        }
-        // Kana zeichnet (AP-61).
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(wish, { wish = it }, singleLine = true, modifier = Modifier.weight(1f), placeholder = { Text(tr("Kana zeichnet: Ablauf oder Thema beschreiben, z. B. „Antrag stellen, prüfen, bei Fehlern zurück, sonst genehmigen“")) })
+        fun undoOnce() { undo.removeLastOrNull()?.let { redo += d; d = it; onChange(it) } }
+        fun redoOnce() { redo.removeLastOrNull()?.let { undo += d; d = it; onChange(it) } }
+        // One bar like the other editors (APD-16): Art ▾ · Werkzeug · Rückgängig · Anordnen ▾ · Ansicht · the chosen
+        // box · Kana. What does not fit opens from „⋯“; nothing breaks into a second line.
+        OverflowBar(
+            listOfNotNull(
+                {
+                    var kinds by remember { mutableStateOf(false) }
+                    Box {
+                        ToolLabel(tr(KIND_LABELS.firstOrNull { it.first == d.kind }?.second ?: "Flussdiagramm") + " ▾") { kinds = true }
+                        DropdownMenu(kinds, { kinds = false }, commands = tr("Art")) {
+                            KIND_LABELS.forEach { (k, label) ->
+                                DropdownMenuItem(
+                                    text = { Text(tr(label)) },
+                                    trailingIcon = { if (d.kind == k) Icon(Icons.Outlined.Check, contentDescription = null) },
+                                    onClick = { kinds = false; set(Diagrams.arrange(d.copy(kind = k), force = k != "board")) },
+                                )
+                            }
+                        }
+                    }
+                },
+                {
+                    DiagramTool.entries.forEach { t ->
+                        ToolIcon(t.icon, tr(t.label), active = tool == t) { tool = t; runCatching { focus.requestFocus() } }
+                    }
+                },
+                {
+                    ToolIcon(Icons.AutoMirrored.Outlined.Undo, tr("Rückgängig (Strg+Z)"), enabled = undo.isNotEmpty()) { undoOnce() }
+                    ToolIcon(Icons.AutoMirrored.Outlined.Redo, tr("Wiederholen (Strg+Y)"), enabled = redo.isNotEmpty()) { redoOnce() }
+                },
+                {
+                    var arrange by remember { mutableStateOf(false) }
+                    Box {
+                        ToolLabel(tr("Anordnen") + " ▾") { arrange = true }
+                        DropdownMenu(arrange, { arrange = false }, commands = tr("Anordnen")) {
+                            DropdownMenuItem(
+                                text = { Text(tr("Automatisch anordnen")) }, enabled = d.kind != "board",
+                                leadingIcon = { Icon(Icons.Outlined.AutoFixHigh, contentDescription = null) },
+                                onClick = { arrange = false; set(Diagrams.arrange(d, force = true)) },
+                            )
+                            if (d.kind == "flow" || d.kind == "org") DropdownMenuItem(
+                                text = { Text(if (d.direction == "LR") tr("Von oben nach unten") else tr("Von links nach rechts")) },
+                                leadingIcon = { Spacer(Modifier.size(24.dp)) },
+                                onClick = { arrange = false; set(Diagrams.arrange(d.copy(direction = if (d.direction == "LR") "TD" else "LR"), force = true)) },
+                            )
+                        }
+                    }
+                },
+                {
+                    ToolIcon(Icons.Outlined.ZoomOut, tr("Verkleinern")) { zoom = (zoom / 1.2f).coerceAtLeast(0.3f) }
+                    ToolLabel("${(zoom * 100).toInt()} %") { zoom = 1f; pan = Offset(40f, 40f) }
+                    ToolIcon(Icons.Outlined.ZoomIn, tr("Vergrößern")) { zoom = (zoom * 1.2f).coerceAtMost(3f) }
+                    ToolIcon(Icons.Outlined.Code, if (mermaidOpen) tr("Mermaid ausblenden") else tr("Mermaid-Text"), active = mermaidOpen) {
+                        mermaidOpen = !mermaidOpen
+                        if (mermaidOpen) mermaidText = Diagrams.toMermaid(d) ?: ""
+                    }
+                },
+                selected?.let { id ->
+                    {
+                        var shapes by remember { mutableStateOf(false) }
+                        Box {
+                            ToolLabel(tr("Form") + " ▾") { shapes = true }
+                            DropdownMenu(shapes, { shapes = false }, commands = tr("Form")) {
+                                BOX_SHAPES.forEach { (shape, label) ->
+                                    DropdownMenuItem(
+                                        text = { Text(tr(label)) },
+                                        trailingIcon = { if (d.node(id)?.shape == shape) Icon(Icons.Outlined.Check, contentDescription = null) },
+                                        onClick = {
+                                            shapes = false
+                                            set(d.copy(nodes = d.nodes.map { if (it.id == id) Diagrams.measure(it.copy(shape = shape, w = 0f, h = 0f)).let { m -> m.copy(x = it.x + (it.w - m.w) / 2, y = it.y + (it.h - m.h) / 2) } else it }))
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        ToolIcon(Icons.Outlined.Edit, tr("Text ändern")) { editText = id }
+                        ToolIcon(Icons.Outlined.Delete, tr("Löschen (Entf)")) { deleteSelected() }
+                    }
+                },
+                { ToolIcon(Icons.Outlined.AutoAwesome, tr("Kana zeichnen lassen"), active = kanaOpen) { kanaOpen = !kanaOpen } },
+            ),
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+        // Kana zeichnet (AP-61): one slim line, opened from ✨ in the bar (open at once on an empty diagram).
+        if (kanaOpen) Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                wish, { wish = it }, singleLine = true, modifier = Modifier.weight(1f),
+                placeholder = { Text(tr("Kana zeichnet: Ablauf oder Thema beschreiben, z. B. „Antrag stellen, prüfen, bei Fehlern zurück, sonst genehmigen“"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+            )
             Spacer(Modifier.size(6.dp))
             Button(enabled = wish.isNotBlank() && !asking, onClick = {
                 asking = true
@@ -172,7 +259,7 @@ fun DiagramEditor(initial: Diagram, modifier: Modifier = Modifier, onChange: (Di
                 }
             }) { if (asking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary) else Text(tr("Zeichnen")) }
         }
-        HorizontalDivider(Modifier.padding(top = 6.dp))
+        HorizontalDivider()
         Row(Modifier.weight(1f).fillMaxWidth()) {
             val shapes = remember(d) { Diagrams.layout(d) }
             Box(Modifier.weight(1f).fillMaxHeight().background(Color(0xFFF7F8FA))) {

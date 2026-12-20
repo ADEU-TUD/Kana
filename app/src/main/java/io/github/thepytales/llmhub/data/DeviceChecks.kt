@@ -102,7 +102,7 @@ object DeviceChecks {
                     closePackage()
                     val head = line.removePrefix("== ").trim()
                     val id = head.substringBefore(' ')
-                    if (!Regex("APD?-\\d+").matches(id)) errors += "Zeile $lineNo: Paket „$id“ ist keine AP-/APD-Nummer"
+                    if (!Regex("APD?-\\d+[a-z]?").matches(id)) errors += "Zeile $lineNo: Paket „$id“ ist keine AP-/APD-Nummer"
                     if (packages.any { it.id == id }) errors += "Zeile $lineNo: Paket $id doppelt"
                     pkg = Package(id, head.substringAfter(' ', "").trim().removePrefix("·").trim(), DEVICES.keys, "", emptyList())
                     lastKey = null

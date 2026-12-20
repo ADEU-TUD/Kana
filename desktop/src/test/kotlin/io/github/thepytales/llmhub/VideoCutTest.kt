@@ -13,6 +13,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onRoot
@@ -350,7 +351,9 @@ class VideoCutTest {
         // Ruler 22, titles 26 + 3, V2 40 + 3, then V1 (56).
         val v1 = rowBottom + 22f + 29f + 43f + 28f
         val width = onRoot().fetchSemanticsNode().boundsInRoot.width
-        val x15 = 118f + (width - 118f - 20f) / 2f
+        // The timeline begins right of the rail (APD-17b): heads 118, then the tracks.
+        val railEnd = onNodeWithTag("video.rail", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.right + 1f
+        val x15 = railEnd + 118f + (width - railEnd - 118f - 20f) / 2f
         onRoot().performTouchInput { click(Offset(x15, v1)) }
         settle(6)
         assertEquals(2, stored().clips.size, "Klinge hat geschnitten")
@@ -363,7 +366,7 @@ class VideoCutTest {
         assertEquals(2, stored().markers.size)
         assertTrue(!stored().magnet)
         // Lock V1: the blade does nothing there.
-        onNodeWithContentDescription("Spur V1 sperren").performClick()
+        onNodeWithContentDescription("Spur Video sperren").performClick()
         settle(4)
         assertTrue(stored().track("V1").locked)
         // The tooltip of the track head (AP-70) is a second root while the mouse is on it: the window is the first.

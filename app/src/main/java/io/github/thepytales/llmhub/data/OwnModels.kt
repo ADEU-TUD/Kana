@@ -135,11 +135,16 @@ class OwnModels(private val dir: () -> File, val versions: List<ModelVersion>) {
 
     private fun memo(f: File) = File(f.path + ".fassung")
 
-    /** SHA-256 of [f], from the memo if size and time still match. */
+    /**
+     * SHA-256 of [f], from the memo if size and time still match – and the memo was written clearly after the file's
+     * last change: a file replaced by other bytes of the same size within the clock's step (a second on some file
+     * systems) keeps its time, so a memo from that moment could name the old sum.
+     */
     fun sha256Of(f: File): String {
         val m = memo(f)
         runCatching { m.readText().trim().split('\t') }.getOrNull()?.takeIf { it.size == 3 }?.let { (size, time, sha) ->
-            if (size.toLongOrNull() == f.length() && time.toLongOrNull() == f.lastModified() && sha.length == 64) return sha
+            val settled = m.lastModified() - f.lastModified() > 2_000
+            if (settled && size.toLongOrNull() == f.length() && time.toLongOrNull() == f.lastModified() && sha.length == 64) return sha
         }
         return FileDownload.sha256(f).also { remember(f, it) }
     }

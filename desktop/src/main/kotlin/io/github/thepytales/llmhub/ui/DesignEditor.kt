@@ -35,6 +35,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
@@ -194,18 +196,24 @@ private fun DesignEditorBody(c: AppContainer, id: String, onClose: () -> Unit) {
         }
     }
     val focus = remember { FocusRequester() }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    // Fläche zuerst (APD-16): the head like the other editors, the tools in one bar over the canvas (not a column at
+    // the left), the properties of the chosen element at the right – narrower on a small laptop – and the pages in one
+    // slim row.
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    val compact = maxWidth < 1100.dp
+    Column(Modifier.fillMaxSize()) {
         EditorTopBar(c, state, onClose)
         HorizontalDivider()
+        DesignToolBar(c, state)
+        HorizontalDivider()
         Row(Modifier.weight(1f).fillMaxWidth()) {
-            ToolRail(c, state)
-            VerticalDivider()
             Box(Modifier.weight(1f).fillMaxHeight()) { DesignCanvas(state, focus) }
             VerticalDivider()
-            Box(Modifier.width(300.dp).fillMaxHeight()) { PropertiesPanel(c, state) }
+            Box(Modifier.width(if (compact) 264.dp else 300.dp).fillMaxHeight()) { PropertiesPanel(c, state) }
         }
         HorizontalDivider()
         PageStrip(state)
+    }
     }
     LaunchedEffect(id) { runCatching { focus.requestFocus() } }
 }
@@ -215,12 +223,9 @@ private fun DesignEditorBody(c: AppContainer, id: String, onClose: () -> Unit) {
 @Composable
 private fun EditorTopBar(c: AppContainer, state: DesignEditorState, onClose: () -> Unit) {
     val d = state.design
-    var title by remember(d.id) { mutableStateOf(d.title) }
-    var exportMenu by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     fun export(label: String, ext: String, write: (File) -> File?) {
-        exportMenu = false
         scope.launch {
             val target = withContext(Dispatchers.IO) { DesktopActions.pickSaveFile(tr("Speichern unter"), c.designs.fileName(state.design, ext), ext) } ?: return@launch
             busy = label
@@ -230,71 +235,51 @@ private fun EditorTopBar(c: AppContainer, state: DesignEditorState, onClose: () 
                 .onFailure { Notices.error(tr("Export fehlgeschlagen:") + " " + (it.message ?: it.javaClass.simpleName)) }
         }
     }
-    // APD-26: at 1366 × 768 (150 %) the fixed title field pushed „Exportieren“ into a column one letter wide. The title
-    // now gives way, the format and the zoom buttons step back on narrow windows, buttons never wrap.
+    var renaming by remember { mutableStateOf(false) }
+    if (renaming) TextPrompt(tr("Umbenennen"), d.title, onDismiss = { renaming = false }) { t ->
+        renaming = false
+        if (t.isNotBlank()) state.edit("title") { x -> x.copy(title = t.trim()) }
+    }
+    // The same head as Dokument, Folien and Whiteboard (APD-16): the title is text (click: rename) instead of a large
+    // field, Rückgängig and zoom moved into the bar, „Mit Kana ändern“ is ✨ like in the other editors.
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-    val wide = maxWidth >= 1100.dp
     val narrow = maxWidth < 760.dp
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = tr("Zurück")) }
-        OutlinedTextField(
-            value = title,
-            onValueChange = { title = it; if (it.isNotBlank()) state.edit("title") { x -> x.copy(title = it.trim()) } },
-            singleLine = true,
-            modifier = Modifier.weight(1f, fill = !wide).widthIn(min = 120.dp, max = 320.dp),
-            textStyle = MaterialTheme.typography.titleSmall,
-        )
-        Spacer(Modifier.size(8.dp))
-        if (wide) Text(
-            listOfNotNull(DesignFormat.byId(d.format)?.let { "${it.label} · ${it.sizeLabel}" }).joinToString(),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = state::undo, enabled = state.canUndo) { Icon(Icons.AutoMirrored.Outlined.Undo, contentDescription = tr("Rückgängig" + " (Strg+Z)")) }
-        IconButton(onClick = state::redo, enabled = state.canRedo) { Icon(Icons.AutoMirrored.Outlined.Redo, contentDescription = tr("Wiederholen" + " (Strg+Y)")) }
-        if (!narrow) IconButton(onClick = { state.zoomBy(1 / 1.25f) }) { Icon(Icons.Outlined.ZoomOut, contentDescription = tr("Verkleinern")) }
-        TextButton(onClick = state::resetView) { Text("${(state.zoom * 100).toInt()} %", maxLines = 1, softWrap = false) }
-        if (!narrow) IconButton(onClick = { state.zoomBy(1.25f) }) { Icon(Icons.Outlined.ZoomIn, contentDescription = tr("Vergrößern")) }
-        Spacer(Modifier.size(8.dp))
-        OutlinedButton(onClick = {
+    EditorHeader(
+        title = d.title, onBack = onClose, onRename = { renaming = true },
+        status = busy ?: DesignFormat.byId(d.format)?.let { "${it.label} · ${it.sizeLabel}" }, busy = busy != null,
+        narrow = narrow, icon = Icons.Outlined.Palette, help = "design",
+        exportMenu = { close ->
+            val many = d.pages.size > 1
+            fun go(label: String, ext: String, write: (File) -> File?) { close(); export(label, ext, write) }
+            DropdownMenuItem(
+                text = { Text(if (d.screen) tr("PNG ({0})", DesignFormat.byId(d.format)?.sizeLabel) else tr("PNG (150 dpi)")) },
+                onClick = { go("PNG …", if (many) "zip" else "png") { f -> DesignExport.writePng(state.design, f, DesignExport.pngScale(state.design)) } },
+            )
+            DropdownMenuItem(
+                text = { Text(if (d.screen) tr("PNG doppelte Auflösung") else tr("PNG (300 dpi)")) },
+                onClick = { go("PNG …", if (many) "zip" else "png") { f -> DesignExport.writePng(state.design, f, DesignExport.pngScale(state.design, dpi = 300, factor = 2)) } },
+            )
+            DropdownMenuItem(text = { Text(tr("PDF (Druck)")) }, onClick = { go("PDF …", "pdf") { f -> DesignExport.writePdf(state.design, f); f } })
+            DropdownMenuItem(text = { Text(tr("PDF für die Druckerei (3 mm Beschnitt, Schnittmarken)")) }, onClick = { go("PDF …", "pdf") { f -> DesignExport.writePdf(state.design, f, bleed = true); f } })
+            DropdownMenuItem(text = { Text(tr("PowerPoint (bearbeitbar)")) }, onClick = { go("PowerPoint …", "pptx") { f -> DesignExport.writePptx(state.design, f); f } })
+        },
+    ) {
+        IconButton(onClick = {
             ChatHandoff.pending.value = ChatHandoff.Content(
                 tr("Ändere das Design „{0}“ ({1} {2}): ", d.title, DesignTools.ID_LABEL, d.id), emptyList(),
                 mode = ChatModes.DESIGN.id.takeIf { d.chatId == null || c.chats.conversations.value.none { it.id == d.chatId } },
                 chatId = d.chatId?.takeIf { cid -> c.chats.conversations.value.any { it.id == cid } },
             )
             ChatHandoff.open.value = d.chatId?.takeIf { cid -> c.chats.conversations.value.any { it.id == cid } }.orEmpty()
-        }) { Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp)); Spacer(Modifier.size(4.dp)); Text(tr("Mit Kana ändern"), maxLines = 1, softWrap = false) }
-        Spacer(Modifier.size(8.dp))
-        Box {
-            Button(onClick = { exportMenu = true }, enabled = busy == null) {
-                if (busy != null) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
-                else Icon(Icons.Outlined.FileDownload, null, Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text(busy ?: tr("Exportieren"), maxLines = 1, softWrap = false)
-            }
-            DropdownMenu(expanded = exportMenu, onDismissRequest = { exportMenu = false }, commands = tr("Exportieren")) {
-                val many = d.pages.size > 1
-                DropdownMenuItem(
-                    text = { Text(if (d.screen) tr("PNG ({0})", DesignFormat.byId(d.format)?.sizeLabel) else tr("PNG (150 dpi)")) },
-                    onClick = { export("PNG …", if (many) "zip" else "png") { f -> DesignExport.writePng(state.design, f, DesignExport.pngScale(state.design)) } },
-                )
-                DropdownMenuItem(
-                    text = { Text(if (d.screen) tr("PNG doppelte Auflösung") else tr("PNG (300 dpi)")) },
-                    onClick = { export("PNG …", if (many) "zip" else "png") { f -> DesignExport.writePng(state.design, f, DesignExport.pngScale(state.design, dpi = 300, factor = 2)) } },
-                )
-                DropdownMenuItem(text = { Text(tr("PDF (Druck)")) }, onClick = { export("PDF …", "pdf") { f -> DesignExport.writePdf(state.design, f); f } })
-                DropdownMenuItem(text = { Text(tr("PDF für die Druckerei (3 mm Beschnitt, Schnittmarken)")) }, onClick = { export("PDF …", "pdf") { f -> DesignExport.writePdf(state.design, f, bleed = true); f } })
-                DropdownMenuItem(text = { Text(tr("PowerPoint (bearbeitbar)")) }, onClick = { export("PowerPoint …", "pptx") { f -> DesignExport.writePptx(state.design, f); f } })
-            }
-        }
+        }) { Icon(Icons.Outlined.AutoAwesome, contentDescription = tr("Mit Kana ändern"), tint = MaterialTheme.colorScheme.primary) }
     }
     }
 }
 
-// ── Tools on the left ───────────────────────────────────────────────────────────────────────────────
+// ── Tools over the canvas (APD-16; before a column at the left) ───────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun ToolRail(c: AppContainer, state: DesignEditorState) {
+private fun DesignToolBar(c: AppContainer, state: DesignEditorState) {
     var shapes by remember { mutableStateOf(false) }
     var texts by remember { mutableStateOf(false) }
     var logos by remember { mutableStateOf(false) }
@@ -308,12 +293,14 @@ private fun ToolRail(c: AppContainer, state: DesignEditorState) {
         val bytes = withContext(Dispatchers.IO) { runCatching { f.readBytes() }.getOrNull() } ?: return@launch
         addPicture(c, state, bytes, f.nameWithoutExtension)
     }
-    Column(
-        Modifier.width(84.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
+    OverflowBar(listOf(
+        {
+            ToolIcon(Icons.AutoMirrored.Outlined.Undo, tr("Rückgängig (Strg+Z)"), enabled = state.canUndo) { state.undo() }
+            ToolIcon(Icons.AutoMirrored.Outlined.Redo, tr("Wiederholen (Strg+Y)"), enabled = state.canRedo) { state.redo() }
+        },
+        {
         Box {
-            RailButton(Icons.Outlined.TextFields, tr("Text")) { texts = true }
+            ToolButton(Icons.Outlined.TextFields, tr("Text")) { texts = true }
             DropdownMenu(expanded = texts, onDismissRequest = { texts = false }, commands = tr("Text")) {
                 listOf(
                     Triple(tr("Überschrift"), 0.055f, true),
@@ -334,7 +321,7 @@ private fun ToolRail(c: AppContainer, state: DesignEditorState) {
             }
         }
         Box {
-            RailButton(Icons.Outlined.Category, tr("Formen")) { shapes = true }
+            ToolButton(Icons.Outlined.Category, tr("Formen")) { shapes = true }
             DropdownMenu(expanded = shapes, onDismissRequest = { shapes = false }, commands = tr("Formen")) {
                 val s = unit * 0.25f
                 listOf(
@@ -349,18 +336,20 @@ private fun ToolRail(c: AppContainer, state: DesignEditorState) {
                 ).forEach { (label, e) -> DropdownMenuItem(text = { Text(label) }, onClick = { shapes = false; state.add(e) }) }
             }
         }
-        RailButton(Icons.Outlined.EmojiSymbols, tr("Symbol")) { symbols = true }
-        RailButton(Icons.Outlined.Image, tr("Bild")) { pickImage() }
-        RailButton(Icons.Outlined.AutoAwesome, tr("Bild erzeugen")) { generate = true }
+        ToolButton(Icons.Outlined.Image, tr("Bild")) { pickImage() }
+        ToolIcon(Icons.Outlined.AutoAwesome, tr("Bild erzeugen")) { generate = true }
+        },
+        {
+        ToolIcon(Icons.Outlined.EmojiSymbols, tr("Symbol")) { symbols = true }
         // Tables on the canvas (AP-50): the TUD table style, editable in the panel, also on slides.
-        RailButton(Icons.Outlined.TableChart, tr("Tabelle")) {
+        ToolIcon(Icons.Outlined.TableChart, tr("Tabelle")) {
             state.add(DesignElement(kind = ElementKind.TABLE, w = d.width * 0.7f, h = unit * 0.25f, rows = io.github.thepytales.llmhub.creative.CanvasTable.blank(), fontSize = unit * 0.016f / DesignFormat.MM_PER_PT, color = "#000000"))
         }
-        RailButton(Icons.Outlined.QrCode2, tr("QR-Code")) {
+        ToolIcon(Icons.Outlined.QrCode2, tr("QR-Code")) {
             state.add(DesignElement(kind = ElementKind.QR, w = unit * 0.2f, h = unit * 0.2f, text = "https://tu-dresden.de", color = TudBrand.BLUE, fill = "#FFFFFF"))
         }
         Box {
-            RailButton(Icons.Outlined.School, tr("Logo")) { logos = true }
+            ToolButton(Icons.Outlined.School, tr("Logo")) { logos = true }
             DropdownMenu(expanded = logos, onDismissRequest = { logos = false }, commands = tr("Logo")) {
                 val w = unit * 0.3f
                 fun logo(src: String, ratio: Float) = DesignElement(kind = ElementKind.IMAGE, src = src, w = w, h = w / ratio, fitMode = "contain", alt = "Logo")
@@ -383,7 +372,13 @@ private fun ToolRail(c: AppContainer, state: DesignEditorState) {
                 if (c.logos.current.isEmpty()) DropdownMenuItem(text = { Text(tr("Eigene Logos: Einstellungen › Dokumente & Logos"), style = MaterialTheme.typography.bodySmall) }, onClick = { logos = false }, enabled = false)
             }
         }
-    }
+        },
+        {
+            ToolIcon(Icons.Outlined.ZoomOut, tr("Verkleinern")) { state.zoomBy(1 / 1.25f) }
+            ToolLabel("${(state.zoom * 100).toInt()} %") { state.resetView() }
+            ToolIcon(Icons.Outlined.ZoomIn, tr("Vergrößern")) { state.zoomBy(1.25f) }
+        },
+    ), Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp))
     if (symbols) SymbolPicker(onDismiss = { symbols = false }) { name ->
         symbols = false
         val s = unit * 0.12f
@@ -410,18 +405,6 @@ internal fun addPicture(c: AppContainer, state: DesignEditorState, bytes: ByteAr
     val target = state.single?.takeIf { it.kind == ElementKind.IMAGE && !it.src.startsWith("logo:") }
     if (target != null) state.updateSelected { it.copy(src = name, cropX = 0f, cropY = 0f, cropW = 1f, cropH = 1f, alt = alt) }
     else state.add(DesignElement(kind = ElementKind.IMAGE, src = name, w = w, h = h, alt = alt))
-}
-
-@Composable
-private fun RailButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    ToolCommand(label, tr("Leiste"), onClick)
-    Column(
-        Modifier.width(76.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
 }
 
 /** Symbols: the TUD icon sets of the CD package (by theme) and further Material symbols. */
@@ -1248,29 +1231,24 @@ private fun ColorField(label: String, value: String, allowNone: Boolean, onPick:
 @Composable
 private fun PageStrip(state: DesignEditorState) {
     val d = state.design
-    Row(Modifier.fillMaxWidth().height(104.dp).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // One slim row (APD-16; before two rows of buttons): the pages, then their tools as symbols.
+    Row(Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             d.pages.forEachIndexed { i, p ->
                 val selected = i == state.page
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
-                        Modifier.height(66.dp).border(if (selected) 2.dp else 1.dp, if (selected) EditorAccent else Color(0x22000000)).clickable { state.page = i; state.selection = emptySet() },
+                        Modifier.height(48.dp).border(if (selected) 2.dp else 1.dp, if (selected) EditorAccent else Color(0x22000000)).clickable { state.page = i; state.selection = emptySet() },
                     ) { PageThumb(d, i, p.hashCode()) }
                     Text("${i + 1}", style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
-        Column {
-            Row {
-                TextButton(onClick = { state.addPage(copyCurrent = false) }) { Icon(Icons.Outlined.Add, null, Modifier.size(16.dp)); Text(tr("Seite")) }
-                TextButton(onClick = { state.addPage(copyCurrent = true) }) { Icon(Icons.Outlined.ContentCopy, null, Modifier.size(16.dp)); Text(tr("Verdoppeln")) }
-            }
-            Row {
-                TextButton(onClick = { state.movePage(-1) }, enabled = state.page > 0) { Text("◀") }
-                TextButton(onClick = { state.movePage(1) }, enabled = state.page < d.pages.size - 1) { Text("▶") }
-                TextButton(onClick = { state.deletePage() }, enabled = d.pages.size > 1) { Icon(Icons.Outlined.Delete, null, Modifier.size(16.dp)); Text(tr("Löschen")) }
-            }
-        }
+        ToolIcon(Icons.Outlined.Add, tr("Neue Seite")) { state.addPage(copyCurrent = false) }
+        ToolIcon(Icons.Outlined.ContentCopy, tr("Seite verdoppeln")) { state.addPage(copyCurrent = true) }
+        ToolIcon(Icons.AutoMirrored.Outlined.ArrowBack, tr("Seite nach vorn"), enabled = state.page > 0) { state.movePage(-1) }
+        ToolIcon(Icons.AutoMirrored.Outlined.ArrowForward, tr("Seite nach hinten"), enabled = state.page < d.pages.size - 1) { state.movePage(1) }
+        ToolIcon(Icons.Outlined.Delete, tr("Seite löschen"), enabled = d.pages.size > 1) { state.deletePage() }
     }
 }
 

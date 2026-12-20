@@ -2,6 +2,14 @@ package io.github.thepytales.llmhub.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.material.icons.outlined.VideoCall
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -120,6 +128,49 @@ internal data class LaneRow(val key: String, val top: Float, val height: Float, 
     val number: Int get() = key.drop(1).toIntOrNull() ?: 0
 }
 
+/**
+ * The name of a lane in plain words (APD-17b, „A mit B“): Text, Video, Video 2 …, Ton, Ton 2 …, Untertitel – before
+ * „Titel“, „V1“, „V2“, „A1“ as in Resolve.
+ */
+internal fun laneName(key: String): String = when {
+    key == "T" -> tr("Text")
+    key == "S" -> tr("Untertitel")
+    key == "V1" -> tr("Video")
+    key == "A1" -> tr("Ton")
+    key.startsWith("V") -> tr("Video {0}", key.drop(1))
+    key.startsWith("A") -> tr("Ton {0}", key.drop(1))
+    else -> key
+}
+
+/**
+ * Ctrl+mouse wheel zooms around the mouse (APD-17b): the time under [x] stays under it. [left] is where the tracks
+ * begin, [pps] the pixels per second at [zoom]; gives the new zoom and scroll.
+ */
+internal fun zoomAround(zoom: Float, scroll: Float, pps: Float, x: Float, left: Float, factor: Float): Pair<Float, Float> {
+    val z = (zoom * factor).coerceIn(1f, 24f)
+    val at = (x - left + scroll) / pps
+    val newPps = pps * z / zoom
+    return z to (at * newPps - (x - left)).coerceAtLeast(0f)
+}
+
+/** A lane high enough for its name at the top and lock, mute and hide below it (APD-17b). */
+internal fun headsBelow(lane: LaneRow, u: Float): Boolean = !lane.folded && lane.height >= 38f * u
+
+/**
+ * The frame of a selected clip (APD-17b: „gewählte Clips deutlich“): a strong orange frame, slightly lit inside, and a
+ * grip at each edge – the edges that can be dragged.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.selectedFrame(at: Offset, size: Size, u: Float) {
+    drawRoundRect(Color(0x33FFFFFF), at, size, CornerRadius(5f))
+    drawRoundRect(SELECTED, at, size, CornerRadius(5f), style = Stroke(2.5f * u))
+    if (size.width > 24f * u) {
+        val gh = size.height * 0.45f
+        val gy = at.y + (size.height - gh) / 2
+        drawRoundRect(Color.White, Offset(at.x + 3f * u, gy), Size(3f * u, gh), CornerRadius(1.5f * u))
+        drawRoundRect(Color.White, Offset(at.x + size.width - 6f * u, gy), Size(3f * u, gh), CornerRadius(1.5f * u))
+    }
+}
+
 /** Height of a folded lane in dp (AP-70). */
 internal const val FOLDED_LANE = 14f
 
@@ -164,15 +215,23 @@ internal fun VideoTimelineView(
     h: History, player: VideoPlayer, pos: Double, sel: Sel, tool: CutTool, drag: PoolDrag,
     onSelect: (Sel) -> Unit, onDropItem: (PoolItem, String, Double) -> Unit, modifier: Modifier = Modifier,
     view: TimelineState = remember { TimelineState() }, scale: Float = 1f, folded: Set<String> = emptySet(), onFold: ((String) -> Unit)? = null,
-    menu: (@Composable (Sel, Double, () -> Unit) -> Unit)? = null,
+    menu: (@Composable (Sel, Double, String?, () -> Unit) -> Unit)? = null,
+    onAdd: (() -> Unit)? = null,
 ) {
     val p = h.project
     val playing by player.playing.collectAsState()
     // Right-click (AP-121): where, on what and at which time the menu opened.
     var context by remember { mutableStateOf<Triple<Offset, Sel, Double>?>(null) }
+    // The lane the right-click was on (for „Lücke schließen“, APD-17b).
+    var contextLane by remember { mutableStateOf<String?>(null) }
     // Under the mouse (AP-121): the element (a light frame) and the pointer (resize at edges, hand on a clip).
     var hoverId by remember { mutableStateOf<String?>(null) }
     var hoverIcon by remember { mutableStateOf(PointerIcon.Default) }
+    // The lane whose head is under the mouse (APD-17b): its lock, mute and hide show.
+    var headHover by remember { mutableStateOf<String?>(null) }
+    // While an edge or a clip is dragged (APD-17b): the time there and whether it snapped to an edge, the playhead or
+    // a marker – drawn as a line with the time.
+    var guide by remember { mutableStateOf<Pair<Double, Boolean>?>(null) }
     val measurer = rememberTextMeasurer()
     var zoom by view::zoom
     var scroll by view::scroll
@@ -247,7 +306,11 @@ internal fun VideoTimelineView(
                             val edge = 7f * u
                             val tolerance = 8f * u / pxPerSec
                             val snaps by lazy { VideoEdit.snapPoints(base) + player.position.value }
-                            fun snapped(t: Double, except: String? = null) = if (base.magnet) VideoEdit.snap(t, if (except == null) snaps else VideoEdit.snapPoints(base, except) + player.position.value, tolerance.toDouble()) else t
+                            fun snapped(t: Double, except: String? = null): Double {
+                                val r = if (base.magnet) VideoEdit.snap(t, if (except == null) snaps else VideoEdit.snapPoints(base, except) + player.position.value, tolerance.toDouble()) else t
+                                guide = r.coerceAtLeast(0.0) to (abs(r - t) > 1e-9)
+                                return r
+                            }
                             var marked = false
                             fun apply(f: (VideoProject) -> VideoProject) {
                                 val next = f(base).linked()
@@ -403,6 +466,7 @@ internal fun VideoTimelineView(
                                 }
                                 else -> { onSelect(Sel.None); player.seek(h.project, time) }
                             }
+                            guide = null
                             while (true) {
                                 val ev = awaitPointerEvent()
                                 val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
@@ -410,13 +474,14 @@ internal fun VideoTimelineView(
                                 action?.invoke(ch.position.x - at.x, ch.position.y - at.y)
                                 ch.consume()
                             }
+                            guide = null
                         }
                     }
                     .pointerInput(Unit) {
                         awaitPointerEventScope {
                             while (true) {
                                 val ev = awaitPointerEvent()
-                                if (ev.type == PointerEventType.Exit) { hoverId = null; hoverIcon = PointerIcon.Default; continue }
+                                if (ev.type == PointerEventType.Exit) { hoverId = null; hoverIcon = PointerIcon.Default; headHover = null; continue }
                                 val rightClick = ev.type == PointerEventType.Press && ev.buttons.isSecondaryPressed
                                 if (ev.type != PointerEventType.Move && ev.type != PointerEventType.Enter && !rightClick) continue
                                 val at = ev.changes.firstOrNull()?.position ?: continue
@@ -427,12 +492,18 @@ internal fun VideoTimelineView(
                                 val ls = now[4] as List<LaneRow>
                                 fun xx(t: Double) = left + (t * pps).toFloat() - sc0
                                 val time = ((at.x - left + sc0) / pps).toDouble()
+                                // Over the head of a lane: its lock, mute and hide show (APD-17b).
+                                headHover = if (at.x < left) ls.firstOrNull { at.y >= it.top && at.y <= it.bottom }?.key else null
                                 if (at.x < left || (at.y < 22f * u && !rightClick)) { hoverId = null; hoverIcon = PointerIcon.Default; continue }
                                 val hit = hitAt(base, ls, at, time, base.starts(), u, ::xx)
                                 // Right-click (AP-121): select what is there and show what can be done with it. A secondary
                                 // press is no „down“ for the gestures, so it is read here.
                                 if (rightClick) {
-                                    if (menu != null) { onSelect(hit); context = Triple(at, hit, time.coerceAtLeast(0.0)) }
+                                    if (menu != null) {
+                                        onSelect(hit)
+                                        contextLane = ls.firstOrNull { at.y >= it.top - 1.5f * u && at.y <= it.bottom + 1.5f * u }?.key
+                                        context = Triple(at, hit, time.coerceAtLeast(0.0))
+                                    }
                                     ev.changes.forEach { it.consume() }
                                     continue
                                 }
@@ -460,7 +531,11 @@ internal fun VideoTimelineView(
                                     // Over the track heads or with Umschalt the tracks scroll up and down (AP-70).
                                     val maxVNow = now[5] as Float
                                     val vertical = (ev.keyboardModifiers.isShiftPressed || ch.position.x < left) && maxVNow > 0f
-                                    if (ev.keyboardModifiers.isCtrlPressed) zoom = (zoom * if (d.y > 0) 0.85f else 1.18f).coerceIn(1f, 24f)
+                                    if (ev.keyboardModifiers.isCtrlPressed) {
+                                        // Around the mouse (APD-17b): the time under it stays where it is.
+                                        val (z, s2) = zoomAround(zoom, now[1] as Float, now[0] as Float, ch.position.x, left, if (d.y > 0) 0.85f else 1.18f)
+                                        zoom = z; scroll = s2
+                                    }
                                     else if (vertical) view.vscroll = (view.vscroll.coerceIn(0f, maxVNow) + (d.y + d.x) * 40f).coerceIn(0f, maxVNow)
                                     else scroll = (scroll + (d.y + d.x) * 60f).coerceIn(0f, now[2] as Float)
                                     ev.changes.forEach { it.consume() }
@@ -510,14 +585,12 @@ internal fun VideoTimelineView(
                 // Lanes: a light band each, the name at the left (after the fold arrow).
                 lanes.forEach { lane ->
                     drawRect(Color(0x08000000), Offset(left, lane.top), Size(size.width - left, lane.height))
-                    val name = when {
-                        lane.key == "T" -> tr("Titel")
-                        lane.key == "S" -> tr("Untertitel")
-                        else -> lane.key
-                    }
+                    val name = laneName(lane.key)
                     val dim = (lane.video && p.track(lane.key).hidden) || (lane.audio && p.track(lane.key).muted)
                     val style = if (dim) small.copy(color = labelColor.copy(alpha = 0.4f)) else small
-                    label(name, Offset(20f * u, lane.top + lane.height / 2 - (if (lane.folded) 7f else 8f) * u), if (lane.folded) style.copy(fontSize = 9.sp) else style)
+                    // A high lane has its name at the top and lock, mute and hide below (on hover, APD-17b).
+                    val y = if (headsBelow(lane, u)) lane.top + 3f * u else lane.top + lane.height / 2 - (if (lane.folded) 7f else 8f) * u
+                    label(name, Offset(20f * u, y), if (lane.folded) style.copy(fontSize = 9.sp) else style, left - 24f * u)
                 }
                 val starts = p.starts()
                 fun lane(key: String) = lanes.first { it.key == key }
@@ -545,7 +618,7 @@ internal fun VideoTimelineView(
                     val hidden = p.track("V1").hidden
                     drawRoundRect((if (i % 2 == 0) V1A else V1B).copy(alpha = if (hidden) 0.35f else 1f), Offset(x0, v1.top), Size(maxOf(2f, x1 - x0 - 1f), v1.height), CornerRadius(5f))
                     if (!v1.folded && !c.muted && !p.track("V1").muted) wave(c.path, c.inSec + (x0 - x(starts[i])) / pxPerSec, c.length, x0, x1, v1.top + v1.height * 0.55f, v1.height * 0.42f, Color(0x55FFFFFF))
-                    if (selected) drawRoundRect(SELECTED, Offset(x0, v1.top), Size(maxOf(2f, x1 - x0 - 1f), v1.height), CornerRadius(5f), style = Stroke(3f))
+                    if (selected) selectedFrame(Offset(x0, v1.top), Size(maxOf(2f, x1 - x0 - 1f), v1.height), u)
                     else if (hoverId == c.id) drawRoundRect(Color(0x99FFFFFF), Offset(x0, v1.top), Size(maxOf(2f, x1 - x0 - 1f), v1.height), CornerRadius(5f), style = Stroke(2f))
                     // Effects of AP-54 after the name („2× · Zoom · 3 Bereiche“).
                     val fxText = if (c.fx.isNone) "" else io.github.thepytales.llmhub.video.VideoFx.summary(c.fx)
@@ -557,7 +630,7 @@ internal fun VideoTimelineView(
                     }
                 }
                 // An empty project: what to do, right where the clips will be (AP-121).
-                if (p.clips.isEmpty() && !v1.folded) label(tr("Videos aus dem Medienpool oder dem Explorer hierher ziehen"), Offset(left + 12f * u, v1.top + v1.height / 2 - 8f * u), small, size.width - left - 24f * u)
+                if (p.clips.isEmpty() && !v1.folded && onAdd == null) label(tr("Videos aus dem Medienpool oder dem Explorer hierher ziehen"), Offset(left + 12f * u, v1.top + v1.height / 2 - 8f * u), small, size.width - left - 24f * u)
                 // Pictures on V2 ….
                 p.layers.forEach { l ->
                     val ln = lanes.firstOrNull { it.key == "V${l.track}" } ?: return@forEach
@@ -565,7 +638,7 @@ internal fun VideoTimelineView(
                     if (x1 < left || x0 > size.width) return@forEach
                     val selected = sel is Sel.Layer && sel.id == l.id
                     drawRoundRect(LAYER.copy(alpha = if (p.track(ln.key).hidden) 0.35f else 1f), Offset(x0, ln.top), Size(maxOf(2f, x1 - x0 - 1f), ln.height), CornerRadius(5f))
-                    if (selected) drawRoundRect(SELECTED, Offset(x0, ln.top), Size(maxOf(2f, x1 - x0 - 1f), ln.height), CornerRadius(5f), style = Stroke(3f))
+                    if (selected) selectedFrame(Offset(x0, ln.top), Size(maxOf(2f, x1 - x0 - 1f), ln.height), u)
                     else if (hoverId == l.id) drawRoundRect(Color(0x99FFFFFF), Offset(x0, ln.top), Size(maxOf(2f, x1 - x0 - 1f), ln.height), CornerRadius(5f), style = Stroke(2f))
                     if (x1 - x0 > 30 && ln.height >= 18f * u) label(l.name, Offset(x0 + 5f, ln.top + 4f), TextStyle(fontSize = 10.sp, color = Color.White), x1 - x0 - 8f)
                     if (x1 - x0 > 30 && ln.height >= 34f * u) label(tr("Bild-in-Bild") + " · " + clock(l.length, true), Offset(x0 + 5f, ln.top + 19f * u), TextStyle(fontSize = 9.sp, color = Color(0xCCFFFFFF)), x1 - x0 - 8f)
@@ -579,7 +652,7 @@ internal fun VideoTimelineView(
                     val color = (if (a.linkedTo != null) LINKED else SOUND).copy(alpha = if (p.track(ln.key).muted) 0.35f else 1f)
                     drawRoundRect(color, Offset(x0, ln.top), Size(maxOf(2f, x1 - x0 - 1f), ln.height), CornerRadius(5f))
                     if (!ln.folded) wave(a.path, a.inSec + (x0 - x(a.startSec)) / pxPerSec, a.length, x0, x1, ln.top + 2f, ln.height - 4f, Color(0x66FFFFFF))
-                    if (selected) drawRoundRect(SELECTED, Offset(x0, ln.top), Size(maxOf(2f, x1 - x0 - 1f), ln.height), CornerRadius(5f), style = Stroke(3f))
+                    if (selected) selectedFrame(Offset(x0, ln.top), Size(maxOf(2f, x1 - x0 - 1f), ln.height), u)
                     else if (hoverId == a.id) drawRoundRect(Color(0x99FFFFFF), Offset(x0, ln.top), Size(maxOf(2f, x1 - x0 - 1f), ln.height), CornerRadius(5f), style = Stroke(2f))
                     if (x1 - x0 > 30 && ln.height >= 18f * u) label((if (a.linkedTo != null) "∞ " else "") + a.name, Offset(x0 + 5f, ln.top + 4f), TextStyle(fontSize = 10.sp, color = Color.White), x1 - x0 - 8f)
                 }
@@ -590,7 +663,7 @@ internal fun VideoTimelineView(
                     if (x1 < left || x0 > size.width) return@forEach
                     val selected = sel is Sel.Title && sel.id == o.id
                     drawRoundRect(Color(0xFF97C6FF), Offset(x0, tl.top), Size(maxOf(2f, x1 - x0), tl.height), CornerRadius(5f))
-                    if (selected) drawRoundRect(SELECTED, Offset(x0, tl.top), Size(maxOf(2f, x1 - x0), tl.height), CornerRadius(5f), style = Stroke(3f))
+                    if (selected) selectedFrame(Offset(x0, tl.top), Size(maxOf(2f, x1 - x0), tl.height), u)
                     else if (hoverId == o.id) drawRoundRect(Color(0xCC001450), Offset(x0, tl.top), Size(maxOf(2f, x1 - x0), tl.height), CornerRadius(5f), style = Stroke(1.5f))
                     if (x1 - x0 > 30 && tl.height >= 18f * u) label(TextOverlay.label(o.style) + ": " + o.text, Offset(x0 + 5f, tl.top + 5f), TextStyle(fontSize = 10.sp, color = Color(0xFF001450)), x1 - x0 - 8f)
                 }
@@ -624,38 +697,84 @@ internal fun VideoTimelineView(
                     drawLine(brand, Offset(px, 0f), Offset(px, size.height), 2f)
                     drawCircle(brand, 5f, Offset(px, 6f))
                 }
+                // While dragging (APD-17b): where the edge is, with its time; snapped, a strong line in the colour of the
+                // selection (the edge sits on a cut, the playhead or a marker).
+                guide?.let { (gt, isSnap) ->
+                    val gx = x(gt)
+                    if (gx >= left && gx <= size.width) {
+                        if (isSnap) drawLine(SELECTED, Offset(gx, 22f * u), Offset(gx, size.height), 2f * u)
+                        val text = clock(gt, true)
+                        val tl = measurer.measure(text, TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White))
+                        val bx = (gx - tl.size.width / 2f - 5f * u).coerceIn(left, size.width - tl.size.width - 10f * u)
+                        drawRoundRect(if (isSnap) SELECTED else Color(0xE6333333), Offset(bx, 1f * u), Size(tl.size.width + 10f * u, 20f * u), CornerRadius(5f * u))
+                        drawText(tl, topLeft = Offset(bx + 5f * u, 1f * u + (20f * u - tl.size.height) / 2f))
+                    }
+                }
                 drawLine(labelColor.copy(alpha = 0.25f), Offset(left - 1f, 0f), Offset(left - 1f, size.height), 1f)
             }
             // Track heads: fold arrow (AP-70); lock, mute (sound), hide (picture). Only lanes below the ruler.
             val visible = lanes.filter { it.top + it.height / 2 > 30f * u && it.top + it.height / 2 < viewHeight - 6f * u }
             if (onFold != null) visible.forEach { lane ->
-                val name = when (lane.key) { "T" -> tr("Titel"); "S" -> tr("Untertitel"); else -> lane.key }
+                val name = laneName(lane.key)
                 TrackToggle(
                     if (lane.folded) Icons.AutoMirrored.Outlined.KeyboardArrowRight else Icons.Outlined.KeyboardArrowDown, false,
                     tr(if (lane.folded) "Spur {0} aufklappen" else "Spur {0} einklappen", name),
-                    Modifier.offset { IntOffset((1f * u).toInt(), (lane.top + lane.height / 2 - 9f * u).toInt()) }.size(18.dp),
+                    Modifier.offset { IntOffset((1f * u).toInt(), (if (headsBelow(lane, u)) lane.top + 1f * u else lane.top + lane.height / 2 - 9f * u).toInt()) }.size(18.dp),
                 ) { onFold(lane.key) }
             }
+            // Lock, mute and hide (APD-17b, from B): shown while the mouse is over the head of the lane, while one of
+            // them has the keyboard focus, or when switched on – otherwise the heads stay calm. Always reachable for
+            // the keyboard and the screen reader.
             visible.filter { (it.video || it.audio) && !it.folded && it.height >= 20f * u }.forEach { lane ->
                 val st = p.track(lane.key)
+                val name = laneName(lane.key)
+                var focused by remember(lane.key) { mutableStateOf(false) }
+                val shown = headHover == lane.key || focused || st.locked || st.muted || st.hidden
+                val below = headsBelow(lane, u)
                 Row(
-                    Modifier.offset { IntOffset((46f * u).toInt(), (lane.top + lane.height / 2 - 11f * u).toInt()) },
+                    Modifier.offset { IntOffset((if (below) 16f * u else 46f * u).toInt(), (if (below) lane.top + lane.height - 24f * u else lane.top + lane.height / 2 - 11f * u).toInt()) }
+                        .onFocusChanged { focused = it.hasFocus }
+                        .then(if (!below && shown) Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), RoundedCornerShape(6.dp)) else Modifier)
+                        .alpha(if (shown) 1f else 0f),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TrackToggle(if (st.locked) Icons.Outlined.Lock else Icons.Outlined.LockOpen, st.locked, tr("Spur {0} sperren", lane.key)) {
+                    TrackToggle(if (st.locked) Icons.Outlined.Lock else Icons.Outlined.LockOpen, st.locked, tr("Spur {0} sperren", name)) {
                         h.edit { VideoEdit.setTrack(it, lane.key) { s -> s.copy(locked = !s.locked) } }
                     }
-                    TrackToggle(if (st.muted) Icons.Outlined.VolumeOff else Icons.Outlined.VolumeUp, st.muted, tr("Spur {0} stumm", lane.key)) {
+                    TrackToggle(if (st.muted) Icons.Outlined.VolumeOff else Icons.Outlined.VolumeUp, st.muted, tr("Spur {0} stumm", name)) {
                         h.edit { VideoEdit.setTrack(it, lane.key) { s -> s.copy(muted = !s.muted) } }
                     }
-                    if (lane.video) TrackToggle(if (st.hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, st.hidden, tr("Spur {0} ausblenden", lane.key)) {
+                    if (lane.video) TrackToggle(if (st.hidden) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, st.hidden, tr("Spur {0} ausblenden", name)) {
                         h.edit { VideoEdit.setTrack(it, lane.key) { s -> s.copy(hidden = !s.hidden) } }
+                    }
+                }
+            }
+            // An empty project (APD-17b): the place of the video says what to do – drag a video here, or click.
+            if (p.clips.isEmpty() && onAdd != null) lanes.firstOrNull { it.key == "V1" && !it.folded && it.top >= 20f * u }?.let { v1 ->
+                val line = MaterialTheme.colorScheme.outline
+                Box(
+                    Modifier.offset { IntOffset((left + 8f * u).toInt(), v1.top.toInt()) }
+                        .size(((width - left - 16f * u) / u).dp, (v1.height / u).dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(brand.copy(alpha = 0.06f))
+                        .drawBehind {
+                            drawRoundRect(line, cornerRadius = CornerRadius(8.dp.toPx()), style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))))
+                        }
+                        .clickable(onClickLabel = tr("Clip hinzufügen …")) { onAdd() }
+                        .testTag("video.timeline.empty"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.VideoCall, null, Modifier.size(22.dp), tint = brand)
+                        Spacer(Modifier.width(8.dp))
+                        Text(tr("Video hierher ziehen"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(" · " + tr("oder klicken und auswählen"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
             context?.let { (at, s, t) ->
                 if (menu != null) Box(Modifier.offset { IntOffset(at.x.toInt(), at.y.toInt()) }.size(1.dp)) {
-                    DropdownMenu(expanded = true, onDismissRequest = { context = null }) { menu(s, t) { context = null } }
+                    DropdownMenu(expanded = true, onDismissRequest = { context = null }) { menu(s, t, contextLane) { context = null } }
                 }
             }
         }
