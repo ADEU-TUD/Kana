@@ -67,14 +67,15 @@ internal enum class PoolUse { INSERT, OVERWRITE, PIP, SOUND }
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun MediaPool(h: History, drag: PoolDrag, open: String?, onOpen: (PoolItem) -> Unit, onImport: () -> Unit, onUse: (PoolItem, PoolUse) -> Unit, modifier: Modifier = Modifier) {
+internal fun MediaPool(h: History, drag: PoolDrag, open: String?, onOpen: (PoolItem) -> Unit, onImport: () -> Unit, onUse: (PoolItem, PoolUse) -> Unit, modifier: Modifier = Modifier, heading: Boolean = true) {
     val p = h.project
     var query by remember { mutableStateOf("") }
     var bin by remember { mutableStateOf<String?>(null) }
     var newBin by remember { mutableStateOf(false) }
     Column(modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("Medienpool"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            // Under the head of the rail's panel (APD-17b) the name stands there already.
+            if (heading) Text(tr("Medienpool"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
             IconButton(onClick = { newBin = true }, modifier = Modifier.size(32.dp)) { Icon(Icons.Outlined.CreateNewFolder, contentDescription = tr("Neuer Ordner"), modifier = Modifier.size(18.dp)) }
             IconButton(onClick = onImport, modifier = Modifier.size(32.dp)) { Icon(Icons.Outlined.Add, contentDescription = tr("Dateien in den Medienpool"), modifier = Modifier.size(18.dp)) }
         }
@@ -284,7 +285,8 @@ internal val VIDEO_SHORTCUT_GROUPS: List<Pair<String, List<Pair<String, String>>
         trLater("M") to trLater("Marker setzen"),
         trLater("Strg+Alt+L") to trLater("Bild und Ton verknüpfen / lösen"),
         trLater("Strg+Z · Strg+Y") to trLater("Rückgängig · Wiederholen"),
-        trLater("Rechtsklick") to trLater("Was mit dem Clip, Titel oder Ton an dieser Stelle geht"),
+        trLater("Rechtsklick") to trLater("Was mit dem Clip, Titel oder Ton an dieser Stelle geht; in einer Lücke: Lücke schließen"),
+        trLater("1 … 9") to trLater("Mehrkamera: ab dem Abspielkopf diese Kamera zeigen"),
     ),
     trLater("Quelle") to listOf(
         trLater("Q") to trLater("Quellmonitor ⇄ Zeitleiste"),
@@ -293,7 +295,7 @@ internal val VIDEO_SHORTCUT_GROUPS: List<Pair<String, List<Pair<String, String>>
     ),
     trLater("Ansicht") to listOf(
         trLater("Umschalt+Z") to trLater("Ganze Zeitleiste zeigen"),
-        trLater("Strg+Mausrad") to trLater("Zeitleiste vergrößern · verkleinern"),
+        trLater("Strg+Mausrad") to trLater("Zeitleiste um den Mauszeiger vergrößern · verkleinern"),
         trLater("Alt+F") to trLater("Vorschau groß (Medienpool und Eigenschaften treten zur Seite)"),
         trLater("Strg+F · Esc") to trLater("Vorschau im Vollbild · Vollbild beenden"),
         trLater("Strg+B") to trLater("Seitenleiste der App zeigen oder ausblenden"),

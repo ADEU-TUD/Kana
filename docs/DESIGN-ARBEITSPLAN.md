@@ -1,6 +1,6 @@
 # Design-Arbeitsplan Kana (bis 1.0.77 „Lora“, APD)
 
-Stand: 20.12.2026 (**APD-16** erledigt: Folien, Gestalten, Whiteboard im selben Rahmen) · 20.12.2026 (**APD-15**, **APD-18**, **APD-19**, **APD-20**, **APD-23** und **APD-24** erledigt, 1.0.86) · 19.12.2026 (**APD-25** und **APD-26** erledigt, Kernaufgaben neu gemessen: 25 von 25 Wegen am Ziel und im Ziel) · 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
+Stand: 20.12.2026 (**APD-17b** erledigt: Videoeditor übersichtlich – Leiste links, leeres Projekt, Zeitleiste, Mehrkamera; damit sind alle Pakete unter *Jetzt* fertig) · 20.12.2026 (**APD-16** erledigt: Folien, Gestalten, Whiteboard im selben Rahmen) · 20.12.2026 (**APD-15**, **APD-18**, **APD-19**, **APD-20**, **APD-23** und **APD-24** erledigt, 1.0.86) · 19.12.2026 (**APD-25** und **APD-26** erledigt, Kernaufgaben neu gemessen: 25 von 25 Wegen am Ziel und im Ziel) · 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
 APD-17 Videoeditor; Wunsch des Hauptnutzers, nur die Editoren; die Funktionen dazu stehen im allgemeinen Arbeitsplan als
 AP-125 bis AP-130) · 13.11.2026 (APD-01 Review durchgeführt; die Pakete APD-02 bis APD-14 daraus wurden verworfen, ihre
 Nummern bleiben unbenutzt) · Lebendes Dokument: Status hier pflegen,
@@ -86,7 +86,7 @@ Gilt als Abnahme jedes Pakets. Je Bildschirm:
 | Abschnitt | Pakete |
 | --- | --- |
 | **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ☑** · **APD-20 Bewegung aus einem Guss ☑** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☑** · **APD-25 Strg+K und Kana finden alles ☑** · **APD-26 Platz bei 1366 × 768 ☑** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☑** · **APD-23 Eine Stelle für laufende Arbeiten ☑** · **APD-24 Leere Zustände und Fehler einheitlich ☑** |
-| **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ☑** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☑** · **APD-17b Videoeditor übersichtlich ☐** |
+| **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ☑** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☑** · **APD-17b Videoeditor übersichtlich ☑** |
 | **Später** (14.11.2026, Werkzeug-Analyse) | APD-18 und APD-19 seit 17.12.2026 unter *Jetzt* |
 | **Erledigt** | APD-01 Umfassendes UI-Review (13.11.2026; Pakete daraus verworfen) · Grundlage: AP-123 *Bedienelemente aus einem Guss* (allgemeiner Arbeitsplan, 1.0.71) |
 
@@ -390,7 +390,7 @@ eine (*Art ▾* · Werkzeuge · Rückgängig · *Anordnen ▾* · Zoom/Mermaid �
 `FrameLookTest` (Bilder in `build/apd16`), Geräteprüfung *APD-16* in `pruefungen.txt`. **Nicht geändert**: die
 TUD-Vorlagen selbst (die TUD-Form des Posters ragt wie vorher über den Seitenrand – Teil der Vorlage).
 
-### APD-17b ☐ Videoeditor übersichtlich · L (Wunsch Hauptnutzer 14.11.2026, D, nach APD-17a)
+### APD-17b ☑ Videoeditor übersichtlich · L (Wunsch Hauptnutzer 14.11.2026, D, nach APD-17a)
 Umbau nach der gewählten Richtung **„A mit B“** (siehe APD-17a): eine übersichtliche Seite (weniger gleichzeitig, klare Gruppen), klarer Einstieg (leeres
 Projekt zeigt „Video hierher ziehen“ in der Zeitleiste), Zeitleiste wie selbstverständlich (siehe AP-130 für das Tempo):
 Clips ziehen und kürzen mit Einrasten und sichtbarer Zeit, Strg+Mausrad zoomt um den Mauszeiger, Lücken schließen per
@@ -400,6 +400,24 @@ Sprecher dafür gibt es seit AP-129 (d) (`video/MultiCam.kt`, *Rohschnitt › In
 Hervorhebungen aus AP-129 (e) sollen sich dann in der Vorschau ziehen lassen.
 **Fertig, wenn**: jemand ohne Vorkenntnisse eine Vorlesung kürzt, einen Titel setzt und exportiert, ohne nach dem Weg zu
 fragen (wie AP-121); Vorher/Nachher-Bilder; `VideoLayoutTest`, `VideoEaseTest`, `VideoReviewTest` grün.
+☑ *20.12.2026*: **Kopf** wie im Dokument (`EditorHeader`: Zurück, Symbol, Titel mit Format und „Gespeichert“, „?“,
+Verlauf, *Exportieren* rechts; ohne Clip ausgegraut). **Leiste links** (`ui/VideoRail.kt`, 80 dp, über die ganze Höhe
+wie bei Clipchamp): *Medien*, *Transkript*, *Text*, *Ton*, *Untertitel*, *Datenschutz*; jeder Eintrag öffnet sein Feld
+daneben, ein zweiter Klick klappt es ein. *Text* setzt Titel, Bauchbinde, Einblendung, Abspann und die Hervorhebungen;
+*Ton* hat Musik, Rauschen mindern und gleichmäßige Lautstärke; *Untertitel* Transkription, Import, Stile; *Datenschutz*
+die Prüfung. Die Menüs *Titel* und *Untertitel* über der Zeitleiste fallen weg, dort stehen jetzt vorn Rückgängig und
+Wiederholen; Strg+K findet die Befehle der Leiste weiter (`RailCommands`). **Leeres Projekt**: auf der Spur *Video*
+„Video hierher ziehen · oder klicken und auswählen“. **Zeitleiste**: Spuren heißen *Text*, *Video*, *Video 2*, *Ton*,
+*Untertitel* statt T/V1/A1; Sperren, Stumm, Ausblenden erscheinen beim Überfahren oder mit der Tastatur (für die
+Vorlesefunktion immer da); beim Ziehen zeigt eine orange Linie mit Zeit die Einraststelle; Strg+Mausrad zoomt um den
+Mauszeiger; Rechtsklick in eine Lücke auf *Video 2*/Tonspuren bietet „Lücke schließen (…)“ (`VideoEdit.closeGap`);
+gewählte Clips mit orangem Rahmen und Griffen an beiden Rändern. **Mehrkamera** (`ui/VideoCameras.kt`): ein mit
+*Interview: nach Sprecher schneiden* angelegtes Projekt merkt sich seine Kameras (`VideoProject.cameras`); *Kameras*
+über der Vorschau zeigt alle als kleine Bilder an derselben Stelle der Aufnahme, ein Klick oder 1 … 9 schaltet ab dem
+Abspielkopf um (`MultiCam.switchAt`, Ton bleibt synchron). **Hervorhebungen** (AP-129 e) lassen sich in der Vorschau
+greifen und ziehen, ein Zug ist ein Schritt für Strg+Z; im Stand ist eine neue Hervorhebung sofort zu sehen (vorher war
+sie an ihrem ersten Bild noch ausgeblendet). Tests `VideoFrameTest` (Bilder in `build/apd17b`), dazu angepasst
+`VideoLayoutTest`, `VideoCutTest`, `VideoEaseTest`, `VideoReviewTest`; Geräteprüfung *APD-17b* in `pruefungen.txt`.
 
 ---
 

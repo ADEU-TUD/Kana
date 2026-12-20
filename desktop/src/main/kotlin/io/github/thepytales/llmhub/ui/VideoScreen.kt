@@ -11,6 +11,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,6 +106,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -128,6 +130,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.PointerIcon
+import io.github.thepytales.llmhub.video.Callouts
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -308,6 +316,9 @@ private fun RenameDialog(title: String, onDismiss: () -> Unit, onDone: (String) 
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Abbrechen")) } },
     )
 }
+
+/** The keys 1 … 9 of the Mehrkamera-Ansicht (APD-17b). */
+private val CAMERA_KEYS = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight, Key.Nine)
 
 /** Places of the map that are in the editor, not in the list of projects. */
 private val EDITOR_SPOTS = setOf("video.titles", "video.subtitles", "video.roughcut", "video.pip", "video.export", "video.transcript", "video.layout", "video.tools", "video.guide", "video.cut", "video.help")
@@ -628,6 +639,14 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
         if (spot == "video.guide") { layout.guide = true; sel = Sel.None; if (!layout.propsOpen || layout.bigPreview) layout.toggleProps(false) }
     }
     fun refocus() { runCatching { focus.requestFocus() } }
+    // Mehrkamera-Ansicht (APD-17b): the cameras under the preview; a click or 1 … 9 switches at the playhead.
+    var camerasShown by remember { mutableStateOf(true) }
+    fun switchCamera(k: Int) {
+        val r = io.github.thepytales.llmhub.video.MultiCam.switchAt(h.project, player.position.value, k)
+        if (r == null) { Notices.info(tr("Hier lässt sich nicht auf Kamera {0} umschalten.", k + 1)); return }
+        h.edit { r.first }
+        sel = Sel.Clip(r.second)
+    }
     fun addMarker() { val (q, mid) = VideoEdit.addMarker(p, player.position.value); h.edit { q }; sel = Sel.Mark(mid) }
     val timelineTransport: @Composable (Boolean) -> Unit = { dark ->
         TimelineTransport(p, player, pos, playing, speed, loop, onLoop = { loop = !loop }, loopRange = ::loopRange, dark = dark)
@@ -666,6 +685,8 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
                     true
                 }
                 ev.isCmd || ev.isAltPressed -> false
+                // 1 … 9: switch to that camera (Mehrkamera-Ansicht, APD-17b; as in Resolve).
+                p.cameras.size >= 2 && !showSource && ev.key in CAMERA_KEYS.take(p.cameras.size) -> { switchCamera(CAMERA_KEYS.indexOf(ev.key)); true }
                 // Umschalt+Z: the whole timeline in view again (AP-121, as in Resolve).
                 ev.isShiftPressed && ev.key == Key.Z -> { view.zoom = 1f; view.scroll = 0f; true }
                 ev.key == Key.Spacebar -> { if (showSource) source.toggle(pr) else player.toggle(p, loopRange()); true }
@@ -726,7 +747,7 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
         // Which panels fit: a preview of at least PREVIEW_MIN_WIDTH stays; too narrow, a panel folds in by itself.
         val left = layout.left
         val fit = fitPanels(
-            maxWidth,
+            maxWidth - (VIDEO_RAIL_WIDTH + 1.dp),
             if (layout.poolOpen && !layout.bigPreview) left.wanted to left.min else null,
             if (layout.propsOpen && !layout.bigPreview) layout.props.wanted to layout.props.min else null,
             preferPool = layout.preferPool,
@@ -736,27 +757,42 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
         val width = maxWidth
         SideEffect {
             // Dragging stops where the preview would get narrower than its minimum.
-            left.limit = width - PREVIEW_MIN_WIDTH - 20.dp - (fit.props ?: 0.dp)
-            layout.props.limit = width - PREVIEW_MIN_WIDTH - 20.dp - (fit.pool ?: 0.dp)
+            left.limit = width - (VIDEO_RAIL_WIDTH + 1.dp) - PREVIEW_MIN_WIDTH - 20.dp - (fit.props ?: 0.dp)
+            layout.props.limit = width - (VIDEO_RAIL_WIDTH + 1.dp) - PREVIEW_MIN_WIDTH - 20.dp - (fit.pool ?: 0.dp)
             layout.timeline.limit = bodyHeight - UPPER_MIN_HEIGHT - 10.dp
         }
         Column(Modifier.fillMaxSize()) {
-            EditorHeader(
+            VideoHeader(
                 p, h, layout, menuShown, poolShown = fit.pool != null, propsShown = fit.props != null, saved = saved == h.version, wide = width >= 1150.dp,
                 onClose = onClose, onKeys = { keys = true }, onExport = { player.stop(); actions.export = true }, onFocus = ::refocus,
                 onGuide = { layout.guide = true; sel = Sel.None; if (fit.props == null) layout.toggleProps(false); refocus() },
             )
             HorizontalDivider()
             Row(Modifier.weight(1f).fillMaxWidth()) {
+            // The rail (APD-17b, „A mit B“, like Clipchamp): down the whole left side – Medien · Transkript · Text · Ton ·
+            // Untertitel · Datenschutz; a click opens the panel beside the preview, a click on the open one folds it in.
+            VideoRail(leftTab, open = fit.pool != null) { key ->
+                if (fit.pool != null && leftTab == key) layout.togglePool(true)
+                else { leftTab = key; if (fit.pool == null) layout.togglePool(false) }
+                refocus()
+            }
+            RailCommands(actions) { key -> leftTab = key; if (fit.pool == null) layout.togglePool(false) }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+            Row(Modifier.weight(1f).fillMaxWidth()) {
                 fit.pool?.let { w ->
                     Column(Modifier.width(w).fillMaxHeight().dragAndDropTarget(shouldStartDragAndDrop = { true }, target = dropToPool)) {
-                        PanelHead("pool", tr("Medienpool einklappen"), foldLeft = true, onFold = { layout.togglePool(true); refocus() }) {
-                            FilterChip(selected = leftTab == "media", onClick = { leftTab = "media"; refocus() }, label = { Text(tr("Medien"), maxLines = 1) })
-                            Spacer(Modifier.width(4.dp))
-                            Spot("video.transcript") { FilterChip(selected = leftTab == "text", onClick = { leftTab = "text"; refocus() }, label = { Text(tr("Transkript"), maxLines = 1) }) }
+                        PanelHead("pool", tr("{0} einklappen", railTitle(leftTab)), foldLeft = true, onFold = { layout.togglePool(true); refocus() }) {
+                            Text(railTitle(leftTab), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false))
                         }
-                        if (leftTab == "text") TranscriptCutPanel(c, h, player, pos, textCut, onAssign = { assignTranscript = true }, modifier = Modifier.weight(1f).fillMaxWidth())
-                        else MediaPool(h, drag, sourceId, onOpen = { item -> sourceId = item.id; sourceView = true; player.stop(); refocus() }, onImport = { importToPool() }, onUse = { item, how -> use(item, how) }, modifier = Modifier.weight(1f).fillMaxWidth())
+                        val body = Modifier.weight(1f).fillMaxWidth()
+                        when (leftTab) {
+                            "text" -> TranscriptCutPanel(c, h, player, pos, textCut, onAssign = { assignTranscript = true }, modifier = body)
+                            "titles" -> TitlesPanel(actions, body)
+                            "sound" -> SoundPanel(actions, body)
+                            "subs" -> SubtitlesPanel(actions, body)
+                            "privacy" -> PrivacyPanel(c, actions, onShow = { player.seek(h.project, it) }, modifier = body)
+                            else -> MediaPool(h, drag, sourceId, onOpen = { item -> sourceId = item.id; sourceView = true; player.stop(); refocus() }, onImport = { importToPool() }, onUse = { item, how -> use(item, how) }, modifier = body, heading = false)
+                        }
                     }
                     PanelResizer(left, panelLeft = true, label = tr("Breite des Medienpools ändern"))
                 }
@@ -768,6 +804,12 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
                                 FilterChip(selected = showSource, enabled = sourceProject != null, onClick = { sourceView = true; player.stop(); refocus() }, label = { Text(tr("Quelle"), maxLines = 1) })
                                 Spacer(Modifier.width(4.dp))
                                 FilterChip(selected = !showSource, onClick = { sourceView = false; source.stop(); refocus() }, label = { Text(tr("Zeitleiste"), maxLines = 1) })
+                            }
+                        }
+                        if (p.cameras.size >= 2) {
+                            Spacer(Modifier.width(4.dp))
+                            Tip(tr("Alle Kameras unter der Vorschau; 1 … {0} schaltet um", p.cameras.size)) {
+                                FilterChip(selected = camerasShown, onClick = { camerasShown = !camerasShown; refocus() }, label = { Text(tr("Kameras"), maxLines = 1) })
                             }
                         }
                         Text(
@@ -784,8 +826,13 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
                     }
                     Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) {
                         if (showSource) SourceViewer(sourceProject!!, sourceItem!!, source, srcPos, Modifier.fillMaxSize())
-                        else Preview(p, player, pos, Modifier.fillMaxSize(), onToggle = { player.toggle(h.project, loopRange()); refocus() }, onAdd = { actions.addClips() })
+                        else Preview(
+                            p, player, pos, Modifier.fillMaxSize(), onToggle = { player.toggle(h.project, loopRange()); refocus() }, onAdd = { actions.addClips() },
+                            selected = (sel as? Sel.Title)?.id, onPick = { id -> sel = Sel.Title(id) },
+                            onMove = { id, dx, dy -> h.edit("cm-$id") { pp -> pp.copy(overlays = pp.overlays.map { if (it.id == id) movedCallout(it, dx, dy) else it }) } },
+                        )
                     }
+                    if (!showSource && camerasShown && p.cameras.size >= 2) CameraStrip(p, pos, playing, onSwitch = { k -> switchCamera(k); refocus() })
                     if (showSource) sourceTransport(false) else timelineTransport(false)
                 }
                 fit.props?.let { w ->
@@ -820,9 +867,10 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
                     },
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     view = view, scale = layout.trackScale, folded = layout.foldedTracks, onFold = { layout.toggleTrack(it) },
+                    onAdd = { actions.addClips() },
                     // Right-click (AP-121): what can be done with the thing under the mouse, in plain words.
-                    menu = { s, t, dismiss ->
-                        TimelineMenu(h, actions, s, t, { dismiss(); refocus() },
+                    menu = { s, t, lane, dismiss ->
+                        TimelineMenu(h, actions, s, t, lane, { dismiss(); refocus() },
                             onSplitAt = { item, at -> splitAt(item, at) },
                             onDelete = { deleteSelected() },
                             onProps = { if (fit.props == null) layout.toggleProps(false) },
@@ -831,6 +879,8 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
                         )
                     },
                 )
+            }
+            }
             }
         }
     }
@@ -853,26 +903,28 @@ private fun VideoEditor(c: AppContainer, id: String, onClose: () -> Unit) {
 }
 
 /**
- * The header of the editor (AP-70): side menu, back, title and format at the left; the panels and the arrangement;
- * at the right the keys, undo and redo, the export queue and Exportieren.
+ * The header of the editor (AP-70, APD-17b): the same head as Dokument, Folien and Gestalten (APD-15, APD-16) – back,
+ * symbol, title (click: rename) with format and *Gespeichert*, at the right the panels and the arrangement, help,
+ * the steps, the export queue and *Exportieren*. Rückgängig stands in the bar above the timeline.
  */
 @Composable
-private fun EditorHeader(
+private fun VideoHeader(
     p: VideoProject, h: History, layout: VideoLayout, menuShown: Boolean, poolShown: Boolean, propsShown: Boolean, saved: Boolean, wide: Boolean,
     onClose: () -> Unit, onKeys: () -> Unit, onExport: () -> Unit, onFocus: () -> Unit, onGuide: () -> Unit,
 ) {
-    EditorBar("header", height = 48.dp) {
-        TipIconButton(Icons.Outlined.Menu, tr(if (menuShown) "Seitenleiste ausblenden" else "Seitenleiste zeigen") + " (Strg+B)", { Navigation.openRoute.value = "drawer" }, selected = menuShown)
-        TipIconButton(Icons.AutoMirrored.Outlined.ArrowBack, tr("Zurück zu den Projekten"), onClose)
-        var title by remember(p.id) { mutableStateOf(p.title) }
-        TitleField(title, { t -> title = t; if (t.isNotBlank()) h.edit("title") { it.copy(title = t.trim()) } }, Modifier.widthIn(min = 120.dp, max = 300.dp).weight(1f, fill = false))
-        Text(
-            tr("{0} × {1} · {2} fps · {3}", p.width, p.height, p.fps, clock(p.duration)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-        )
-        PreparingBadge(labelled = wide)
-        SavedBadge(saved, labelled = wide)
+    var renaming by remember { mutableStateOf(false) }
+    EditorHeader(
+        title = p.title, onBack = onClose, onRename = { renaming = true },
+        status = tr("{0} × {1} · {2} fps · {3}", p.width, p.height, p.fps, clock(p.duration)), narrow = false,
+        modifier = Modifier.height(48.dp).then(Modifier.testTag("video.bar.header")), icon = Icons.Outlined.Movie,
+        afterStatus = {
+            PreparingBadge(labelled = wide)
+            SavedBadge(saved, labelled = wide)
+        },
+        onExport = onExport, exportEnabled = p.clips.isNotEmpty(), exportSpot = "video.export",
+    ) {
         ToolGroup {
+            TipIconButton(Icons.Outlined.Menu, tr(if (menuShown) "Seitenleiste ausblenden" else "Seitenleiste zeigen") + " (Strg+B)", { Navigation.openRoute.value = "drawer" }, selected = menuShown)
             TipIconButton(Icons.Outlined.VideoLibrary, tr(if (poolShown) "Medienpool einklappen" else "Medienpool zeigen"), { layout.togglePool(poolShown); onFocus() }, selected = poolShown)
             TipIconButton(Icons.Outlined.Tune, tr(if (propsShown) "Eigenschaften einklappen" else "Eigenschaften zeigen"), { layout.toggleProps(propsShown); onFocus() }, selected = propsShown)
             var menu by remember { mutableStateOf(false) }
@@ -900,21 +952,16 @@ private fun EditorHeader(
         BarGap()
         // Help (AP-121): the step card, the tour, the keys and Kana in one place.
         Spot("video.help") { HelpButton(layout.guide, onGuide = onGuide, onKeys = onKeys, onDismiss = onFocus) }
-        ToolGroup {
-            TipIconButton(Icons.AutoMirrored.Outlined.Undo, tr("Rückgängig") + " (Strg+Z)", h::undo, enabled = h.canUndo)
-            TipIconButton(Icons.AutoMirrored.Outlined.Redo, tr("Wiederholen") + " (Strg+Y)", h::redo, enabled = h.canRedo)
-            // Verlauf der Schritte mit Sprung zurück (AP-134 b).
-            var historyOpen by remember { mutableStateOf(false) }
-            TipIconButton(Icons.Outlined.History, tr("Verlauf der Schritte"), { historyOpen = true }, enabled = h.canUndo)
-            if (historyOpen) HistoryDialog(h.history(), onJump = { n -> h.undoSteps(n) }, onDismiss = { historyOpen = false })
-        }
-        BarGap()
+        // Verlauf der Schritte mit Sprung zurück (AP-134 b).
+        var historyOpen by remember { mutableStateOf(false) }
+        TipIconButton(Icons.Outlined.History, tr("Verlauf der Schritte"), { historyOpen = true }, enabled = h.canUndo)
+        if (historyOpen) HistoryDialog(h.history(), onJump = { n -> h.undoSteps(n) }, onDismiss = { historyOpen = false })
         ExportQueueChip()
-        Spot("video.export") {
-            Button(onClick = onExport, enabled = p.clips.isNotEmpty(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
-                Icon(Icons.Outlined.FileDownload, null, Modifier.size(18.dp)); Spacer(Modifier.size(6.dp)); Text(tr("Exportieren"), maxLines = 1, softWrap = false)
-            }
-        }
+    }
+    if (renaming) RenameDialog(p.title, onDismiss = { renaming = false; onFocus() }) { t ->
+        renaming = false
+        if (t.isNotBlank()) h.edit("title") { it.copy(title = t.trim()) }
+        onFocus()
     }
 }
 
@@ -1013,7 +1060,10 @@ private fun SourceViewer(sp: VideoProject, item: io.github.thepytales.llmhub.vid
  * ([onToggle], AP-121) – a round play symbol shows on the picture while it stands; without clips a button adds videos.
  */
 @Composable
-private fun Preview(p: VideoProject, player: VideoPlayer, pos: Double, modifier: Modifier, onToggle: (() -> Unit)? = null, onAdd: (() -> Unit)? = null) {
+private fun Preview(
+    p: VideoProject, player: VideoPlayer, pos: Double, modifier: Modifier, onToggle: (() -> Unit)? = null, onAdd: (() -> Unit)? = null,
+    selected: String? = null, onPick: ((String) -> Unit)? = null, onMove: ((String, Float, Float) -> Unit)? = null,
+) {
     val frame by player.frame.collectAsStateWithLifecycle()
     val playing by player.playing.collectAsStateWithLifecycle()
     BoxWithConstraints(modifier.background(Color(0xFF111111)), contentAlignment = Alignment.Center) {
@@ -1030,7 +1080,15 @@ private fun Preview(p: VideoProject, player: VideoPlayer, pos: Double, modifier:
                 val img = rememberTitle(o, p, px)
                 // Faded in and out as in the export.
                 val fade = minOf(0.4, o.durationSec / 4)
-                val alpha = if (fade <= 0) 1f else minOf(1.0, (pos - o.startSec) / fade, (o.endSec - pos) / fade).toFloat().coerceIn(0f, 1f)
+                val faded = if (fade <= 0) 1f else minOf(1.0, (pos - o.startSec) / fade, (o.endSec - pos) / fade).toFloat().coerceIn(0f, 1f)
+                // Standing, the selected one shows whole and a highlight at least half, so a new one (its first frame is
+                // still faded out) can be seen and grabbed (APD-17b).
+                val alpha = when {
+                    playing -> faded
+                    o.id == selected -> 1f
+                    Callouts.isCallout(o.style) -> maxOf(faded, 0.5f)
+                    else -> faded
+                }
                 img?.let { Image(it, null, modifier = Modifier.fillMaxSize().alpha(alpha)) }
             }
             // Subtitles in their style (AP-129: „Wort für Wort“ changes with every word).
@@ -1047,6 +1105,10 @@ private fun Preview(p: VideoProject, player: VideoPlayer, pos: Double, modifier:
                     val key = CaptionStyles.key(style, next, p, px, p.subtitleRaised(cue))
                     LaunchedEffect(key) { drawTitle(key) { VideoTitles.render(CaptionStyles.design(style, next, p.width, p.height, p.subtitleRaised(cue)), px) } }
                 }
+            // Hervorhebungen are moved right on the picture (APD-17b, AP-129 e): grab one and drag.
+            if (onMove != null) p.overlays.filter { Callouts.isCallout(it.style) && pos >= it.startSec && pos < it.endSec }.forEach { o ->
+                CalloutHandle(o, w, w / ratio, o.id == selected, { onPick?.invoke(o.id) }) { dx, dy -> onMove(o.id, dx, dy) }
+            }
             // Standing: a quiet play symbol in the middle, so it is clear a click plays (AP-121).
             if (onToggle != null && !playing && p.clips.isNotEmpty() && w >= 200f) {
                 Box(Modifier.align(Alignment.Center).size(56.dp).background(Color(0x66000000), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
@@ -1061,6 +1123,47 @@ private fun Preview(p: VideoProject, player: VideoPlayer, pos: Double, modifier:
             }
         }
     }
+}
+
+/** The box of callout [o] in shares of the picture: left, top, right, bottom (an arrow from its tip to its tail). */
+internal fun calloutBox(o: TextOverlay): FloatArray =
+    if (o.style == Callouts.ARROW) floatArrayOf(minOf(o.x, o.x + o.w), minOf(o.y, o.y + o.h), maxOf(o.x, o.x + o.w), maxOf(o.y, o.y + o.h))
+    else floatArrayOf(o.x - o.w / 2, o.y - o.h / 2, o.x + o.w / 2, o.y + o.h / 2)
+
+/** Callout [o] moved by [dx], [dy] (shares of the picture), its centre or tip kept on the picture. */
+internal fun movedCallout(o: TextOverlay, dx: Float, dy: Float): TextOverlay = o.copy(x = (o.x + dx).coerceIn(0f, 1f), y = (o.y + dy).coerceIn(0f, 1f))
+
+/** A grip over callout [o] on a [pw] × [ph] dp picture: a click selects it, a drag moves it; selected, a dashed frame. */
+@Composable
+private fun CalloutHandle(o: TextOverlay, pw: Float, ph: Float, selected: Boolean, onPick: () -> Unit, onDrag: (Float, Float) -> Unit) {
+    val b = calloutBox(o)
+    val pad = 6f
+    val left = b[0] * pw - pad
+    val top = b[1] * ph - pad
+    val bw = maxOf(24f, (b[2] - b[0]) * pw + 2 * pad)
+    val bh = maxOf(24f, (b[3] - b[1]) * ph + 2 * pad)
+    val brand = LocalChatLook.current.brand
+    val density = LocalDensity.current.density
+    val label = tr("Hervorhebung: {0}", tr(Callouts.label(o.style) ?: o.style))
+    Box(
+        Modifier.offset(left.dp, top.dp).size(bw.dp, bh.dp)
+            .testTag("video.callout.${o.id}")
+            .pointerHoverIcon(PointerIcon.Hand)
+            .semantics { contentDescription = label; this.selected = selected }
+            .pointerInput(o.id, pw, ph) {
+                detectDragGestures(onDragStart = { onPick() }) { ch, d ->
+                    ch.consume()
+                    onDrag(d.x / density / pw, d.y / density / ph)
+                }
+            }
+            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onClickLabel = tr("Auswählen"), onClick = onPick)
+            .drawBehind {
+                if (selected) drawRoundRect(
+                    brand, cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f * density),
+                    style = Stroke(2f * density, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f * density, 4f * density))),
+                )
+            },
+    )
 }
 
 private val titleCache = object : LinkedHashMap<String, ImageBitmap>(16, 0.75f, true) {
@@ -1104,8 +1207,6 @@ private fun TimelineBar(
     h: History, a: VideoActions, tool: CutTool, layout: VideoLayout, view: TimelineState, hint: String,
     onTool: (CutTool) -> Unit, onSplit: () -> Unit, onMarker: () -> Unit, onFocus: () -> Unit,
 ) {
-    var titles by remember { mutableStateOf(false) }
-    var subs by remember { mutableStateOf(false) }
     var cut by remember { mutableStateOf(false) }
     var add by remember { mutableStateOf(false) }
     val p = h.project
@@ -1113,6 +1214,12 @@ private fun TimelineBar(
     // Words beside the symbols from about 1250 dp (Full HD at 125 %, 1366 × 768 at 100 %); smaller, the symbols as before.
     val words = maxWidth >= 1250.dp
     EditorBar("toolbar", height = 42.dp) {
+        // Rückgängig in the bar of the work, as in Dokument, Folien and Gestalten (APD-15, APD-17b).
+        ToolGroup {
+            TipIconButton(Icons.AutoMirrored.Outlined.Undo, tr("Rückgängig") + " (Strg+Z)", h::undo, enabled = h.canUndo, size = 34.dp)
+            TipIconButton(Icons.AutoMirrored.Outlined.Redo, tr("Wiederholen") + " (Strg+Y)", h::redo, enabled = h.canRedo, size = 34.dp)
+        }
+        BarGap()
         Spot("video.tools") {
             ToolGroup {
                 CutTool.entries.forEach { t ->
@@ -1150,22 +1257,6 @@ private fun TimelineBar(
                         DropdownMenuItem(text = { Text(tr("+ Videospur")) }, onClick = { add = false; h.edit { VideoEdit.addTrack(it, video = true) } })
                         DropdownMenuItem(text = { Text(tr("+ Tonspur")) }, onClick = { add = false; h.edit { VideoEdit.addTrack(it, video = false) } })
                     }
-                }
-            }
-            Box {
-                Spot("video.titles") { BarButton(Icons.Outlined.Title, tr("Titel"), tr("Titel & Bauchbinde"), { titles = true }, words) }
-                DropdownMenu(expanded = titles, onDismissRequest = { titles = false; onFocus() }, commands = tr("Titel")) {
-                    TextOverlay.STYLES.forEach { (style, label) ->
-                        DropdownMenuItem(text = { Text(tr(label)) }, onClick = { titles = false; a.addTitle(style) })
-                    }
-                }
-            }
-            Box {
-                Spot("video.subtitles") { BarButton(Icons.Outlined.Subtitles, tr("Untertitel"), tr("Untertitel"), { subs = true }, words) }
-                DropdownMenu(expanded = subs, onDismissRequest = { subs = false; onFocus() }, commands = tr("Untertitel")) {
-                    DropdownMenuItem(text = { Text(tr("Aus der Transkription …")) }, onClick = { subs = false; a.pickTranscript = "subs" })
-                    DropdownMenuItem(text = { Text(tr("SRT/VTT importieren …")) }, onClick = { subs = false; a.importSubs() })
-                    if (p.subtitles.isNotEmpty()) DropdownMenuItem(text = { Text(tr("Alle Untertitel entfernen")) }, onClick = { subs = false; h.edit { it.copy(subtitles = emptyList()) } })
                 }
             }
             Box {

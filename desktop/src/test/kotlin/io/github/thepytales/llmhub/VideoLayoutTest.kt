@@ -274,7 +274,10 @@ class VideoLayoutTest {
                 ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(out, "editor-$name.png"))
                 val problems = mutableListOf<String>()
                 val bars = onAllNodes(SemanticsMatcher("Leiste") { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("video.bar.") == true }, useUnmergedTree = true).fetchSemanticsNodes()
-                assertTrue(bars.size >= 6, "${bars.size} Leisten")
+                // Kopf, Vorschau, Transport, Zeitleiste and at least one panel; on the laptop the media pool folds in
+                // behind the rail (APD-17b), which is always there.
+                assertTrue(bars.size >= 5, "${bars.size} Leisten")
+                onNodeWithTag("video.rail", useUnmergedTree = true).fetchSemanticsNode()
                 val root = onRoot(useUnmergedTree = true).fetchSemanticsNode()
                 for (node in listOf(root) + root.descendants()) {
                     val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } ?: continue

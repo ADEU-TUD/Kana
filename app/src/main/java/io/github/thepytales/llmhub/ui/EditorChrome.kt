@@ -222,6 +222,8 @@ internal fun EditorHeader(
     onExport: (() -> Unit)? = null,
     exportLabel: String = tr("Exportieren"),
     exportMenu: (@Composable androidx.compose.foundation.layout.ColumnScope.(close: () -> Unit) -> Unit)? = null,
+    exportEnabled: Boolean = true,
+    exportSpot: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -246,19 +248,25 @@ internal fun EditorHeader(
         }
         if (help != null) ViewHelpButton(view = help)
         actions()
-        if (onExport != null || exportMenu != null) Box {
-            var menu by remember { mutableStateOf(false) }
-            val click: () -> Unit = { if (exportMenu != null) menu = true else onExport?.invoke() }
-            if (narrow) IconButton(onClick = click) { Icon(Icons.Outlined.FileDownload, contentDescription = exportLabel) }
-            else Row {
-                Spacer(Modifier.width(4.dp))
-                Button(onClick = click, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
-                    Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(exportLabel, maxLines = 1, softWrap = false)
+        if (onExport != null || exportMenu != null) {
+            // The place Kana and the tours point at (the video editor's „video.export“).
+            val export: @Composable () -> Unit = {
+                Box {
+                    var menu by remember { mutableStateOf(false) }
+                    val click: () -> Unit = { if (exportMenu != null) menu = true else onExport?.invoke() }
+                    if (narrow) IconButton(onClick = click, enabled = exportEnabled) { Icon(Icons.Outlined.FileDownload, contentDescription = exportLabel) }
+                    else Row {
+                        Spacer(Modifier.width(4.dp))
+                        Button(onClick = click, enabled = exportEnabled, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
+                            Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(exportLabel, maxLines = 1, softWrap = false)
+                        }
+                    }
+                    if (exportMenu != null) DropdownMenu(menu, { menu = false }, commands = exportLabel) { exportMenu { menu = false } }
                 }
             }
-            if (exportMenu != null) DropdownMenu(menu, { menu = false }, commands = exportLabel) { exportMenu { menu = false } }
+            if (exportSpot != null) Spot(exportSpot) { export() } else export()
         }
     }
 }

@@ -222,7 +222,9 @@ class VideoEaseTest {
             val zoom = SemanticsMatcher("Zoom-Regler") { it.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo)?.range == 1f..24f }
             val rowBottom = onAllNodes(zoom)[0].fetchSemanticsNode().boundsInRoot.bottom
             val width = onRoot().fetchSemanticsNode().boundsInRoot.width
-            val x6 = 118f + (width - 118f - 20f) / 2f
+            // The timeline begins right of the rail (APD-17b): heads 118, then the tracks.
+            val railEnd = onNodeWithTag("video.rail", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.right + 1f
+            val x6 = railEnd + 118f + (width - railEnd - 118f - 20f) / 2f
             val v1 = rowBottom + 22f + 29f + 28f
             onAllNodes(isRoot())[0].performMouseInput { rightClick(Offset(x6, v1)) }
             settle(4)

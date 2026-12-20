@@ -555,6 +555,23 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
     oder der Systemeinstellung „Animationen reduzieren“ pulsiert nichts mehr (auch nicht „Denkt nach“, die Schreibmarke
     oder der Leuchtrahmen), und das Logo spielt beim Start keine Animation.
   Tests `ViewHelpTest`, `RunningWorkTest`, `StatesTest`, `EditorFocusTest`, `DocEditorChromeTest`, `MotionTest`.
+- **Videoeditor übersichtlich** (Design-Arbeitsplan APD-17b, Richtung „A mit B“): Oben derselbe Kopf wie im Dokument,
+  *Exportieren* rechts. Links eine **Leiste** über die ganze Höhe – *Medien*, *Transkript*, *Text*, *Ton*, *Untertitel*,
+  *Datenschutz*; ein Klick öffnet das Feld daneben, ein zweiter klappt es ein. Unter *Text* stehen Titel, Bauchbinde,
+  Einblendung, Abspann und die Hervorhebungen (Rahmen, Kreis, Pfeil …), unter *Ton* Musik, Rauschen mindern und
+  gleichmäßige Lautstärke. Über der Zeitleiste stehen vorn Rückgängig und Wiederholen.
+  - **Leeres Projekt**: Auf der Spur *Video* steht „Video hierher ziehen · oder klicken und auswählen“.
+  - **Zeitleiste**: Spuren heißen *Text*, *Video*, *Ton*, *Untertitel*; Sperren/Stumm/Ausblenden erscheinen beim
+    Überfahren. Beim Ziehen zeigt eine orange Linie mit Zeit, wo der Clip einrastet; Strg+Mausrad zoomt um den
+    Mauszeiger; Rechtsklick in eine Lücke: **Lücke schließen**. Gewählte Clips haben einen deutlichen Rahmen mit Griffen.
+  - **Mehrkamera**: Nach *Rohschnitt › Interview: nach Sprecher schneiden* zeigt *Kameras* alle Kameras als kleine Bilder
+    unter der Vorschau; ein Klick oder die Tasten 1 … 9 schalten ab dem Abspielkopf um, der Ton bleibt synchron.
+  - **Hervorhebungen in der Vorschau ziehen**: anfassen und verschieben, Strg+Z nimmt den Zug zurück.
+  Tests `VideoFrameTest` (Bilder in `desktop/build/apd17b`), `VideoLayoutTest`.
+
+  | Vorher | Nachher | Leeres Projekt | Mehrkamera |
+  | --- | --- | --- | --- |
+  | ![Video vorher](docs/bilder/apd17b-vorher.png) | ![Video nachher](docs/bilder/apd17b-nachher.png) | ![Leeres Projekt](docs/bilder/apd17b-leer.png) | ![Mehrkamera](docs/bilder/apd17b-mehrkamera.png) |
 - **Folien, Gestalten und Whiteboard im selben Rahmen wie ein Dokument** (Design-Arbeitsplan APD-16): Alle vier Editoren
   haben denselben Kopf – Zurück, Symbol, Titel (Klick: umbenennen) mit „Gespeichert …“ daneben, **„?“** und rechts
   **Exportieren** als einziger Hauptknopf (`EditorHeader` in `ui/EditorChrome.kt`). Darunter steht **eine**

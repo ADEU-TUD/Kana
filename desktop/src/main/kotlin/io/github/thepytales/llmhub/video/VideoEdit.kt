@@ -144,6 +144,42 @@ object VideoEdit {
         }
     }
 
+    /**
+     * The gap at [t] on track [track] ("V2" …, "A1" …; APD-17b): from the end of the piece before (or 0) to the start
+     * of the next piece; null when [t] is on a piece, after the last one, or the track is locked or has none.
+     */
+    fun gapAt(p: VideoProject, track: String, t: Double): Pair<Double, Double>? {
+        val n = track.drop(1).toIntOrNull() ?: return null
+        if (n < 1 || (track.first() == 'V' && n < 2) || p.track(track).locked) return null
+        val spans = when (track.first()) {
+            'V' -> p.layers.filter { it.track == n }.map { it.startSec to it.endSec }
+            'A' -> p.audio.filter { it.track == n }.map { it.startSec to it.endSec }
+            else -> return null
+        }
+        if (spans.any { t >= it.first && t <= it.second }) return null
+        val end = spans.filter { it.first > t }.minOfOrNull { it.first } ?: return null
+        val start = spans.filter { it.second <= t }.maxOfOrNull { it.second } ?: 0.0
+        return (start to end).takeIf { end - start > 1e-3 }
+    }
+
+    /**
+     * Closes the gap at [t] on [track] (right-click „Lücke schließen“, APD-17b): every piece after it moves left by the
+     * length of the gap; the pieces before stay. Pieces linked to a clip follow their clip and stay; if one stands after
+     * the gap, nothing changes (it would be overlapped).
+     */
+    fun closeGap(p: VideoProject, track: String, t: Double): VideoProject {
+        val (a, b) = gapAt(p, track, t) ?: return p
+        val n = track.drop(1).toInt()
+        val d = b - a
+        return when (track.first()) {
+            'V' -> p.copy(layers = p.layers.map { if (it.track == n && it.startSec >= b - 1e-6) it.copy(startSec = it.startSec - d) else it })
+            else -> {
+                if (p.audio.any { it.track == n && it.linkedTo != null && it.startSec >= b - 1e-6 }) return p
+                p.copy(audio = p.audio.map { if (it.track == n && it.startSec >= b - 1e-6) it.copy(startSec = it.startSec - d) else it })
+            }
+        }
+    }
+
     // ── Trimming ──
 
     /**

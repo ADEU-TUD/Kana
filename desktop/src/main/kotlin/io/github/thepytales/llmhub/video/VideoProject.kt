@@ -240,6 +240,12 @@ data class TrackState(val locked: Boolean = false, val muted: Boolean = false, v
 @Serializable
 data class Marker(val id: String = newVideoId(), val sec: Double, val note: String = "", val chapter: Boolean = true)
 
+/** A camera of a Mehrkamera project (APD-17b): its file, how far its time is ahead of the main camera's, wide shot. */
+@Serializable
+data class CameraAngle(val path: String, val offset: Double = 0.0, val wide: Boolean = false) {
+    val name: String get() = File(path).name
+}
+
 /** A file in the media pool (AP-53), in folder [bin] ("" = top), with the In/Out points of the source monitor. */
 @Serializable
 data class PoolItem(val id: String = newVideoId(), val path: String, val bin: String = "", val inSec: Double? = null, val outSec: Double? = null) {
@@ -298,6 +304,11 @@ data class VideoProject(
     val nameList: String = "",
     /** Prüfliste vor dem Export (AP-128); false = switched off for this project. */
     val privacyCheck: Boolean = true,
+    /**
+     * The cameras of an interview after the Mehrkamera-Schnitt (AP-129 d, APD-17b): kept so the Mehrkamera-Ansicht can
+     * show them side by side and switch between them; empty without.
+     */
+    val cameras: List<CameraAngle> = emptyList(),
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
 ) {

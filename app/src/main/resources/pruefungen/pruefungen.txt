@@ -455,3 +455,33 @@ vorher: Laptop mit 1366 × 768 und 150 % Skalierung (oder ein entsprechend klein
   tun: In einer Präsentation das Symbol vorn in der Leiste klicken, die App schließen und wieder öffnen.
   erwartet: Die Folienleiste links verschwindet und die Folie wird breiter; nach dem Neustart bleibt sie zu, bis sie
     wieder eingeschaltet wird.
+
+== APD-17b Videoeditor übersichtlich
+geräte: windows, macos, linux
+vorher: Laptop mit 1366 × 768 und 150 % Skalierung (oder ein entsprechend kleines Fenster).
+- Leiste links
+  tun: Ein neues Videoprojekt öffnen und links nacheinander Medien, Transkript, Text, Ton, Untertitel und Datenschutz
+    anklicken; denselben Eintrag ein zweites Mal klicken.
+  erwartet: Alle sechs Einträge sind ganz zu lesen. Jeder öffnet sein Feld neben der Leiste; ein zweiter Klick klappt es
+    ein. Oben derselbe Kopf wie bei Dokumenten mit *Exportieren* rechts.
+  ort: tool.video
+- Leeres Projekt
+  tun: In der leeren Zeitleiste auf „Video hierher ziehen“ klicken, danach ein Video aus dem Explorer/Finder darauf ziehen.
+  erwartet: Der Klick öffnet die Dateiauswahl; das gezogene Video landet auf der Spur „Video“.
+- Lücke und Zoom
+  tun: Zwei Clips auf „Video 2“ mit Abstand legen, in die Lücke rechtsklicken; danach Strg+Mausrad über der Zeitleiste.
+  erwartet: Das Menü bietet zuerst „Lücke schließen (…)“; danach rückt der zweite Clip heran. Der Zoom bleibt um den
+    Mauszeiger, beim Ziehen eines Clips zeigt eine orange Linie mit Zeit, wo er einrastet.
+- Spuren und Auswahl
+  tun: Mit der Maus über die Spurköpfe fahren, dann mit Tab hineingehen; einen Clip anklicken.
+  erwartet: Sperren, Stumm und Ausblenden erscheinen erst beim Überfahren oder mit der Tastatur; die Vorlesefunktion
+    nennt sie trotzdem. Der gewählte Clip hat einen deutlichen orangen Rahmen mit Griffen an beiden Rändern.
+- Mehrkamera
+  tun: Eine Aufnahme mit zwei Kameras über „Mehrkamera …“ anlegen, „Kameras“ einschalten und abspielen; 2 drücken.
+  erwartet: Unter der Vorschau stehen beide Kameras als kleine Bilder; ab dem Abspielkopf zeigt das Video Kamera 2 an
+    derselben Stelle der Aufnahme, der Ton bleibt synchron.
+- Hervorhebung in der Vorschau ziehen
+  tun: Links *Text* öffnen, „Kreis“ klicken und den Kreis in der Vorschau mit der Maus an eine andere Stelle ziehen;
+    danach Strg+Z.
+  erwartet: Der neue Kreis ist sofort zu sehen und folgt der Maus, rechts stehen seine Eigenschaften; Strg+Z setzt ihn
+    in einem Schritt zurück.
