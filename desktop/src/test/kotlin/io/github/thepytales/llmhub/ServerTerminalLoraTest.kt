@@ -30,7 +30,6 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermission
-import java.util.Collections
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -55,7 +54,8 @@ class ServerTerminalLoraTest {
     private val root = File(base, "server-root").apply { File(this, "var/www/app/config").mkdirs() }
     private val home = File(base, "home").apply { mkdirs() }
     /** Lines the shells received (after Enter), per shell. */
-    private val lines: MutableList<Pair<Int, String>> = Collections.synchronizedList(mutableListOf())
+    // Written by the shells' threads while the test reads it: a copy-on-write list can be iterated meanwhile.
+    private val lines: MutableList<Pair<Int, String>> = java.util.concurrent.CopyOnWriteArrayList()
     private var shells = 0
 
     private val server: SshServer = SshServer.setUpDefaultServer().apply {
@@ -85,7 +85,7 @@ class ServerTerminalLoraTest {
     /** Kana as a stand-in: answers from a list and keeps every request exactly as it would leave the device. */
     private class FakeLora(vararg answers: String) : ServerHelper {
         val answers = ArrayDeque(answers.toList())
-        val asked = mutableListOf<Pair<Boolean, String>>()
+        val asked: MutableList<Pair<Boolean, String>> = java.util.concurrent.CopyOnWriteArrayList()
         override fun where() = ServerAssistant.Where("test", false, "Test")
         override suspend fun propose(wish: String, profile: SshProfile, recent: String, done: List<ServerStep>, secrets: Collection<String>, screen: String, followUp: Boolean): ServerAssistant.Proposal {
             val mask = ServerMask(secrets, profile)

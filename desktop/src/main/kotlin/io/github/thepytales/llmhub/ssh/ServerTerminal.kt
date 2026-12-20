@@ -61,7 +61,9 @@ class ServerTerminal(val dir: File, private val assistant: ServerHelper? = null)
     /** Password/passphrase of this connection, in memory only (unless saved encrypted in [sessions]). */
     private var secret: String? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private var lastJob: Job? = null
+    @Volatile private var lastJob: Job? = null
+    /** Steps being finished right now: their state is already set, Kana's follow-up not yet started ([awaitLora]). */
+    private val finishing = java.util.concurrent.atomic.AtomicInteger()
     private var offeredKey: String? = null
 
     private fun secrets(): Collection<String> = (sessions.secrets.all() + listOfNotNull(secret)).distinct()
@@ -204,9 +206,10 @@ class ServerTerminal(val dir: File, private val assistant: ServerHelper? = null)
         log?.write("Zugestimmt, ausgeführt: ${step.command}")
         val r = runCatching { conn.exec(step.command) { chunk -> set(index) { it.copy(output = (it.output + chunk).takeLast(20_000)) }; onOutput(chunk) } }
             .getOrElse { ExecResult(null, it.message ?: it.javaClass.simpleName) }
-        set(index) { it.copy(state = if (r.ok) StepState.DONE else StepState.FAILED, exitCode = r.exitCode, output = r.output.takeLast(20_000)) }
-        log?.write(if (r.timedOut) "Zeitüberschreitung: ${step.command}" else "Ende mit Exit ${r.exitCode ?: "?"}: ${step.command}", r.output)
-        afterStep(index)
+        finishing(index) {
+            set(index) { it.copy(state = if (r.ok) StepState.DONE else StepState.FAILED, exitCode = r.exitCode, output = r.output.takeLast(20_000)) }
+            log?.write(if (r.timedOut) "Zeitüberschreitung: ${step.command}" else "Ende mit Exit ${r.exitCode ?: "?"}: ${step.command}", r.output)
+        }
         r
     }
 
@@ -242,20 +245,22 @@ class ServerTerminal(val dir: File, private val assistant: ServerHelper? = null)
     private fun finishInTerminal(index: Int, exitCode: Int?, output: String) {
         val step = _state.value.steps.getOrNull(index) ?: return
         val ok = exitCode == null || exitCode == 0
-        set(index) { it.copy(state = if (ok) StepState.DONE else StepState.FAILED, exitCode = exitCode, output = output.takeLast(20_000)) }
-        _state.update { it.copy(waitsForInput = false) }
-        log?.write("Ende mit Exit ${exitCode ?: "?"}: ${step.command}", output)
-        afterStep(index)
+        finishing(index) {
+            set(index) { it.copy(state = if (ok) StepState.DONE else StepState.FAILED, exitCode = exitCode, output = output.takeLast(20_000)) }
+            _state.update { it.copy(waitsForInput = false) }
+            log?.write("Ende mit Exit ${exitCode ?: "?"}: ${step.command}", output)
+        }
     }
 
     /** The command in the terminal is finished, but its end was not recognized (other shell) – the user says so. */
     fun markDone(index: Int) {
         val step = _state.value.steps.getOrNull(index)?.takeIf { it.state == StepState.RUNNING } ?: return
         val out = tty?.tap?.stopWatching().orEmpty()
-        set(index) { it.copy(state = StepState.DONE, output = out.takeLast(20_000)) }
-        _state.update { it.copy(waitsForInput = false) }
-        log?.write("Als fertig markiert: ${step.command}", out)
-        afterStep(index)
+        finishing(index) {
+            set(index) { it.copy(state = StepState.DONE, output = out.takeLast(20_000)) }
+            _state.update { it.copy(waitsForInput = false) }
+            log?.write("Als fertig markiert: ${step.command}", out)
+        }
     }
 
     /** Stops the running command with Ctrl+C. */
@@ -272,6 +277,11 @@ class ServerTerminal(val dir: File, private val assistant: ServerHelper? = null)
      * After a step of Kana's proposal: when it failed or was the last one, Kana looks at the outputs and either says
      * what came out or proposes the next steps (each again with a click). Fixed flows do not go on by themselves.
      */
+    private inline fun finishing(index: Int, end: () -> Unit) {
+        finishing.incrementAndGet()
+        try { end(); afterStep(index) } finally { finishing.decrementAndGet() }
+    }
+
     private fun afterStep(index: Int) {
         val s = _state.value
         offeredKey?.let { key ->
@@ -286,7 +296,8 @@ class ServerTerminal(val dir: File, private val assistant: ServerHelper? = null)
             _state.update { it.copy(note = tr("Kana hält hier an – sag ihr, wie es weitergehen soll.")) }
             return
         }
-        lastJob = scope.launch { followUp(a, goal) }
+        // Known as the last job before it runs, so [awaitLora] never waits for an older one.
+        scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) { followUp(a, goal) }.also { lastJob = it }.start()
     }
 
     private suspend fun followUp(a: ServerHelper, goal: String) {
@@ -303,7 +314,11 @@ class ServerTerminal(val dir: File, private val assistant: ServerHelper? = null)
     }
 
     /** Waits until Kana's look at the last result is done (tests; the screen just follows [state]). */
-    suspend fun awaitLora() { lastJob?.join() }
+    /** Waits for Kana's answer to the last step, also when that step is still being finished on another thread. */
+    suspend fun awaitLora() {
+        while (finishing.get() > 0) kotlinx.coroutines.delay(5)
+        lastJob?.join()
+    }
 
     fun skip(index: Int) {
         val step = _state.value.steps.getOrNull(index) ?: return
