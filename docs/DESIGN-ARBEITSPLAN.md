@@ -281,7 +281,7 @@ Prüfmaßstab 6 in jedem Bereich mit `ErrorHelp`/`Notices` (AP-74); Kana nur, wo
 ☑ *20.12.2026 (1.0.86)*: Ein Baustein `ui/States.kt`: `EmptyState` (Bildzeichen in der Akzentfarbe oder Kana, Titel als
 Überschrift, ein Satz, der nächste Schritt als Knopf, ein zweiter zurückhaltend daneben), `NoResultsState` („Nichts
 gefunden für „…““ mit *Suche zurücksetzen*) und `ErrorState` (Fehler in Klartext aus `ErrorHelp`, der passende Schritt als
-Knopf, *Erneut versuchen*, Live-Region). Umgestellt: Transkripte (*Datei öffnen*, *Aufnehmen*), Dokumente (*Datei
+Knopf, *Erneut versuchen*, Live-Region). Umgestellt: Transkripte (die Schritte sind die großen Knöpfe darunter, nicht doppelt), Dokumente (*Datei
 öffnen*), Dateien (*Neues Dokument*), Dateiablage (*Datei hochladen* je Bereich), Literatur (*Importieren*), Stapel,
 Lernspiele und Anträge (mit Kana, weil sie die Arbeit dort übernimmt), Umgebungen (*Neue Umgebung*); Suchen ohne
 Treffer in Transkripten, Dokumenten, Dateien, Dateiablage, Lernspielen und Literatur. **Befund 5 der Kernaufgaben**

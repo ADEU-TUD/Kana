@@ -260,8 +260,8 @@ fun TranscriptsScreen(c: AppContainer, onBack: () -> Unit, onOpen: (String) -> U
                     else EmptyState(
                         tr("Noch keine Transkripte"),
                         tr("Nimm ein Gespräch auf oder öffne eine Audio- oder Videodatei – Interviews, Sitzungen, Vorlesungen, Sprachnachrichten."),
-                        Icons.Outlined.GraphicEq, States.Step(tr("Datei öffnen"), pickFile), wide.padding(top = 16.dp),
-                        secondary = States.Step(tr("Aufnehmen"), record),
+                        // The next step are the two big buttons right below (Datei öffnen, Aufnehmen): not twice.
+                        Icons.Outlined.GraphicEq, null, wide.padding(top = 16.dp),
                     )
                 }
                 val today = LocalDate.now()
