@@ -95,6 +95,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -722,6 +723,18 @@ class FlowState(markdown: String) {
     fun showQuote(quote: String) {
         val (t, r) = findQuote(quote) ?: return
         show(t, r)
+    }
+
+    /**
+     * The Formatleiste as one stop for the keyboard (APD-18): F6 or Alt+F10 in the text jumps there – Tab in the text
+     * indents, like in Word, so the text would otherwise be a trap –, Esc in the bar goes back to the cursor.
+     */
+    val barFocus = FocusRequester()
+
+    /** Back into the text, where the cursor was (Esc in the Formatleiste). */
+    fun focusText() {
+        val t = active ?: segs.firstOrNull { it is FlowSeg.Text } as? FlowSeg.Text ?: return
+        runCatching { t.focus.requestFocus() }
     }
 
     /** Marks [r] in [t] and scrolls there. */
@@ -2342,7 +2355,15 @@ private fun FlowToolbar(c: AppContainer, doc: LiveDoc, state: FlowState, host: F
         },
     )
     CompositionLocalProvider(LocalToolIconSize provides 34.dp) {
-        OverflowBar(groups, Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 1.dp))
+        OverflowBar(
+            groups,
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 1.dp)
+                .focusRequester(state.barFocus)
+                .focusGroup()
+                .onPreviewKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key == Key.Escape) { state.focusText(); true } else false },
+        )
     }
 }
 
@@ -3312,6 +3333,8 @@ private fun FlowField(
                         cmd && e.isShiftPressed && e.key == Key.Eight -> { state.kind(ParaKind.BULLET); true }
                         cmd && e.isShiftPressed && e.key == Key.Nine -> { state.kind(ParaKind.CHECK); true }
                         e.key == Key.Escape && state.painter != null -> { state.painter = null; true }
+                        // Out of the text with the keyboard (APD-18, like F6 in Word and Alt+F10 in many editors).
+                        !cmd && (e.key == Key.F6 && !e.isShiftPressed || e.isAltPressed && e.key == Key.F10) -> { runCatching { state.barFocus.requestFocus() }; true }
                         e.key == Key.Tab && state.paraHere().kind.list -> { state.indent(if (e.isShiftPressed) -1 else 1); true }
                         // A tab in the text (AP-44): it goes to the next Tabstopp of the paragraph.
                         e.key == Key.Tab && !cmd && !e.isShiftPressed && !e.isAltPressed -> { state.insertText("\t"); true }

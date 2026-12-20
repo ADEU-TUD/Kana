@@ -7976,6 +7976,7 @@ Strg+C · Strg+X · Strg+V	Ctrl+C · Ctrl+X · Ctrl+V
 Kopieren · Ausschneiden · Einfügen	Copy · Cut · Paste
 Im Transkript	In the transcript
 F4 · Strg+Leertaste	F4 · Ctrl+Space
+F6 · Alt+F10	F6 · Alt+F10
 Abspielen / anhalten	Play / pause
 F3 · F5	F3 · F5
 Zurück · vor (Sekunden wie in den Einstellungen)	Back · forward (seconds as in the settings)
@@ -8153,6 +8154,7 @@ Tipp: Kana versteht Befehle sofort	Tip: Kana understands commands instantly
 Eine bessere Version ({0} MB) erkennt mehr Befehle selbst, auch umgangssprachlich und auf Englisch. Bis dahin arbeitet die bisherige weiter; nichts verlässt das Gerät.	A better version ({0} MB) recognizes more commands by itself, also colloquial and in English. Until then the current one keeps working; nothing leaves the device.
 Mit {0} ({1} MB) erkennt Kana auf diesem Gerät in Millisekunden, was du meinst – auch ohne Internet und mit Tippfehlern. Nichts verlässt das Gerät.	With {0} ({1} MB) Kana recognizes on this device in milliseconds what you mean – even offline and with typos. Nothing leaves the device.
 Zur Einstellung	Go to setting
+Zur Formatleiste (Esc: zurück in den Text)	To the formatting bar (Esc: back to the text)
 Eingrenzen: Zeitraum, Sprachen, Datenbanken, Umfang	Narrow down: period, languages, databases, scope
 Keine Datenbank gewählt – bitte eine auswählen.	No database selected – please choose one.
 Vorschau und Details	Preview and details
