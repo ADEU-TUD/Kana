@@ -408,3 +408,15 @@ geräte: alle
   tun: Im Chat Kana fragen: „Wie geht das hier?“
   erwartet: Kana antwortet mit einer Karte *Hilfe: Chat*; *Hilfe öffnen* zeigt sie.
   ort: area.chat
+
+== APD-23 Eine Stelle für laufende Arbeiten
+geräte: alle
+vorher: Eine längere Aufnahme (einige Minuten) zum Transkribieren.
+- Laufende Arbeit unten in der Seitenleiste
+  tun: Eine Transkription starten und zu Dateien wechseln.
+  erwartet: Unten in der Seitenleiste (Android: unten links) steht ein Ring mit der Zahl der laufenden Arbeiten; ein Klick
+    zeigt die Transkription mit Fortschritt, Öffnen und Abbrechen.
+  ort: area.transcripts
+- Fertig-Hinweis
+  tun: Warten, bis die Transkription fertig ist, und dabei woanders arbeiten.
+  erwartet: Ein Hinweis „Fertig: …“ mit *Öffnen* erscheint; Öffnen zeigt das Transkript. Der Ring verschwindet.

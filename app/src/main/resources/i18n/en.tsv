@@ -112,6 +112,7 @@
 1 neue Angabe für das Gedächtnis	1 new detail for the memory
 1 Titel in der Literatur gespeichert.	1 title saved in Literature.
 1 Variable	1 variable
+1 laufende Arbeit	1 task running
 1080 × 1080 px auf Brillantblau mit Logo, großer Aussage und Shape.	1080 × 1080 px on brilliant blue with logo, a big statement and shape.
 1080 × 1920 px auf Brillantblau: Logo, Foto in der Shape, Überschrift und Text.	1080 × 1920 px on brilliant blue: logo, photo in the shape, heading and text.
 1500 × 300 px auf Brillantblau: Logo, Kurstitel, Semester und ein Foto in der Shape.	1500 × 300 px on brilliant blue: logo, course title, semester and a photo in the shape.
@@ -770,6 +771,7 @@ Angaben (Vortragende, Anlass, Datum – je Zeile eine)	Details (presenters, occa
 Angaben ausfüllen	Fill in details
 Angaben bearbeiten	Edit details
 Angaben, die das Modell in jedem Chat kennt – z.B. Ihre Funktion, Lehrveranstaltungen oder wie Texte klingen sollen. Sie gehen bei jeder Anfrage automatisch mit (auch im Editor und beim Modellvergleich); über dem Eingabefeld zeigt 	Details the model knows in every chat – e.g. your role, courses or how texts should sound. They go along with every request automatically (also in the editor and in model comparison); above the input field, 
+Angehalten	Paused
 Angeheftet	Pinned
 Angemeldet	Signed in
 Angemeldet als {0}	Signed in as {0}
@@ -1806,6 +1808,7 @@ Dokumenttext	Document text
 Doppelklick: neuer Kasten bzw. Text ändern · Ziehen: verschieben · auf leerer Fläche ziehen: Ansicht verschieben · Mausrad: Zoom	Double-click: new box or change text · Drag: move · drag on empty space: pan · mouse wheel: zoom
 done	done
 Dort läuft Kana nur im Hintergrund (Infobereich) und hat nichts zu tun. Sie beendet sich von selbst, sobald du hier öffnest.	There Kana only runs in the background (notification area) and has nothing to do. She closes by herself as soon as you open her here.
+Download	Download
 Download abgebrochen – beim nächsten Mal wird fortgesetzt.	Download cancelled – it continues next time.
 Download abgebrochen.	Download cancelled.
 Download fehlgeschlagen	Download failed
@@ -2192,6 +2195,7 @@ Fertig – klicken, um das Ergebnis zu sehen.	Done – click to see the result.
 Fertig – tippen zum Öffnen	Done – tap to open
 Fertig – tippen, um das Ergebnis zu sehen.	Done – tap to see the result.
 Fertig.	Done.
+Fertig: {0}	Done: {0}
 Fertig? „Speichern unter“ legt eine Kopie ab – das Original bleibt, bis du es überschreibst.	Done? “Save as” stores a copy – the original stays until you overwrite it.
 Fertige Antworten, Ergebnisse geplanter Aufgaben und Rückfragen des Agenten	Finished answers, results of scheduled tasks and questions from the agent
 Feste Regeln daraus …	Fixed rules from this …
@@ -3282,6 +3286,8 @@ Laserpointer aus (L)	Laser pointer off (L)
 LaTeX	LaTeX
 Laufende Abläufe	Running workflows
 Laufende Antworten	Running answers
+Laufende Arbeiten	Running tasks
+Laufende Arbeiten zeigen	Show running tasks
 Laufende Vorhaben	Ongoing projects
 Laufendes Modell beenden (Speicher freigeben)	Stop the running model (free memory)
 Laufzeit in Monaten	Duration in months
@@ -3438,6 +3444,7 @@ Lokale Server laufen nur in der Windows-Version.	Local servers only run in the W
 Lokales Programm	Local program
 Kana	Kana
 Kana (Strg+L) erledigt Schritte in der App für dich: „Öffne den Brief an …“.	Kana (Ctrl+L) does steps in the app for you: “Open the letter to …”.
+Kana Befehle	Kana commands
 Kana als Helferin	Kana as a helper
 Kana antippen	Tap Kana
 Kana arbeitet nur im Chat mit. Ihr Panel öffnest du weiter mit Strg+L, über den Knopf oben im Chat oder Strg+K › „Kana fragen“.	Kana only helps in the chat. You can still open her panel with Ctrl+L, via the button at the top of the chat or Ctrl+K › “Ask Kana”.
@@ -3882,6 +3889,7 @@ Nicht gemerkt.	Not remembered.
 nicht erkannt	not recognized
 nicht ersetzen	don't replace
 Nicht ersetzt – vielleicht ein Name?	Not replaced – maybe a name?
+Nicht fertig geworden: {0}	Not finished: {0}
 nicht gefunden	not found
 nicht gefunden, bitte prüfen	not found, please check
 nicht geladen	not loaded
@@ -5333,8 +5341,10 @@ Was soll Kana wissen?	What should Kana know?
 Was soll anders sein? (optional)	What should be different? (optional)
 wartet	waiting
 Wartet auf das Ende der Aufnahme …	Waiting for the recording to end …
+Wartet auf den Start	Waiting to start
 Wartet auf den Start – tippen zum Einstellen	Waiting to start – tap to set up
 Wartet auf dich	Waiting for you
+Wartet auf dich: {0}	Waiting for you: {0}
 Wartet, bis der Stapel davor fertig ist.	Waiting until the batch before it is finished.
 Was	What
 Was Kana in den Werkzeugen geplant, ausgeführt und zurückgenommen hat – auf diesem Gerät gespeichert.	What Kana planned, carried out and undid in the tools – stored on this device.
@@ -5807,6 +5817,7 @@ zugeklappt	folded
 {0} von {1} Mails gelesen	{0} of {1} mails read
 {0} ist geladen und liest die Mails	{0} is loaded and reads the mails
 {0} laden ({1})	Download {0} ({1})
+{0} laufende Arbeiten	{0} tasks running
 {0} liest die Mails	{0} reads the mails
 {0} von {1} Schritten geprüft · {2} offen	{0} of {1} steps checked · {2} open
 {0} wird heruntergeladen … {1} %	Downloading {0} … {1} %
@@ -5932,9 +5943,11 @@ zugeklappt	folded
 {0} von {1}	{0} of {1}
 {0} von {1} Abschnitten …	{0} of {1} sections …
 {0} von {1} Bildern ohne Alternativtext.	{0} of {1} images without alternative text.
+{0} von {1} Dateien	{0} of {1} files
 {0} von {1} Dateien bearbeitet	{0} of {1} files processed
 {0} von {1} Formularfeldern ohne Beschreibung (QuickInfo).	{0} of {1} form fields without a description (tooltip).
 {0} von {1} Modellen passen zum Filter.	{0} of {1} models match the filter.
+{0} von {1} Schritten	{0} of {1} steps
 {0} Vorlage(n) importiert.	{0} template(s) imported.
 {0} Vorschläge – einzeln übernehmen oder alle auf einmal.	{0} suggestions – accept them one by one or all at once.
 {0} Werke	{0} works
@@ -5954,6 +5967,7 @@ zugeklappt	folded
 {0} Zuordnung(en) auf diesem Gerät	{0} assignment(s) on this device
 {0} leere Zeilen entfernt	{0} empty rows removed
 {0} lässt sich nicht an andere Apps weitergeben.	{0} cannot be passed on to other apps.
+{0} mit Fehler	{0} with errors
 {0} · Schritt {1} von {2}	{0} · step {1} of {2}
 {0} · automatisch beim Start	{0} · automatically at startup
 {0} · eigene	{0} · own
@@ -7009,6 +7023,7 @@ Eine natürliche deutsche Stimme (Piper „Thorsten“, 64 MB, CC0) liest Antwor
 Einrichtung starten	Start setup
 Einrichtung öffnen	Open setup
 Erkennungsmodell auf diesem Gerät.	Recognition model on this device.
+Erkennungsmodell der Pseudonymisierung	Recognition model of the pseudonymization
 Erkläre in zwei Sätzen, was du auf diesem Gerät für mich tun kannst.	Explain in two sentences what you can do for me on this device.
 Erst ein Sprachmodell laden (Schritt 3) – der Bildteil gehört zu ihm.	Load a language model first (step 3) – the image part belongs to it.
 Fortsetzen (Schritt {0} von {1})	Continue (step {0} of {1})
@@ -7055,6 +7070,7 @@ Seit {0} erreicht Kana den Uni-Server nicht, obwohl das Internet geht. Vielleich
 Seit {0} nimmt der Uni-Server den API-Schlüssel nicht mehr an. Vielleicht ist er abgelaufen oder das Pilotprojekt beendet.	Since {0} the university server no longer accepts the API key. Perhaps it has expired or the pilot project has ended.
 Spracheingabe und Diktat	Voice input and dictation
 Sprachmodell	Language model
+Sprachmodell {0}	Speech model {0}
 Sprachmodelle, Spracherkennung, Suche und Stimme über den Server – am genauesten, braucht immer Internet. Postfach, Befehle und Namensschutz bleiben auf diesem Gerät.	Language models, speech recognition, search and voice via the server – most accurate, always needs internet. Mailbox, commands and name protection stay on this device.
 Sprechen statt tippen, im Chat und bei Kana	Speak instead of typing, in the chat and with Kana
 Stimme des Systems; die natürliche Stimme (64 MB) klingt besser.	System voice; the natural voice (64 MB) sounds better.
@@ -7084,6 +7100,7 @@ multilingual-e5-small auf diesem Gerät.	multilingual-e5-small on this device.
 nicht auf diesem Gerät	not on this device
 noch nicht geladen	not loaded yet
 noch nicht verfügbar	not available yet
+noch {0}	{0} left
 nur über API	only via API
 {0} antwortet.	{0} answers.
 {0} antwortet; Werkzeugketten sind schlichter als mit dem Server.	{0} answers; tool chains are simpler than with the server.
@@ -7733,6 +7750,7 @@ Sprache des Dokuments	Language of the document
 Gilt für Rechtschreibung, Anführungszeichen und Silbentrennung – auch in Word und PDF.	Applies to spelling, quotation marks and hyphenation – in Word and PDF as well.
 Unbenanntes Dokument	Untitled document
 Wird für den Druck vorbereitet …	Preparing for printing …
+Wird geladen	Downloading
 Drucken nicht möglich: {0}	Printing not possible: {0}
 Nicht gedruckt.	Not printed.
 Wird als {0} erstellt …	Creating as {0} …
@@ -7996,6 +8014,7 @@ Totale	Wide shot
 Untertitel jetzt „{0}“ und ins Bild eingebrannt.	Subtitles now “{0}” and burned into the picture.
 Untertitel-Stil	Subtitle style
 Untertitel: {0} …	Subtitles: {0} …
+Update	Update
 Weitere Kamera wählen	Choose another camera
 Weitere Kameras	Other cameras
 Weiß	White

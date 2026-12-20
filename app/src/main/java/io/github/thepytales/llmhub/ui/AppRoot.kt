@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.navigation.NavBackStackEntry
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -421,6 +422,11 @@ fun AppRoot(c: AppContainer, openChat: MutableStateFlow<String?>, openRoute: Mut
         LoraFlightLayer()
         // Touren (AP-41): the offer on the first visit of a tool and the step card.
         LoraTourLayer(c)
+        // Laufende Arbeiten (APD-23): floating at the bottom left, above the input field (the drawer is hidden).
+        RunningWorkButton(
+            c, onNavigate = { r -> runCatching { nav.navigate(r) { launchSingleTop = true } } }, floating = true,
+            modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, bottom = 96.dp),
+        )
         SnackbarHost(
             snackbar,
             modifier = Modifier
