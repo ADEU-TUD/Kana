@@ -131,7 +131,8 @@ private object StartAnimationState {
  */
 @Composable
 fun StartAnimation(enabled: Boolean, content: @Composable () -> Unit) {
-    var visible by remember { mutableStateOf(enabled && !StartAnimationState.shown) }
+    // Not with reduced motion (Ruhigere Bewegungen or the system, APD-20): the app starts at once.
+    var visible by remember { mutableStateOf(enabled && !StartAnimationState.shown && !Motion.reduced) }
     Box(Modifier.fillMaxSize()) {
         content()
         if (visible) {

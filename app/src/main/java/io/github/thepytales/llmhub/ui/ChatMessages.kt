@@ -2,10 +2,7 @@ package io.github.thepytales.llmhub.ui
 
 import android.util.Base64
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -710,13 +707,7 @@ fun showsWithoutSteps(m: ChatMessage, results: Map<String?, ChatMessage>, runnin
 /** Shown while the model works on an answer: the brand spark slowly pulsing, like in the Claude app. */
 @Composable
 fun ThinkingIndicator(label: String = tr("Denkt nach …")) {
-    val transition = rememberInfiniteTransition(label = "thinking")
-    val pulse by transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(800), RepeatMode.Reverse),
-        label = "alpha",
-    )
+    val pulse = rememberPulse(0.35f, label = "thinking")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             Icons.Outlined.AutoAwesome, contentDescription = null,

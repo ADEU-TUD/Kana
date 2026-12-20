@@ -1,10 +1,7 @@
 package io.github.thepytales.llmhub.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -795,8 +792,8 @@ private fun LoraSays(content: @Composable () -> Unit) {
 /** Three dots that rise in turn while Kana thinks. */
 @Composable
 internal fun TypingDots() {
-    val t = rememberInfiniteTransition(label = "dots")
-    val phase by t.animateFloat(0f, 3f, infiniteRepeatable(tween(1100)), label = "phase")
+    // Without motion the dots stand still, the middle one a little higher (APD-20).
+    val phase = rememberCycle(3f, 1100, rest = 1.5f, label = "dots")
     Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         for (i in 0..2) {
             val lift = (1f - kotlin.math.abs(((phase - i + 3f) % 3f) - 0.5f) * 2f).coerceIn(0f, 1f)
