@@ -205,7 +205,7 @@ fun TranscriptsScreen(c: AppContainer, onBack: () -> Unit, onOpen: (String) -> U
             ) {
                 val wide = Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 if (searching && query.isNotBlank()) {
-                    if (hits.isEmpty()) item { HintText(tr("Keine Treffer."), wide.padding(8.dp)) }
+                    if (hits.isEmpty()) item { NoResultsState(query, onClear = { query = "" }, modifier = wide) }
                     items(hits, key = { "s" + it.first }) { (id, snippet) ->
                         val s = list.firstOrNull { it.id == id }
                         AppCard(wide, onClick = { onOpen(id) }) {
@@ -256,13 +256,13 @@ fun TranscriptsScreen(c: AppContainer, onBack: () -> Unit, onOpen: (String) -> U
                 }
                 val shown = list.filter { folder == null || it.folder == folder }
                 if (shown.isEmpty() && state.jobs.isEmpty()) item {
-                    Column(wide.padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.11f), modifier = Modifier.size(72.dp)) {
-                            Box(contentAlignment = Alignment.Center) { Icon(Icons.Outlined.GraphicEq, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp)) }
-                        }
-                        Text(tr("Noch keine Transkripte"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 14.dp))
-                        HintText(tr("Nimm ein Gespräch auf oder öffne eine Audio- oder Videodatei – Interviews, Sitzungen, Vorlesungen, Sprachnachrichten."), Modifier.padding(top = 4.dp).widthIn(max = 360.dp))
-                    }
+                    if (folder != null) NoResultsState("", onClear = { folder = null }, modifier = wide, hint = tr("In diesem Ordner liegt kein Transkript."))
+                    else EmptyState(
+                        tr("Noch keine Transkripte"),
+                        tr("Nimm ein Gespräch auf oder öffne eine Audio- oder Videodatei – Interviews, Sitzungen, Vorlesungen, Sprachnachrichten."),
+                        Icons.Outlined.GraphicEq, States.Step(tr("Datei öffnen"), pickFile), wide.padding(top = 16.dp),
+                        secondary = States.Step(tr("Aufnehmen"), record),
+                    )
                 }
                 val today = LocalDate.now()
                 shown.groupBy { group(it.created, today) }.forEach { (g, items) ->

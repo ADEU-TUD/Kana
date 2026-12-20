@@ -73,15 +73,12 @@ fun GamesScreen(c: AppContainer, onBack: () -> Unit) {
     ) { pad ->
         Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.TopCenter) {
             if (games.isEmpty()) {
-                Column(Modifier.widthIn(max = 520.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LoraFace(Modifier.size(72.dp), label = "Kana", director = rememberLoraDirector(listOf(LoraAction.PUZZLE, LoraAction.CARDS), LoraAction.PUZZLE))
-                    Text(tr("Noch keine Lernspiele"), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        tr("Beschreibe im Chat ein Spiel – z. B. „Mach ein Zuordnungsspiel zu Kapitel 3 des angehängten Skripts“. Kana baut daraus ein Browserspiel, das du hier testest und als HTML oder ZIP in OPAL oder Moodle hochlädst. Die Spiele laufen abgeschottet, ohne Internet."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                    )
-                    Button(onClick = { newGameChat() }) { Text(tr("Lernspiel bauen lassen")) }
-                }
+                EmptyState(
+                    tr("Noch keine Lernspiele"),
+                    tr("Beschreibe im Chat ein Spiel, z. B. „Mach ein Zuordnungsspiel zu Kapitel 3 des angehängten Skripts“ – Kana baut es, du testest es hier und lädst es in OPAL oder Moodle hoch."),
+                    Icons.Outlined.Add, States.Step(tr("Lernspiel bauen lassen")) { newGameChat() },
+                    kana = { LoraFace(Modifier.size(72.dp), label = "Kana", director = rememberLoraDirector(listOf(LoraAction.PUZZLE, LoraAction.CARDS), LoraAction.PUZZLE)) },
+                )
             } else {
                 LazyColumn(
                     Modifier.widthIn(max = 860.dp).fillMaxWidth(),
@@ -95,6 +92,7 @@ fun GamesScreen(c: AppContainer, onBack: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
+                    if (shown.isEmpty()) item { NoResultsState(query, onClear = { query = "" }) }
                     items(shown, key = { it.id }) { g -> GameRow(c, g) }
                 }
             }

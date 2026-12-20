@@ -1,6 +1,6 @@
 # Design-Arbeitsplan Kana (bis 1.0.77 „Lora“, APD)
 
-Stand: 19.12.2026 (**APD-25** und **APD-26** erledigt, Kernaufgaben neu gemessen: 25 von 25 Wegen am Ziel und im Ziel) · 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
+Stand: 20.12.2026 (**APD-15**, **APD-18**, **APD-19**, **APD-20**, **APD-23** und **APD-24** erledigt, 1.0.86) · 19.12.2026 (**APD-25** und **APD-26** erledigt, Kernaufgaben neu gemessen: 25 von 25 Wegen am Ziel und im Ziel) · 18.12.2026 (APD-22 gemessen, neu: **APD-25 Strg+K und Kana finden alles**, **APD-26 Platz bei 1366 × 768**) · 17.12.2026 (neu: **Bedienbarkeit, Barrierefreiheit und Bewegung**, APD-20 bis APD-24, APD-18 und APD-19 nach *Jetzt*; Wunsch des Hauptnutzers: Vorschläge A1 bis A8 und B1 bis B4 vollständig, in dieser Reihenfolge) · 14.11.2026 (neu aus der Werkzeug-Analyse: **APD-18 Barrierefreiheit der App**, **APD-19 Hilfe zur aktuellen Ansicht** unter *Später*) · 14.11.2026 (neu: **Editoren wie Google Docs und Word** – APD-15 Dokument-Editor, APD-16 Folien/Gestalten/Whiteboard,
 APD-17 Videoeditor; Wunsch des Hauptnutzers, nur die Editoren; die Funktionen dazu stehen im allgemeinen Arbeitsplan als
 AP-125 bis AP-130) · 13.11.2026 (APD-01 Review durchgeführt; die Pakete APD-02 bis APD-14 daraus wurden verworfen, ihre
 Nummern bleiben unbenutzt) · Lebendes Dokument: Status hier pflegen,
@@ -85,8 +85,8 @@ Gilt als Abnahme jedes Pakets. Je Bildschirm:
 
 | Abschnitt | Pakete |
 | --- | --- |
-| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ◐** · **APD-20 Bewegung aus einem Guss ◐** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☑** · **APD-25 Strg+K und Kana finden alles ☑** · **APD-26 Platz bei 1366 × 768 ☑** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☐** · **APD-23 Eine Stelle für laufende Arbeiten ☐** · **APD-24 Leere Zustände und Fehler einheitlich ☐** |
-| **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ◐** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☐** · **APD-17b Videoeditor übersichtlich ☐** |
+| **Jetzt** (17.12.2026, Bedienbarkeit und Bewegung) | **APD-18 Barrierefreiheit (vorgezogen) ☑** · **APD-20 Bewegung aus einem Guss ☑** · **APD-21 Kanas Bewegungen aus dem Design-Prototyp ☑** · **APD-22 Kernaufgaben messen ☑** · **APD-25 Strg+K und Kana finden alles ☑** · **APD-26 Platz bei 1366 × 768 ☑** · **APD-19 Hilfe zur aktuellen Ansicht (vorgezogen) ☑** · **APD-23 Eine Stelle für laufende Arbeiten ☑** · **APD-24 Leere Zustände und Fehler einheitlich ☑** |
+| **Jetzt** (14.11.2026, Editoren) | ~~APD-17a Videoeditor: Richtung wählen~~ ☑ („A mit B“) · **APD-15 Dokument-Editor aufgeräumt wie Google Docs ☑** · **APD-16 Folien, Gestalten, Whiteboard im selben Rahmen ☐** · **APD-17b Videoeditor übersichtlich ☐** |
 | **Später** (14.11.2026, Werkzeug-Analyse) | APD-18 und APD-19 seit 17.12.2026 unter *Jetzt* |
 | **Erledigt** | APD-01 Umfassendes UI-Review (13.11.2026; Pakete daraus verworfen) · Grundlage: AP-123 *Bedienelemente aus einem Guss* (allgemeiner Arbeitsplan, 1.0.71) |
 
@@ -105,7 +105,7 @@ Auftritt (Hinsehen, Handeln, Wirkung, Reaktion; nicht zittern; ernste Anlässe r
 Funken und die Abschluss-Feier aus `ADEU-TUD/Design_Lehr_Lerntool` passen nicht zur Uni-App. Wegen der geplanten
 Einreichung (doppelt blind) bleiben Vergleichsseiten und Unterlagen privat.
 
-### APD-20 ◐ Bewegung aus einem Guss · S–M (Vorschläge A2, B1)
+### APD-20 ☑ Bewegung aus einem Guss · S–M (Vorschläge A2, B1)
 **Befund**: Die Oberfläche bewegt sich uneinheitlich (gut 50 einzelne `tween`/`spring` mit Dauern zwischen 120 und
 950 ms, kein gemeinsamer Baustein); die Systemeinstellung „Animationen reduzieren“ (Windows, Android, macOS) beachtet
 die App nicht, nur ihren eigenen Schalter *Ruhigere Bewegungen*.
@@ -125,6 +125,13 @@ Puls nur ohne reduzierte Bewegung). *Ruhigere Bewegungen* erklärt, dass sie sic
 (`kana-bewegungen-vorschau.html` in den Projektdateien) freigegeben („die neuen Bewegungen gehen klar“). Der Code von
 Stufe 1 (Commit 1991669) kommt damit zurück; die Systemeinstellung kam schon mit APD-18 (#109). Getestet wird über den
 PR-Check auf GitHub (in der Cloud ist Google Maven gesperrt).
+☑ *20.12.2026 (1.0.86)*: Die übrigen Übergänge laufen über `Motion`: neue Bausteine `Motion.hover()`, `press()`,
+`fade()`, `ring()` und `rememberPulse`/`rememberCycle` (stehen bei reduzierter Bewegung still); umgestellt: Kanas
+Chat, Ziehleiste der Seitenleisten, Druckgefühl der Knöpfe, „Denkt nach“ im Chat, Schreibmarke im Dokument, Kanas
+Tipp-Punkte, Leuchtrahmen, Startanimation des Logos (entfällt bei reduzierter Bewegung). `MotionTest` prüft im Quelltext,
+dass außer den Figuren (Kana, Logo, Folien, Sprachmodus) kein `tween`/`infiniteRepeatable` mehr am Baustein vorbeigeht,
+und dass Pulse bei reduzierter Bewegung stillstehen. Die Systemeinstellung wirkt ohne Neustart (PC fragt regelmäßig,
+Android über einen `ContentObserver`).
 
 ### APD-21 ☑ Kanas Bewegungen aus dem Design-Prototyp · M–L (Vorschläge B2 bis B4)
 Aus `ADEU-TUD/Design_Lehr_Lerntool` (`animationen/README.md`, Runde 11 bis 11d) in `ui/LoraFigure.kt` nachbauen, nicht
@@ -256,14 +263,31 @@ brechen nie um – *Exportieren* bleibt einzeilig.
 
 **Neue Messung** (`docs/KERNAUFGABEN-MESSUNG.md`, 19.12.2026): **25 von 25 Wegen am Ziel und im Ziel** (vorher 22 und
 12), 71 statt 99 Schritte, 40 statt 56 Klicks, kein Scrollen (vorher 12), keine Schritte ohne Wirkung (vorher 5), keine
-Unterbrechung (vorher 13). Offen bleibt Befund 5 (Fehlerkarte ohne Schlüssel, APD-24). Vergleichsseite vorher/nachher:
+Unterbrechung (vorher 13). Befund 5 (Fehlerkarte ohne Schlüssel) ist seit APD-24 behoben. Vergleichsseite vorher/nachher:
 privates Artefakt (nicht geteilt, doppelt blinde Einreichung).
 
-### APD-23 ☐ Eine Stelle für laufende Arbeiten · S–M (Vorschlag A7)
+### APD-23 ☑ Eine Stelle für laufende Arbeiten · S–M (Vorschlag A7)
 Transkription, Stapel, Downloads, Kana/Agent und Updates mit Fortschritt, Abbrechen und Fertig-Hinweis an einem Ort.
+☑ *20.12.2026 (1.0.86)*: `ui/RunningWork.kt`. Läuft etwas, steht unten in der Seitenleiste (ohne Seitenleiste und auf
+Android unten links schwebend) ein runder Knopf mit Fortschrittsring und der Zahl der laufenden Arbeiten; ein Klick
+öffnet *Laufende Arbeiten*: Transkriptionen (auch wartende), Download von Spracherkennung, Kana-Befehlen und
+Schwärz-Modell, Stapel (*Anhalten*), Update-Download und Kanas Abläufe, je mit Fortschritt, *Öffnen* und *Abbrechen*.
+Ist etwas fertig, kommt ein Hinweis „Fertig: …“ mit *Öffnen* (Transkript, Stapel …), bei Fehlern „Nicht fertig: …“ mit
+*Ansehen*. Der Screenreader liest die Zahl vor. Test `ui/RunningWorkTest` (Bilder in `build/apd23`), Prüfschritte in
+der Geräteprüfung.
 
-### APD-24 ☐ Leere Zustände und Fehler einheitlich · S je Bereich (Vorschlag A8)
+### APD-24 ☑ Leere Zustände und Fehler einheitlich · S je Bereich (Vorschlag A8)
 Prüfmaßstab 6 in jedem Bereich mit `ErrorHelp`/`Notices` (AP-74); Kana nur, wo sie hilft.
+☑ *20.12.2026 (1.0.86)*: Ein Baustein `ui/States.kt`: `EmptyState` (Bildzeichen in der Akzentfarbe oder Kana, Titel als
+Überschrift, ein Satz, der nächste Schritt als Knopf, ein zweiter zurückhaltend daneben), `NoResultsState` („Nichts
+gefunden für „…““ mit *Suche zurücksetzen*) und `ErrorState` (Fehler in Klartext aus `ErrorHelp`, der passende Schritt als
+Knopf, *Erneut versuchen*, Live-Region). Umgestellt: Transkripte (*Datei öffnen*, *Aufnehmen*), Dokumente (*Datei
+öffnen*), Dateien (*Neues Dokument*), Dateiablage (*Datei hochladen* je Bereich), Literatur (*Importieren*), Stapel,
+Lernspiele und Anträge (mit Kana, weil sie die Arbeit dort übernimmt), Umgebungen (*Neue Umgebung*); Suchen ohne
+Treffer in Transkripten, Dokumenten, Dateien, Dateiablage, Lernspielen und Literatur. **Befund 5 der Kernaufgaben**
+(Chat ohne Schlüssel): Die Fehlerkarte zeigt Symbol und Satz, der Hauptknopf heißt jetzt *Schlüssel eintragen* (vorher
+*Schlüssel prüfen*, als Textknopf neben *Erneut versuchen*), daneben *Modelle auf diesem Gerät* als zweiter Weg
+(`ErrorHelp.alternative`); der Screenreader liest die Karte vor. Test `ui/StatesTest` (Bilder in `build/apd24`).
 
 **Editoren wie Google Docs und Word (Wunsch Hauptnutzer 14.11.2026)**: „Die Office-Funktionen müssen noch flüssiger und
 intuitiver werden, wie in Google Docs und Word; die Oberfläche muss besser werden; dasselbe gilt für den Videoeditor.“
@@ -300,7 +324,7 @@ allgemeinen Arbeitsplan unter *Grundsätze › Umfang der Werkzeuge*.
 genaue Zahlen für Beginn und Dauer unter den Schiebereglern; eine Mehrkamera-Ansicht für Interviews; alle Tasten, Kanas
 Aktionen und der Schnitt im Transkript bleiben. Grundlage für APD-17b.
 
-### APD-15 ◐ Dokument-Editor aufgeräumt wie Google Docs · M (Wunsch Hauptnutzer 14.11.2026)
+### APD-15 ☑ Dokument-Editor aufgeräumt wie Google Docs · M (Wunsch Hauptnutzer 14.11.2026)
 **Befund** (Bild aus APD-01 bei 1366 × 768 und 150 %): Titelzeile, Reiterzeile („Tab 1“ auch bei nur einem Tab), Menüzeile,
 Formatleiste und Lineal nehmen rund 190 dp ein – über ein Drittel der Höhe; Rückgängig/Wiederholen stehen doppelt (Kopf und
 Formatleiste); die Formatleiste wird rechts abgeschnitten (Listen, Einzug, Formatierung entfernen sind nur durch
@@ -338,6 +362,10 @@ Stände, direkt nach dem Tippen wirkungslos) – jetzt das Rückgängig und die 
 den Stand beim Öffnen – jetzt den aktuellen. Tests `ui/DocEditorChromeTest` (scheitern auf dem alten Stand),
 `ui/DocEditorLookTest` (Bilder in `build/apd15`, Messung in `messung.txt`). **Offen**: Bausteine nach `ui/EditorChrome.kt`
 verschieben, wenn APD-16 sie braucht; Gliederung per Symbol wieder öffnen und Zustand merken.
+☑ *20.12.2026 (1.0.86)*: Die Bausteine des Rahmens stehen in `ui/EditorChrome.kt` (`ToolIcon`, `ToolLabel`,
+`OverflowBar`, Trenner) für APD-16 und APD-17b. Die Gliederung klappt über ihr Symbol zu und links oben über
+*Gliederung anzeigen* wieder auf; der Zustand bleibt über Dokumente und Neustarts (`EditorPanels`). Test
+`DocEditorChromeTest.outlineFoldsAndStaysAsLeft`.
 
 ### APD-16 ☐ Folien, Gestalten, Whiteboard im selben Rahmen · M (Wunsch Hauptnutzer 14.11.2026, Eigenregie)
 Derselbe Kopf und dieselbe Leistenlogik wie APD-15 für Folien, Gestalten und Whiteboard.
@@ -368,7 +396,7 @@ fragen (wie AP-121); Vorher/Nachher-Bilder; `VideoLayoutTest`, `VideoEaseTest`, 
 Aus der Werkzeug-Analyse (14.11.2026, vom Hauptnutzer übernommen); Reihenfolge nach den Editor-Paketen unter *Jetzt*,
 im allgemeinen Arbeitsplan nach AP-142.
 
-### APD-18 ◐ Barrierefreiheit der App selbst (BITV) · M–L (Analyse Q-09)
+### APD-18 ☑ Barrierefreiheit der App selbst (BITV) · M–L (Analyse Q-09)
 **Ziel**: Jedes Werkzeug ist vollständig mit der Tastatur bedienbar (sinnvolle Fokusreihenfolge, sichtbarer Fokus,
 Esc/Enter wie gewohnt) und mit dem Screenreader (NVDA unter Windows, TalkBack auf Android) verständlich – Beschriftungen,
 Rollen, Zustände. Kontraste aller Stile nach WCAG 2.1 AA. Für Kolleg:innen mit Einschränkungen und die Pflichten der TU.
@@ -384,11 +412,24 @@ lagen bei 2,2 bis 2,9; nur neutrale Grautöne, keine CD-Farbe), geprüft in `UiC
 **Systemeinstellung „Animationen reduzieren“** (Windows, Android, macOS, GNOME; `ui/MotionPlatform.kt`) wirkt wie
 *Ruhigere Bewegungen*, Leuchtrahmen pulsieren dann nicht; **Kanas Arbeitsschritt** wird angesagt (Live-Region).
 **Offen**: Durchgang mit NVDA und TalkBack am Gerät (Prüfliste), Fokusreihenfolge in den Editoren.
+☑ *20.12.2026 (1.0.86)*: **Fokusreihenfolge im Dokument**: Tab läuft Kopf → Formatleiste → Text in Lesereihenfolge;
+im Text rückt Tab ein (wie Word), darum führen **F6** und **Alt+F10** in die Formatleiste und **Esc** zurück in den Text –
+keine Tastenfalle mehr (WCAG 2.1.2; in *Tasten* unter Dokument). Test `ui/EditorFocusTest`. **Prüfliste für NVDA und
+TalkBack** (`docs/BARRIEREFREIHEIT-PRUEFLISTE.md`), die Schritte stehen auch in der Geräteprüfung der App
+(APD-18). Den Durchgang am Gerät macht der Hauptnutzer mit der Geräteprüfung; Befunde daraus werden neue Pakete.
 
-### APD-19 ☐ Hilfe zur aktuellen Ansicht · S–M (Analyse Q-14)
+### APD-19 ☑ Hilfe zur aktuellen Ansicht · S–M (Analyse Q-14)
 **Ziel**: „?“ in jedem Werkzeug öffnet eine kurze, bebilderte Hilfe genau zu dieser Ansicht (offline, auch Englisch) mit
 den wichtigsten Handgriffen und Tasten und bietet die passende Tour (AP-41) an; Kana kann auf die Hilfe verweisen.
 **Prüfmaßstab**: jede Werkzeug-Ansicht hat eine Hilfe (Test), Bilder aus den Tests; Vorher/Nachher-Bilder.
+☑ *20.12.2026 (1.0.86)*: `ui/ViewHelp.kt` mit 24 Hilfeseiten (Chat, Erstellen, Dateien, Dokument, PDF, Scannen,
+Transkripte, Literatur, Mail, Stapel, Anträge, Tresor, Einstellungen, Aufgaben, Bilder, Vergleichen, Modelle,
+Lernspiele, Einrichtung, Gestalten, Whiteboard, Video, Server). Das **„?“ neben jedem Bildschirmtitel** (`ScreenHeading`)
+und im Dokumentkopf, **F1** (PC) und *Strg+K › Hilfe* öffnen eine kurze Hilfe: ein Satz, drei bis vier Handgriffe mit
+Symbol, die wichtigsten Tasten der Ansicht, *Tour starten* (wenn es eine gibt) und *Kana fragen*; offline und auf
+Englisch. **Kana** antwortet auf „Hilfe“, „Wie geht das hier?“ oder „Was kann ich hier tun?“ mit einer Karte *Hilfe
+öffnen*; gibt es zu einem Wunsch keine Tour, verweist sie auf die Hilfe. Test `ui/ViewHelpTest` (jede Route hat eine
+Hilfe; Bilder in hell, dunkel, Hoher Kontrast und TU Dresden in `build/apd19`).
 
 ## Ideen
 

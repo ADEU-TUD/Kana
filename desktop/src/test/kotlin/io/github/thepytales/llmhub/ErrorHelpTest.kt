@@ -24,7 +24,7 @@ class ErrorHelpTest {
         Triple(javax.net.ssl.SSLHandshakeException("PKIX path building failed"), "ssl", Fix.RETRY),
         Triple(java.io.IOException("unexpected end of stream on https://llm.scads.ai/..."), "verbindung-abgebrochen", Fix.RETRY),
         Triple(ApiException(401, "HTTP 401 (API-Key ungültig …): Invalid API key"), "schluessel-ungueltig", Fix.CHECK_KEY),
-        Triple(ApiException(401, "Kein API-Key hinterlegt. Bitte in den Einstellungen eintragen."), "kein-schluessel", Fix.CHECK_KEY),
+        Triple(ApiException(401, "Kein API-Key hinterlegt. Bitte in den Einstellungen eintragen."), "kein-schluessel", Fix.ADD_KEY),
         Triple(ApiException(403, "HTTP 403: model access denied"), "kein-zugriff-modell", Fix.CHANGE_MODEL),
         Triple(ApiException(404, "HTTP 404: The model `foo` does not exist"), "modell-weg", Fix.CHANGE_MODEL),
         Triple(ApiException(400, "HTTP 400: This model's maximum context length is 131072 tokens"), "chat-zu-lang", Fix.NEW_CHAT),

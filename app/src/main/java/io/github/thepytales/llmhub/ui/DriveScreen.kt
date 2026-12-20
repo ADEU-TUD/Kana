@@ -634,7 +634,7 @@ fun DriveScreen(c: AppContainer, onBack: () -> Unit, onOpenDoc: (String) -> Unit
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when {
-                            query.isNotBlank() -> SearchResults(c, hits, query, onOpen = { h ->
+                            query.isNotBlank() -> SearchResults(c, hits, query, onClear = { query = "" }, onOpen = { h ->
                                 val f = h.item.path?.let(::File)
                                 when {
                                     h.item.docId != null -> onOpenDoc(h.item.docId)
@@ -645,7 +645,7 @@ fun DriveScreen(c: AppContainer, onBack: () -> Unit, onOpenDoc: (String) -> Unit
                             section == DriveSection.TRASH -> TrashList(drive, trash)
                             section == DriveSection.PLACES && placeRoot == null -> PlacesList(c) { dir -> placeRoot = dir.absolutePath; folderPath = "" }
                             entries == null -> {}
-                            entries!!.isEmpty() -> EmptyHint(section)
+                            entries!!.isEmpty() -> EmptyHint(section, importFile)
                             settings.filesGrid -> DriveGrid(c, entries!!, actions, drag, hovered)
                             else -> DriveList(c, entries!!, actions, drag, hovered, chats.associate { it.id to it.title })
                         }
@@ -1320,11 +1320,11 @@ private fun TemplatePickerDialog(onDismiss: () -> Unit, onPick: (DocKind, String
 }
 
 @Composable
-private fun SearchResults(c: AppContainer, hits: List<FileHit>?, query: String, onOpen: (FileHit) -> Unit) {
+private fun SearchResults(c: AppContainer, hits: List<FileHit>?, query: String, onClear: () -> Unit, onOpen: (FileHit) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = LORA_BUTTON_ROOM), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         when {
             hits == null -> item { HintText(tr("Suche …"), Modifier.padding(16.dp)) }
-            hits.isEmpty() -> item { HintText(tr("Nichts gefunden zu „{0}“.", query), Modifier.padding(16.dp)) }
+            hits.isEmpty() -> item { NoResultsState(query, onClear) }
             else -> items(hits, key = { it.item.key }) { h ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(h) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Surface(shape = RoundedCornerShape(10.dp), color = h.item.kind.color().copy(alpha = 0.12f), modifier = Modifier.size(40.dp)) {
@@ -1401,29 +1401,24 @@ private fun PlacesList(c: AppContainer, onOpen: (File) -> Unit) {
 }
 
 @Composable
-private fun EmptyHint(section: DriveSection) {
-    Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(section.icon(), null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.outline)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            when (section) {
-                DriveSection.STARRED -> tr("Noch nichts markiert")
-                DriveSection.UPLOADS -> tr("Noch nichts hochgeladen")
-                DriveSection.CREATED -> tr("Noch nichts im Chat erstellt")
-                DriveSection.CHAT -> tr("Dieser Chat hat keine Dateien")
-                DriveSection.RECENT -> tr("Noch keine Dateien")
-                else -> tr("Dieser Ordner ist leer")
-            },
-            style = MaterialTheme.typography.titleSmall,
-        )
-        HintText(
-            when (section) {
-                DriveSection.UPLOADS -> tr("Jede Datei, die du in einen Chat ziehst oder anhängst, landet hier als Kopie.")
-                DriveSection.CREATED -> tr("Was die KI im Chat erstellt – Dokumente, PDFs, Tabellen –, landet hier.")
-                DriveSection.STARRED -> tr("Über ⋮ › Markieren erscheinen Dateien und Ordner hier.")
-                else -> tr("Mit dem großen „+“ unten rechts legst du Ordner und Dokumente an oder lädst Dateien hoch.")
-            },
-            Modifier.padding(top = 4.dp),
-        )
-    }
+private fun EmptyHint(section: DriveSection, onUpload: () -> Unit) {
+    EmptyState(
+        when (section) {
+            DriveSection.STARRED -> tr("Noch nichts markiert")
+            DriveSection.UPLOADS -> tr("Noch nichts hochgeladen")
+            DriveSection.CREATED -> tr("Noch nichts im Chat erstellt")
+            DriveSection.CHAT -> tr("Dieser Chat hat keine Dateien")
+            DriveSection.RECENT -> tr("Noch keine Dateien")
+            else -> tr("Dieser Ordner ist leer")
+        },
+        when (section) {
+            DriveSection.UPLOADS -> tr("Jede Datei, die du in einen Chat ziehst oder anhängst, landet hier als Kopie.")
+            DriveSection.CREATED -> tr("Was die KI im Chat erstellt – Dokumente, PDFs, Tabellen –, landet hier.")
+            DriveSection.STARRED -> tr("Über ⋮ › Markieren erscheinen Dateien und Ordner hier.")
+            DriveSection.CHAT -> tr("Was du in diesem Chat anhängst oder erstellen lässt, erscheint hier.")
+            else -> tr("Zieh Dateien hierher oder lade sie hoch; mit dem großen „+“ unten rechts legst du auch Ordner und Dokumente an.")
+        },
+        section.icon(),
+        States.Step(tr("Datei hochladen"), onUpload).takeIf { section !in setOf(DriveSection.STARRED, DriveSection.CREATED, DriveSection.CHAT) },
+    )
 }

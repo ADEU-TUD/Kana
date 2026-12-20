@@ -533,6 +533,28 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
   | Bild gewählt | Tabelle mit Rechtsklick | Text ums Bild |
   | --- | --- | --- |
   | ![Bild mit Griffen und Leiste](docs/bilder/ap125-bild.png) | ![Tabelle als Gitter mit Rechtsklick-Menü](docs/bilder/ap125-tabelle.png) | ![Bild rechts, Text daneben](docs/bilder/ap125-textumbruch.png) |
+- **Hilfe, laufende Arbeiten, leere Bereiche, Tastatur und Bewegung** (seit 1.0.86, Design-Arbeitsplan APD-15, APD-18,
+  APD-19, APD-20, APD-23, APD-24):
+  - **Hilfe zur aktuellen Ansicht**: Das **„?“** neben jedem Bildschirmtitel (im Dokument im Kopf) und **F1** öffnen eine
+    kurze Hilfe genau zu dieser Ansicht – ein Satz, drei bis vier Handgriffe, die wichtigsten Tasten, *Tour starten* und
+    *Kana fragen*; offline, auch auf Englisch (`ui/ViewHelp.kt`, 24 Seiten). Auf „Hilfe“ oder „Wie geht das hier?“
+    zeigt Kana eine Karte *Hilfe öffnen*.
+  - **Eine Stelle für laufende Arbeiten**: Läuft etwas (Transkription, Stapel, Download eines Modells, Update, Kanas
+    Abläufe), steht unten in der Seitenleiste ein Knopf mit Fortschrittsring und Zahl; er öffnet die Liste mit
+    Fortschritt, *Öffnen* und *Abbrechen*. Fertiges meldet sich mit „Fertig: …“ und *Öffnen* (`ui/RunningWork.kt`).
+  - **Leere Bereiche und Fehler einheitlich**: Wo noch nichts liegt, zeigen alle Bereiche dasselbe Bild – Symbol (oder
+    Kana, wo sie die Arbeit übernimmt), ein Satz und der nächste Schritt als Knopf (*Datei öffnen*, *Importieren*,
+    *Neuer Stapel* …); eine Suche ohne Treffer bietet *Suche zurücksetzen* (`ui/States.kt`). Fehlt der API-Schlüssel,
+    sagt die Fehlerkarte im Chat das in einem Satz, der Hauptknopf heißt *Schlüssel eintragen*, daneben *Modelle auf
+    diesem Gerät*.
+  - **Dokument mit der Tastatur**: Tab läuft Kopf → Formatleiste → Text; im Text rückt Tab ein, **F6** oder **Alt+F10**
+    führen in die Formatleiste, **Esc** zurück – keine Tastenfalle. Prüfliste für NVDA und TalkBack:
+    [`docs/BARRIEREFREIHEIT-PRUEFLISTE.md`](docs/BARRIEREFREIHEIT-PRUEFLISTE.md). Die Gliederung klappt über ihr
+    Symbol zu und links oben wieder auf; die App merkt sich, ob sie offen ist.
+  - **Bewegung aus einem Guss**: Alle Übergänge, Pulse und Hover laufen über `ui/Motion.kt`; mit *Ruhigere Bewegungen*
+    oder der Systemeinstellung „Animationen reduzieren“ pulsiert nichts mehr (auch nicht „Denkt nach“, die Schreibmarke
+    oder der Leuchtrahmen), und das Logo spielt beim Start keine Animation.
+  Tests `ViewHelpTest`, `RunningWorkTest`, `StatesTest`, `EditorFocusTest`, `DocEditorChromeTest`, `MotionTest`.
 - **Schneller finden und arbeiten** (AP-135, Analyse Q-01 bis Q-03 und Q-12): **Strg+K findet die Befehle des offenen
   Werkzeugs** – jeden Eintrag der Menüs und Leisten in Dokument, Tabelle, Präsentation, Gestalten, Video, PDF und Transkript,
   auch unter Wörtern, die im Menü nicht stehen („Seitenränder“ findet *Datei › Seite einrichten …*, „Spalte einfügen“

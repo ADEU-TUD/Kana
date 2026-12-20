@@ -270,9 +270,12 @@ fun FilesScreen(c: AppContainer, onBack: () -> Unit, onOpenDoc: (String) -> Unit
                 val found = hits
                 when {
                     found != null -> {
-                        item { SectionLabel(if (found.isEmpty()) tr("Nichts gefunden") else "${found.size} " + tr("Treffer")) }
+                        if (found.isNotEmpty()) item { SectionLabel("${found.size} " + tr("Treffer")) }
                         if (found.isEmpty()) item {
-                            HintText(tr("Gesucht wird in Dokumenten, Ablageorten, Projektordnern und der Wissenssammlung – in PDFs, Word, Excel, PowerPoint, OpenDocument, Mails und Textdateien. Scans erst im PDF-Werkzeugkasten durchsuchbar machen."))
+                            NoResultsState(
+                                query, onClear = { query = "" },
+                                hint = tr("Gesucht wird in Dokumenten, Ablageorten, Projektordnern und der Wissenssammlung – in PDFs, Word, Excel, PowerPoint, OpenDocument, Mails und Textdateien. Scans erst im PDF-Werkzeugkasten durchsuchbar machen."),
+                            )
                         }
                         items(found, key = { it.item.key }) { h -> FileRow(h.item, actions, hit = h, query = query, onOpen = { open(h.item, h.page) }) }
                     }
@@ -284,7 +287,11 @@ fun FilesScreen(c: AppContainer, onBack: () -> Unit, onOpenDoc: (String) -> Unit
                     place == null -> {
                         item { SectionLabel(tr("Zuletzt bearbeitet")) }
                         if (all.isEmpty()) item {
-                            HintText(tr("Noch keine Dateien. Hier erscheinen Dokumente aus dem Editor, Dateien aus Ablageorten und Projektordnern und die Wissenssammlung."))
+                            EmptyState(
+                                tr("Noch keine Dateien"),
+                                tr("Hier erscheinen Dokumente aus dem Editor, Dateien aus Ablageorten und Projektordnern und die Wissenssammlung."),
+                                Icons.Outlined.Folder, States.Step(tr("Neues Dokument")) { onNavigate("docs") },
+                            )
                         }
                         items(all.take(8), key = { "recent-" + it.key }) { i -> FileRow(i, actions) }
                         item { SectionLabel(tr("Orte")) }

@@ -106,18 +106,13 @@ fun BatchScreen(c: AppContainer, onBack: () -> Unit) {
         Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.TopCenter) {
             when {
                 open != null -> BatchDetail(c, open)
-                jobs.isEmpty() -> Column(Modifier.widthIn(max = 560.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LoraFace(Modifier.size(72.dp), label = "Kana", director = rememberLoraDirector(listOf(LoraAction.FOLDER, LoraAction.STAMP, LoraAction.STAPLER), LoraAction.FOLDER))
-                    Text(tr("Noch keine Stapel"), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        tr("Ein Stapel bearbeitet viele Dateien mit demselben Auftrag – nacheinander im Hintergrund, mit Pause und Fortsetzen, auch nach einem Neustart. Die Massenkontrolle bewertet Abgaben nach deinem Raster vor: Die KI schlägt vor, du entscheidest."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { creating = BatchJob.TASK }) { Text(tr("Neuer Stapel")) }
-                        OutlinedButton(onClick = { creating = BatchJob.GRADING }) { Text(tr("Massenkontrolle")) }
-                    }
-                }
+                jobs.isEmpty() -> EmptyState(
+                    tr("Noch keine Stapel"),
+                    tr("Ein Stapel bearbeitet viele Dateien mit demselben Auftrag im Hintergrund; die Massenkontrolle bewertet Abgaben nach deinem Raster vor – du entscheidest."),
+                    Icons.Outlined.Add, States.Step(tr("Neuer Stapel")) { creating = BatchJob.TASK },
+                    secondary = States.Step(tr("Massenkontrolle")) { creating = BatchJob.GRADING },
+                    kana = { LoraFace(Modifier.size(72.dp), label = "Kana", director = rememberLoraDirector(listOf(LoraAction.FOLDER, LoraAction.STAMP, LoraAction.STAPLER), LoraAction.FOLDER)) },
+                )
                 else -> LazyColumn(
                     Modifier.widthIn(max = 860.dp).fillMaxWidth(),
                     contentPadding = PaddingValues(16.dp),

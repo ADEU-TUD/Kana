@@ -109,18 +109,13 @@ fun ProposalScreen(c: AppContainer, onBack: () -> Unit) {
         Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.TopCenter) {
             when {
                 open != null -> ProposalDetail(c, open)
-                all.isEmpty() -> Column(Modifier.widthIn(max = 560.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    LoraFace(Modifier.size(72.dp), label = "Kana", director = rememberLoraDirector(listOf(LoraAction.NOTES, LoraAction.CALENDAR, LoraAction.CHART), LoraAction.NOTES))
-                    Text(tr("Noch keine Anträge"), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        tr("Gib Kana die Ausschreibung (PDF oder Link): Sie legt Checkliste, Fristen und die Gliederung mit Seiten- und Zeichengrenzen an. Danach planst du Arbeitspakete und Budget, schreibst die Abschnitte – der Wächter zählt mit – und machst einen Probelauf mit einer Gutachter-Rolle."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { proposalChat(tr("Hier ist die Ausschreibung: ")) }) { Text(tr("Ausschreibung einlesen")) }
-                        OutlinedButton(onClick = { creating = true }) { Text(tr("Selbst anlegen")) }
-                    }
-                }
+                all.isEmpty() -> EmptyState(
+                    tr("Noch keine Anträge"),
+                    tr("Gib Kana die Ausschreibung (PDF oder Link): Sie legt Checkliste, Fristen und Gliederung mit Seiten- und Zeichengrenzen an; danach planst du Arbeitspakete, Budget und Abschnitte."),
+                    Icons.Outlined.Add, States.Step(tr("Ausschreibung einlesen")) { proposalChat(tr("Hier ist die Ausschreibung: ")) },
+                    secondary = States.Step(tr("Selbst anlegen")) { creating = true },
+                    kana = { LoraFace(Modifier.size(72.dp), label = "Kana", director = rememberLoraDirector(listOf(LoraAction.NOTES, LoraAction.CALENDAR, LoraAction.CHART), LoraAction.NOTES)) },
+                )
                 else -> LazyColumn(Modifier.widthIn(max = 860.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item {
                         OutlinedButton(onClick = { proposalChat(tr("Hier ist die Ausschreibung: ")) }) { Text(tr("Neue Ausschreibung mit Kana einlesen")) }

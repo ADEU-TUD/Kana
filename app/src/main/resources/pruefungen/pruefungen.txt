@@ -420,3 +420,21 @@ vorher: Eine längere Aufnahme (einige Minuten) zum Transkribieren.
 - Fertig-Hinweis
   tun: Warten, bis die Transkription fertig ist, und dabei woanders arbeiten.
   erwartet: Ein Hinweis „Fertig: …“ mit *Öffnen* erscheint; Öffnen zeigt das Transkript. Der Ring verschwindet.
+
+== APD-24 Leere Zustände und Fehler einheitlich
+geräte: alle
+vorher: Ein Profil ohne API-Schlüssel (oder den Schlüssel unter Einstellungen › API-Zugang kurz entfernen).
+- Leere Bereiche
+  tun: Transkripte, Dokumente, Literatur und Stapel öffnen, solange dort noch nichts liegt.
+  erwartet: Überall dasselbe Bild: Symbol (bei Stapeln, Lernspielen und Anträgen Kana), kurzer Titel, ein Satz und der
+    nächste Schritt als Knopf (z. B. *Datei öffnen*, *Importieren*, *Neuer Stapel*).
+  ort: area.transcripts
+- Nichts gefunden
+  tun: In Dateien nach einem Wort suchen, das nirgends vorkommt.
+  erwartet: „Nichts gefunden für „…““ mit *Suche zurücksetzen*; der Knopf leert die Suche.
+  ort: area.files
+- Chat ohne Schlüssel
+  tun: Ohne Schlüssel im Chat eine Frage an ein Modell des Uni-Servers schicken.
+  erwartet: Die Fehlerkarte sagt in einem Satz, dass der Schlüssel fehlt; der Hauptknopf heißt *Schlüssel eintragen* und
+    führt zu Einstellungen › API-Zugang, daneben *Modelle auf diesem Gerät*. Der Screenreader liest die Karte vor.
+  ort: area.chat

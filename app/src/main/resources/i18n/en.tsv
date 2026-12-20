@@ -258,6 +258,7 @@ Lautstärke von Clip {0}	Volume of clip {0}
 Leerraum geändert	Spacing changed
 Leerzeichen eingefügt	Space inserted
 Leerzeichen gelöscht	Space deleted
+Lege eine an, wenn der Agent im Chat Web-APIs mit eigenem Schlüssel nutzen soll.	Create one if the agent in the chat should use web APIs with your own key.
 Links ausrichten	Align left
 Links die Bereiche: Kana, Modelle, Darstellung, Werkzeuge, Daten und mehr.	On the left the areas: Kana, Models, Appearance, Tools, Data and more.
 Links die Dateien des Servers; Ziehen lädt hoch und herunter.	On the left the server's files; dragging uploads and downloads.
@@ -284,6 +285,7 @@ Noch keine Schritte – jede Änderung erscheint hier.	No steps yet – every ch
 Notiz (was war anders?)	Note (what was different?)
 Oben ausrichten	Align top
 Oben die beiden Modelle wählen.	Pick the two models at the top.
+Oben ein neues Dokument anlegen oder eine Word-, PowerPoint- oder Excel-Datei öffnen; auch was die KI im Chat schreibt, landet hier.	Create a new document above or open a Word, PowerPoint or Excel file; what the AI writes in the chat lands here too.
 PDF-Werkzeugkasten · {0} Änderung(en) nicht gespeichert	PDF toolbox · {0} change(s) not saved
 Passt nicht	Does not fit
 Piepen	Beep
@@ -449,6 +451,7 @@ TU-Server: {0} (ScaDS.AI, TU Dresden)	TU server: {0} (ScaDS.AI, TU Dresden)
 Ungültiger Name	Invalid name
 Verstanden – das merke ich mir für „{0}“.	Got it – I’ll remember that for “{0}”.
 Versteht Kana etwas falsch und du korrigierst sie – ein Knopf bei „Meinst du … oder …?“, „nein, ich meinte …“, ein Tipp auf die richtige Karte oder „Rückgängig“ direkt nach einer Aktion –, merkt sie sich das auf diesem Gerät und macht es beim nächsten Mal richtig. Im Tresor merkt sie sich nichts; nichts davon verlässt das Gerät von selbst.	If Kana gets something wrong and you correct her – a button under “Did you mean … or …?”, “no, I meant …”, a tap on the right card or “Undo” right after an action –, she remembers it on this device and gets it right next time. Nothing is remembered in the vault; none of it leaves the device by itself.
+Versuch es mit einem anderen Wort oder setz die Suche zurück.	Try another word or reset the search.
 Vor- und Nachteile zeigen	Show pros and cons
 Vorhandenen wählen …	Choose an existing one …
 Vorliebe merken	Remember a preference
@@ -1128,6 +1131,7 @@ Berichtsnummer	Report number
 Bescheinigung, Zertifikat oder Urkunde nach der TUD-Vorlage	Confirmation, certificate or award following the TUD template
 Beschreibe ein Bild …	Describe an image …
 Beschreibe im Chat ein Spiel – z. B. „Mach ein Zuordnungsspiel zu Kapitel 3 des angehängten Skripts“. Kana baut daraus ein Browserspiel, das du hier testest und als HTML oder ZIP in OPAL oder Moodle hochlädst. Die Spiele laufen abgeschottet, ohne Internet.	Describe a game in the chat – e.g. “Make a matching game for chapter 3 of the attached script”. Kana turns it into a browser game that you test here and upload to OPAL or Moodle as HTML or ZIP. The games run sealed off, without internet.
+Beschreibe im Chat ein Spiel, z. B. „Mach ein Zuordnungsspiel zu Kapitel 3 des angehängten Skripts“ – Kana baut es, du testest es hier und lädst es in OPAL oder Moodle hoch.	Describe a game in the chat, e.g. "Make a matching game on chapter 3 of the attached script" – Kana builds it, you test it here and upload it to OPAL or Moodle.
 Beschreibe unten ein Bild. Fertige Bilder lassen sich überarbeiten: Stellen markieren und sagen, was dort anders werden soll.	Describe an image below. Finished images can be revised: mark places and say what should change there.
 Beschreibe, was entstehen soll – die KI schreibt den ersten Entwurf direkt hier hinein.	Describe what should be created – the AI writes the first draft directly in here.
 Beschreibe, was entstehen soll. Die KI schreibt den Entwurf direkt in den Editor – danach bearbeitet ihr ihn gemeinsam weiter.	Describe what should be created. The AI writes the draft directly into the editor – then you keep working on it together.
@@ -1416,6 +1420,7 @@ Datei auf dem PC speichern	Save file on the PC
 Datei einspielen …	Import file …
 Datei ersetzen?	Replace file?
 Datei finden	Find a file
+Datei hochladen	Upload file
 Datei in den Papierkorb	Move file to the trash
 Datei konnte nicht gespeichert werden	File could not be saved
 Datei lesen	Read file
@@ -2498,6 +2503,7 @@ Gezählt wird nur lokal auf diesem Gerät – es werden keine Daten übertragen.
 Geändert	Changed
 Geändert 	Modified 
 Geöffnet	Opened
+Gib Kana die Ausschreibung (PDF oder Link): Sie legt Checkliste, Fristen und Gliederung mit Seiten- und Zeichengrenzen an; danach planst du Arbeitspakete, Budget und Abschnitte.	Give Kana the call (PDF or link): she sets up the checklist, deadlines and outline with page and character limits; then you plan work packages, budget and sections.
 geöffnet seit {0}	open since {0}
 Gib Kana die Ausschreibung (PDF oder Link): Sie legt Checkliste, Fristen und die Gliederung mit Seiten- und Zeichengrenzen an. Danach planst du Arbeitspakete und Budget, schreibst die Abschnitte – der Wächter zählt mit – und machst einen Probelauf mit einer Gutachter-Rolle.	Give Kana the call (PDF or link): she sets up the checklist, deadlines and the outline with page and character limits. Then you plan work packages and budget, write the sections – the guard keeps count – and do a trial run with a reviewer role.
 Gib mir Feedback zur Präsentation (Roter Faden, Textmenge, Verständlichkeit) – ändere noch nichts.	Give me feedback on the presentation (common thread, amount of text, clarity) – don't change anything yet.
@@ -2778,6 +2784,7 @@ In die Wissenssammlung	Add to knowledge
 In die Zwischenablage kopiert – zum Teilen einfach einfügen (Strg+V).	Copied to the clipboard – just paste it to share (Ctrl+V).
 In diesem Chat aus – das Modell kennt die Angaben nicht und lernt nichts dazu.	Off in this chat – the model does not know these details and learns nothing.
 In diesem Chat nicht mehr fragen	Don't ask again in this chat
+In diesem Ordner liegt kein Transkript.	There is no transcript in this folder.
 In diesem Projekt bleibt alles auf dem Gerät – ich suche nur in der App.	In this project everything stays on the device – I only search within the app.
 In diesem Projekt bleibt Sprache auf dem Gerät – dafür unter Einstellungen › Transkription ein Erkennungsmodell laden.	In this project speech stays on the device – load a recognition model under Settings › Transcription.
 In diesem Transkript sind keine Sprecher erkannt. Legen Sie sie von Hand an: Alle Abschnitte gehören zuerst zu „Sprecher 1“, einzelne Abschnitte ordnen Sie per langem Drücken zu.	No speakers were recognized in this transcript. Create them by hand: all sections first belong to “Speaker 1”, assign individual sections with a long press.
@@ -3910,6 +3917,7 @@ nicht prüfbar	cannot be checked
 nicht schreibbar	not writable
 Nicht zusammenführen	Don't merge
 Nichts gefunden	Nothing found
+Nichts gefunden für „{0}“	Nothing found for "{0}"
 Nichts gefunden zu „{0}“.	Nothing found for “{0}”.
 Nichts gefunden – bei Scans erst „Umwandeln › Texterkennung“.	Nothing found – for scans first use “Convert › Text recognition”.
 Nichts gefunden.	Nothing found.
@@ -3959,6 +3967,7 @@ Noch keine Regeln. Beispiel: Noten zwischen 5 und 6 rot.	No rules yet. Example: 
 Noch keine Regeln. Lege eine an oder bitte Kana: „Schlag mir Regeln zum Sortieren vor“. Regeln wirken nur, wenn du sie hier anwendest.	No rules yet. Create one or ask Kana: “Suggest rules for sorting”. Rules only take effect when you apply them here.
 Noch keine Stapel	No batches yet
 Noch keine Transkripte	No transcripts yet
+Noch keine Umgebungen	No environments yet
 Noch keine Umgebungen.	No environments yet.
 Noch keine Videoprojekte	No video projects yet
 Noch keine Vorlieben. Sag Kana zum Beispiel: „Merk dir, dass ich Handouts zweispaltig möchte.“	No preferences yet. Tell Kana for example: “Remember that I want handouts in two columns.”
@@ -4822,6 +4831,7 @@ Suche	Search
 Suche leeren	Clear search
 Suche nach Updates …	Checking for updates …
 Suche schließen	Close search
+Suche zurücksetzen	Reset search
 Suche Vorschläge in Gedächtnis und Wissenssammlung …	Searching suggestions in memory and knowledge base …
 Suche …	Search …
 Suchen	Search
@@ -5354,6 +5364,7 @@ Was darf Kana in diesem Ordner?	What may Kana do in this folder?
 Was der Tresor schützt	What the vault protects
 Was die KI erstellt, landet im Unterordner „{0}“ – ohne Rückfrage; deine eigenen Dateien überschreibt sie nie.	What the AI creates ends up in the subfolder “{0}” – without asking; it never overwrites your own files.
 Was die KI im Chat erstellt – Dokumente, PDFs, Tabellen –, landet hier.	What the AI creates in the chat – documents, PDFs, spreadsheets – ends up here.
+Was du in diesem Chat anhängst oder erstellen lässt, erscheint hier.	What you attach or have created in this chat appears here.
 Was geschwärzt wird	What gets redacted
 Was hast du gemacht, was ist passiert, was hättest du erwartet?	What did you do, what happened, what did you expect?
 Was ist neu in {0}	What's new in {0}
@@ -5499,6 +5510,7 @@ Wie soll Kana die Markierung überarbeiten? Die Änderungen erscheinen als Vorsc
 Wie sollen Texte klingen?	How should texts sound?
 Wie Tresore in Obsidian: Jeder Ablageort ist ein Ordner, in dem Dokumente, Präsentationen und Tabellen als lesbare Markdown-Dateien liegen (Versionen und Kommentare im Unterordner „.adeu“). Liegt der Ordner in Google Drive, 	Like vaults in Obsidian: every storage location is a folder in which documents, presentations and spreadsheets are readable Markdown files (versions and comments in the subfolder “.adeu”). If the folder is in Google Drive, 
 Zertifikatsdatei (.p12/.pfx) …	Certificate file (.p12/.pfx) …
+Zieh Dateien hierher oder lade sie hoch; mit dem großen „+“ unten rechts legst du auch Ordner und Dokumente an.	Drag files here or upload them; the big "+" at the bottom right also creates folders and documents.
 wie Word / Google Docs, auch im TUD-Design	like Word / Google Docs, also in the TUD design
 Wie zwischen zwei PCs gilt: immer nur ein Gerät zur Zeit. Ist der Ordner am PC geöffnet, wartet das Handy; Änderungen auf beiden Seiten bleiben beide erhalten.	As between two PCs: only one device at a time. While the folder is open on the PC, the phone waits; changes on both sides are both kept.
 Wieder ausgeschaltet.	Turned off again.
@@ -6363,6 +6375,7 @@ Die Gesichtserkennung braucht die Spracherkennung der App (ONNX Runtime), sie fe
 Die Gesichtserkennung ließ sich nicht starten.	Face detection could not be started.
 Die ONNX Runtime der App ist zu alt für die Gesichtserkennung.	The app's ONNX Runtime is too old for face detection.
 Ein Standbild läuft nicht rückwärts.	A freeze frame cannot run backwards.
+Ein Stapel bearbeitet viele Dateien mit demselben Auftrag im Hintergrund; die Massenkontrolle bewertet Abgaben nach deinem Raster vor – du entscheidest.	A batch processes many files with the same task in the background; bulk review pre-grades submissions by your rubric – you decide.
 Rückwärts geht nur für kurze Clips bis {0} s (dieser ist {1} s lang) – bitte vorher mit der Klinge kürzen.	Reverse only works for short clips up to {0} s (this one is {1} s long) – please shorten it with the blade first.
 rückwärts	reversed
 Standbild	Freeze frame
@@ -7242,6 +7255,7 @@ Du kannst jeden Schritt überspringen und alles später unter Einstellungen änd
 „Video schneiden“: Videos auswählen oder einfach hierher ziehen.	“Edit a video”: choose videos or simply drag them here.
 Mehrere sind möglich. Danach schlage ich passende Werkzeuge und Vorlagen vor.	You can pick several. I will then suggest fitting tools and templates.
 Hier entscheidest du, wohin deine Texte gehen, wenn ich oder ein Chat antworte.	Here you decide where your texts go when I or a chat answer.
+Hier erscheinen Dokumente aus dem Editor, Dateien aus Ablageorten und Projektordnern und die Wissenssammlung.	Documents from the editor, files from storage locations and project folders, and the knowledge collection appear here.
 Hier fragst du ein Sprachmodell – mit Dateien, Quellen und Modi für besondere Aufgaben.	Here you ask a language model – with files, sources and modes for special tasks.
 Uni-Server der TU Dresden (empfohlen)	TU Dresden university server (recommended)
 Schnell und stark. Deine Daten bleiben an der TU Dresden (ScaDS.AI). Du brauchst dafür einen kostenlosen Schlüssel – ich zeige dir im nächsten Schritt, wie.	Fast and capable. Your data stays at TU Dresden (ScaDS.AI). You need a free key for it – I will show you how in the next step.

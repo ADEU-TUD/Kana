@@ -420,12 +420,12 @@ private fun Collection(c: AppContainer, initialList: String?, onOpenChat: () -> 
         }
         HorizontalDivider()
         if (shown.isEmpty()) {
-            Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Outlined.LibraryBooks, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.outline)
-                Text(if (all.isEmpty()) tr("Noch keine Literatur gesammelt") else tr("Nichts gefunden"), style = MaterialTheme.typography.titleSmall)
-                HintText(tr("Werke kommen aus der Literatursuche, aus „Merken“ im Chat oder per Import (BibTeX, RIS, CSL-JSON oder Text)."))
-                OutlinedButton(onClick = { importing = true }) { Text(tr("Importieren")) }
-            }
+            if (all.isEmpty()) EmptyState(
+                tr("Noch keine Literatur gesammelt"),
+                tr("Werke kommen aus der Literatursuche, aus „Merken“ im Chat oder per Import (BibTeX, RIS, CSL-JSON oder Text)."),
+                Icons.Outlined.LibraryBooks, States.Step(tr("Importieren")) { importing = true },
+            )
+            else NoResultsState(query, onClear = { query = ""; list = null })
         }
         LazyColumn(contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = LORA_BUTTON_ROOM), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(shown, key = { it.id }) { r ->

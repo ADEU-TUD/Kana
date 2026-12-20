@@ -12,6 +12,8 @@ object ErrorHelp {
     enum class Fix(val label: String, val route: String?) {
         RETRY(trLater("Erneut versuchen"), null),
         CHECK_KEY(trLater("Schlüssel prüfen"), "settings/api"),
+        /** No key yet (APD-24): the step is to enter one – „prüfen“ would send someone looking for a key that is not there. */
+        ADD_KEY(trLater("Schlüssel eintragen"), "settings/api"),
         CHANGE_MODEL(trLater("Modell wechseln"), "models"),
         NEW_CHAT(trLater("Neuen Chat beginnen"), "chat"),
         LOCAL_MODELS(trLater("Modelle auf diesem Gerät"), "local-models"),
@@ -31,6 +33,15 @@ object ErrorHelp {
     /** An error in plain words: [text] for everyone, [fix] as the button, [technical] to fold open (null = same text). */
     data class Plain(val id: String, val text: String, val fix: Fix?, val technical: String?)
 
+    /**
+     * A second way out next to [Plain.fix] (APD-24), e.g. without a key the app can still work with a model on this
+     * device. null = none.
+     */
+    fun alternative(p: Plain): Fix? = when (p.id) {
+        "kein-schluessel", "schluessel-ungueltig" -> Fix.LOCAL_MODELS
+        else -> null
+    }
+
     private class Rule(val id: String, val fix: Fix?, val text: () -> String, val match: (Throwable?, String) -> Boolean)
 
     private fun rule(id: String, fix: Fix?, text: () -> String, match: (Throwable?, String) -> Boolean) = Rule(id, fix, text, match)
@@ -49,7 +60,7 @@ object ErrorHelp {
         rule("nur-auf-diesem-geraet", Fix.LOCAL_SETUP, { "" }) { e, raw ->
             e.isA<io.github.thepytales.llmhub.data.OnDeviceOnly>() || has(raw, "Wo Kana arbeitet › Einrichtung")
         },
-        rule("kein-schluessel", Fix.CHECK_KEY, { tr("Es ist noch kein API-Schlüssel eingetragen. Ohne ihn erreicht die App den Uni-Server nicht.") }) { _, raw ->
+        rule("kein-schluessel", Fix.ADD_KEY, { tr("Es ist noch kein API-Schlüssel eingetragen. Ohne ihn erreicht die App den Uni-Server nicht.") }) { _, raw ->
             has(raw, "Kein API-Key hinterlegt", "No API key")
         },
         rule("github-token", Fix.GITHUB, { tr("Für GitHub fehlt ein Token. Er lässt sich unter Einstellungen › GitHub eintragen.") }) { _, raw ->
