@@ -282,6 +282,17 @@ class OfflineProfileTest {
         assertEquals(ErrorHelp.Fix.LOCAL_MODELS, ErrorHelp.explain(java.net.UnknownHostException("llm.scads.ai")).fix, "offline: Weg zu den Modellen auf dem Gerät")
     }
 
+    /** The detection of the real device runs in the background since the start and may end after [LocalLlm.pretend]. */
+    @Test
+    fun theDeviceOfATestStays() {
+        val small = Hardware(phone = false, ramGb = 1.5, cores = 2)
+        c.localLlm.pretend(small)
+        repeat(15) {
+            Thread.sleep(100)
+            assertEquals(small, c.localLlm.hardware.value)
+        }
+    }
+
     @Test
     fun overviewSaysHonestlyWhatAnOfficePcLacks() {
         noKey()

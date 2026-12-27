@@ -67,6 +67,8 @@ class LocalLlm(private val c: AppContainer) {
 
     private val _hardware = MutableStateFlow<Hardware?>(null)
     val hardware: StateFlow<Hardware?> = _hardware.asStateFlow()
+    /** The device of [pretend]: the detection still running since the start must not replace it. */
+    private var pretended: Hardware? = null
 
     private val cancel = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
     private var process: Process? = null
@@ -85,10 +87,9 @@ class LocalLlm(private val c: AppContainer) {
     init {
         refresh()
         scope.launch {
-            val hw = detectHardware()
-            _hardware.value = hw
+            val found = detectHardware()
             // Lange Texte lokal (AP-108): the context length follows the memory of this device.
-            LocalCatalog.hardware = hw
+            val hw = synchronized(_hardware) { (pretended ?: found).also { _hardware.value = it; LocalCatalog.hardware = it } }
             LocalCatalog.forecaster = { m -> DeviceBench.forecast(c, m, hw) }
             refresh()
         }
@@ -125,7 +126,8 @@ class LocalLlm(private val c: AppContainer) {
     }
 
     /** Tests (AP-112): a device of their choice instead of the one the app runs on. */
-    internal fun pretend(hw: Hardware) {
+    internal fun pretend(hw: Hardware) = synchronized(_hardware) {
+        pretended = hw
         _hardware.value = hw
         LocalCatalog.hardware = hw
     }
