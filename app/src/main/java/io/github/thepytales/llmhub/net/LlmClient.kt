@@ -153,10 +153,14 @@ class LlmClient(private val settings: SettingsStore, private val usage: UsageSto
     /** The area of the running request: set by its caller, else the chat. */
     private suspend fun area(default: Area = Area.CHAT): Area = coroutineContext[PlaceScope]?.area ?: default
 
+    /** Whether requests to [model] go to the main provider (null: a request without a model). */
+    fun toUniServer(model: String?): Boolean =
+        model == null || !Privacy.isLocal(model) && providerFor(model) == null && ModelCatalog.info(model).via == null
+
     /** Notes the end of a request to [model] for [uniWatch] (only the main provider counts). */
     private fun noteUni(model: String?, error: Throwable?) {
         val w = uniWatch ?: return
-        if (model != null && (Privacy.isLocal(model) || providerFor(model) != null || ModelCatalog.info(model).via != null)) return
+        if (!toUniServer(model)) return
         if (settings.current.apiKey.isBlank()) return
         when {
             error == null -> w.ok()

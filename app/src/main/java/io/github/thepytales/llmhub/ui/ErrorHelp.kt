@@ -1,6 +1,7 @@
 package io.github.thepytales.llmhub.ui
 
 import io.github.thepytales.llmhub.net.ApiException
+import io.github.thepytales.llmhub.net.OutageWatch
 
 /**
  * Fehlermeldungen in Klartext (AP-74): one catalog for the chat, Kana's panel and the banners. Every error becomes one
@@ -59,6 +60,10 @@ object ErrorHelp {
         // Wo Kana arbeitet (AP-112): the request must stay on this device – the message itself says what is missing.
         rule("nur-auf-diesem-geraet", Fix.LOCAL_SETUP, { "" }) { e, raw ->
             e.isA<io.github.thepytales.llmhub.data.OnDeviceOnly>() || has(raw, "Wo Kana arbeitet › Einrichtung")
+        },
+        // Störung des Uni-Servers (AP-158): the message already says what is wrong and until when.
+        rule("uni-server-stoerung", Fix.LOCAL_MODELS, { "" }) { _, raw ->
+            listOf(OutageWatch.VPN_ONLY, OutageWatch.MAINTENANCE, OutageWatch.UNREACHABLE).any { raw.startsWith(it) || raw.startsWith(I18n.EN[it] ?: it) }
         },
         rule("kein-schluessel", Fix.ADD_KEY, { tr("Es ist noch kein API-Schlüssel eingetragen. Ohne ihn erreicht die App den Uni-Server nicht.") }) { _, raw ->
             has(raw, "Kein API-Key hinterlegt", "No API key")

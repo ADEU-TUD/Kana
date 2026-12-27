@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Unencrypted HTTP only to the app's own model server on this device (llama-server on 127.0.0.1); everything else needs HTTPS. -->
+<!-- Unencrypted HTTP only to the app's own model server on this device (llama-server on 127.0.0.1); everything else needs HTTPS.
+     Exception llm.scads.ai (AP-158): while the server is closed to the Internet, the ZIH shows its maintenance page only on port 80.
+     The app reads that public page there without any key (net/OutageWatch.kt); requests with the key use the HTTPS address of the settings. -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">127.0.0.1</domain>
         <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">llm.scads.ai</domain>
     </domain-config>
 </network-security-config>

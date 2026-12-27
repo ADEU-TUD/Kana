@@ -65,6 +65,7 @@ fun ModelsScreen(c: AppContainer, onBack: () -> Unit, onStartChat: (String) -> U
     val scope = rememberCoroutineScope()
     var filter by remember { mutableStateOf(ModelFilter()) }
     val status by c.llm.status.snapshot.collectAsStateWithLifecycle()
+    val outage by c.outages.outage.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { c.llm.status.refresh() }
     Scaffold(
         topBar = {
@@ -78,7 +79,7 @@ fun ModelsScreen(c: AppContainer, onBack: () -> Unit, onStartChat: (String) -> U
                     if (state.loading) {
                         CircularProgressIndicator(Modifier.size(24.dp).padding(end = 4.dp), strokeWidth = 2.dp)
                     } else {
-                        IconButton(onClick = { c.models.refresh(); scope.launch { c.llm.status.refresh(force = true) } }) {
+                        IconButton(onClick = { c.models.refresh(); scope.launch { c.llm.status.refresh(force = true) }; scope.launch { c.outages.check() } }) {
                             Icon(Icons.Outlined.Refresh, contentDescription = tr("Aktualisieren"))
                         }
                     }
@@ -103,6 +104,8 @@ fun ModelsScreen(c: AppContainer, onBack: () -> Unit, onStartChat: (String) -> U
                     types = state.models.map { it.type }.distinct(),
                 )
             }
+            // Störungen des Uni-Servers (AP-158), also after the popup was closed.
+            if (outage != null) item(key = "outage") { OutageCard(c) }
             item(key = "info") {
                 val text = when {
                     filter.isActive -> tr("{0} von {1} Modellen passen zum Filter.", shown.size, state.models.size)

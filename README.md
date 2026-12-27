@@ -1213,6 +1213,16 @@ vorhandene Daten bleiben so, wo sie sind. Ein Umzug auf neue technische Namen w�
   Transkripte behalten die vorige Fassung als `.bak`.
 - **Statusseite des Uni-Servers**: Die Modellübersicht zeigt, welche Modelle gerade laufen; bei Serverfehlern sagt der
   Chat dazu, ob das Modell laut Statusseite gestört ist.
+- **Pop-up bei Störungen des Uni-Servers** (AP-158, `net/OutageWatch.kt`, `ui/OutagePrompt.kt`): Kurz nach dem Start und
+  danach jede halbe Stunde (während einer Störung alle zehn Minuten) prüft die App, ob der Uni-Server antwortet. Wenn nicht,
+  holt sie sich den Grund selbst: die Wartungsseite des ZIH unter `http://llm.scads.ai/status/` (Text, „nur Campusnetz oder
+  eduVPN“, „wieder verfügbar ab“, Link zur eduVPN-Anleitung) und den Betriebsstatus der TU Dresden
+  (`betriebsstatus.tu-dresden.de/index.json` und `index.xml`, Dienste *TUD:AI LLM*, *VPN-Zugang*, *Netzanbindung*). Jede
+  Meldung erscheint einmal; ein neues Datum oder ein neuer Text gilt als neue Meldung. Danach steht sie weiter unter
+  *Modelle* und *Einstellungen › API-Zugang*, und der Chat nennt sie statt „Connection reset“. Ist der Server wieder da,
+  sagt ein Banner Bescheid. Ist das Gerät nur offline, erscheint nichts. Gefragt wird nur mit API-Key und nicht bei „Alles
+  auf diesem Gerät“; übertragen werden weder Key noch Inhalte. Links gelten nur zu https-Seiten der TU Dresden, weil die
+  Wartungsseite unverschlüsselt kommt. Abschaltbar: *Einstellungen › API-Zugang › Bei Störungen Bescheid geben*.
 - **Tablets und Foldables**: Auf breiten Bildschirmen bleibt die Seitenleiste offen, Chat und Eingabe behalten eine
   lesbare Breite, Transkription zeigt Liste und Transkript nebeneinander.
 - **PDF-Formulare ausfüllen**: Ein angehängtes PDF-Formular (z.B. Dienstreiseantrag, Anmeldung) füllt der Agent aus und

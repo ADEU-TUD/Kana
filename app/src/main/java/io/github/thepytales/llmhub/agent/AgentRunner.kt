@@ -18,6 +18,7 @@ import io.github.thepytales.llmhub.docs.DocsLive
 import io.github.thepytales.llmhub.docs.DocumentWriter
 import io.github.thepytales.llmhub.net.ApiException
 import io.github.thepytales.llmhub.net.NetErrors
+import io.github.thepytales.llmhub.net.OutageWatch
 import io.github.thepytales.llmhub.net.ThinkingLevel
 import io.github.thepytales.llmhub.ui.splitThinking
 import io.github.thepytales.llmhub.ui.tr
@@ -275,7 +276,9 @@ class AgentRunner(private val c: AppContainer) {
                 }
                 // Server-side trouble: the status page tells whether the model itself is disrupted.
                 val serverSide = e is ApiException && e.code >= 500 || e is java.net.SocketTimeoutException
-                val message = if (e is OnDeviceStop) e.message.orEmpty() else NetErrors.describe(e) + (if (serverSide) c.llm.status.explain(model)?.let { "\n\n$it" }.orEmpty() else "")
+                // The whole server is gone (AP-158): that explains more than „Connection reset“.
+                val outage = if (e !is OnDeviceStop && c.llm.toUniServer(model) && OutageWatch.serverTrouble(e)) c.outages.explain() else null
+                val message = if (e is OnDeviceStop) e.message.orEmpty() else outage?.let { it + "\n\n" + tr("Modelle auf diesem Gerät funktionieren weiter.") } ?: NetErrors.describe(e) + (if (serverSide) c.llm.status.explain(model)?.let { "\n\n$it" }.orEmpty() else "")
                 host.update { cv ->
                     if (partial == null || partial.content.isBlank()) {
                         cv.updateMessage(placeholder.id) { it.copy(content = message, reasoning = null, toolCalls = emptyList(), error = true) }
