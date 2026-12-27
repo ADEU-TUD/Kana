@@ -240,6 +240,8 @@ fun AppRoot(c: AppContainer, openChat: MutableStateFlow<String?>, openRoute: Mut
     if (crash == null) RecoveryPrompt(c, onOpen = { r -> nav.navigate(r) })
     // A new version: asks at the start whether to install it (see Updates).
     if (crash == null) UpdatePrompt(c)
+    // The Uni-Server is not reachable or only through the VPN: says why and until when (AP-158).
+    if (crash == null) OutagePrompt(c)
     // The recognition model of the pseudonymization, offered once (AP-67).
     if (crash == null) PiiModelPrompt(c)
     // AP-71: the command model for Kana and Strg+K is offered in Kana's panel (APD-25: no dialog in the middle of a wish).

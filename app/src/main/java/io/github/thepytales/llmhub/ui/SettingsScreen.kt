@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.thepytales.llmhub.AppContainer
+import io.github.thepytales.llmhub.net.OutageWatch
 import io.github.thepytales.llmhub.data.SecureStorage
 import io.github.thepytales.llmhub.agent.AgentRunner
 import io.github.thepytales.llmhub.audio.VoiceOption
@@ -173,7 +174,7 @@ private fun ApiSection(c: AppContainer) {
                             c.models.refresh()
                             tr("✓ Verbunden – {0} Modelle verfügbar", ids.size)
                         } catch (e: Exception) {
-                            "✗ ${e.message}"
+                            "✗ " + ((if (OutageWatch.serverTrouble(e)) c.outages.explain() else null) ?: e.message)
                         }
                         testing = false
                     }
@@ -183,6 +184,7 @@ private fun ApiSection(c: AppContainer) {
         }
         status?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         TextButton(onClick = { uri.openUri("https://llm.scads.ai/status/") }) { Text(tr("Statusseite öffnen")) }
+        OutageSettings(c)
     }
     ApiProvidersSection(c)
 }

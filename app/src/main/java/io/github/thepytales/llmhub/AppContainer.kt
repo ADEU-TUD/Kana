@@ -247,6 +247,14 @@ class AppContainer(context: Context) {
     /** Rückfall, wenn der Uni-Server wegfällt (AP-112). */
     val uniWatch = io.github.thepytales.llmhub.data.UniWatch(File(files, "uni_watch.json"))
 
+    /** Störungen des Uni-Servers (AP-158): asks only while the server is used at all. */
+    val outages = io.github.thepytales.llmhub.net.OutageWatch(
+        io.github.thepytales.llmhub.net.OutageWatch.prefs(appContext),
+        baseUrl = { settings.current.baseUrl },
+        active = { settings.current.apiKey.isNotBlank() && !io.github.thepytales.llmhub.data.Places.allLocal(this) },
+        fetch = io.github.thepytales.llmhub.net.OutageWatch.fetcher(llm.http),
+    )
+
     init {
         // Wo Kana arbeitet (AP-112): requests of an area that must stay on this device go to the model here.
         llm.placeRoute = { area, model, images -> io.github.thepytales.llmhub.data.Places.route(this, area, model, images) }

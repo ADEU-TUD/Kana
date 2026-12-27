@@ -134,6 +134,7 @@ Absatz eingefügt	Paragraph inserted
 Absätze verbunden	Paragraphs joined
 Absätze verschoben	Paragraphs moved
 Alle Einstellungen der App.	All settings of the app.
+Alle Modelle gestört	All models disrupted
 Alle Prüfungen zurücksetzen?	Reset all checks?
 Alle Schritte passen – diese Pakete sind auf diesem Gerät geprüft.	All steps fit – these packages are checked on this device.
 Alle abhaken	Tick all
@@ -147,6 +148,7 @@ Anderen Schlüssel	Another key
 Anhören	Listen
 Anonymisierung im Video „{0}“: {1} Gesicht(er) vor dem Export verpixelt.	Anonymisation in the video “{0}”: {1} face(s) pixelated before the export.
 Anordnen	Arrange
+Antwortet der Uni-Server nicht oder nur über VPN, zeigt Kana ein Fenster mit Grund und Dauer. Dafür liest die App öffentliche Statusseiten der TU Dresden – ohne API-Key und ohne Inhalte.	If the university server does not answer, or only through the VPN, Kana shows a window with the reason and how long it lasts. For this the app reads public status pages of TU Dresden – without the API key and without any contents.
 Auf den Server legen …	Put it on the server …
 Auf diesem Gerät ist noch kein Sprachmodell installiert (Einstellungen › Modelle auf diesem Gerät). Bis dahin laufen freie Anfragen über den Server bzw. gar nicht („Nur lokal“).	No language model is installed on this device yet (Settings › Models on this device). Until then free requests run on the server, or not at all (“Local only”).
 Auf diesem PC ist kein Sprachmodell installiert, und mit {0} GB Arbeitsspeicher wäre ein brauchbares Modell für Shell-Befehle zu langsam. Der TU-Server ist hier die bessere Wahl.	No language model is installed on this PC, and with {0} GB of memory a usable model for shell commands would be too slow. The TU server is the better choice here.
@@ -156,13 +158,16 @@ Auftrag fürs Postfach (auf diesem Gerät)	Task for the mailbox (on this device)
 Aus Korrekturen lernen	Learn from corrections
 Ausgabe ausblenden	Hide output
 Ausgabe zeigen	Show output
+Automatisch geprüft – der Betriebsstatus der TU Dresden nennt dazu gerade nichts.	Checked automatically – the service status of TU Dresden says nothing about it right now.
 Bedenke:	Keep in mind:
 Befehle und kurze Aufgaben auf diesem Gerät, alles Anspruchsvolle über den Uni-Server (Chat: DeepSeek V4.1 Flash, Kana: GLM-5.3 Flash).	Commands and short tasks on this device, everything demanding on the university server (chat: DeepSeek V4.1 Flash, Kana: GLM-5.3 Flash).
 Beheben	Fix
+Bei Störungen Bescheid geben	Tell me about disruptions
 Beim letzten Mal blieb etwas ungespeichert – etwa weil Kana abgestürzt ist oder geschlossen wurde.	Something was left unsaved last time – for example because Kana crashed or was closed.
 Bereich, Einstellung, Chat – oder sag, was du tun willst …	Area, setting, chat – or say what you want to do …
 Bericht mit Bildern als ZIP …	Report with pictures as ZIP …
 Bericht über Problem melden	Send report via Report a problem
+Betriebsstatus öffnen	Open service status
 Bild anhängen …	Attach picture …
 Bild-in-Bild eingefügt	Picture-in-picture inserted
 Bild-in-Bild gelöscht	Picture-in-picture deleted
@@ -201,6 +206,10 @@ Dein PC ist stark genug: {0} Dann verlässt nichts den PC, auch keine Logs.	Your
 Dein Schlüssel liegt jetzt auf dem Server.	Your key is now on the server.
 Der Ordner wird mit allem darin gelöscht ({0} Einträge) – auf dem Server gibt es keinen Papierkorb.	The folder is deleted with everything in it ({0} entries) – there is no recycle bin on the server.
 Der Schlüssel ist mit einer Passphrase geschützt – zum Lesen des öffentlichen Teils eingeben:	The key is protected with a passphrase – enter it to read the public part:
+Der Uni-Server antwortet gerade nicht. Das Internet funktioniert – es liegt also wahrscheinlich nicht an deinem Gerät.	The university server is not answering right now. The Internet works – so it is probably not your device.
+Der Uni-Server ist gerade abgeschaltet oder in Wartung.	The university server is switched off or under maintenance right now.
+Der Uni-Server ist gerade nur im Campusnetz der TU Dresden oder mit eduVPN erreichbar.	The university server can only be reached from the TU Dresden campus network or with eduVPN right now.
+Der Uni-Server ist wieder erreichbar.	The university server can be reached again.
 Die Datei wird auf dem Server gelöscht – dort gibt es keinen Papierkorb.	The file is deleted on the server – there is no recycle bin there.
 Die Dateien des Servers sind nicht erreichbar (SFTP ist dort vielleicht aus).	The files of the server cannot be reached (SFTP may be switched off there).
 Die Daten bleiben an der TU Dresden – kein externer Anbieter.	The data stays at TU Dresden – no external provider.
@@ -211,6 +220,7 @@ Die ZIP-Datei konnte nicht gespeichert werden.	The ZIP file could not be saved.
 Die Änderungen sind noch nicht auf dem Server gespeichert.	The changes are not saved on the server yet.
 Diese Vorlagen könnten passen:	These templates might fit:
 Diese Zeile wird in jede Sitzung eingetippt und sofort ausgeführt ({0}):	This line is typed into each session and run at once ({0}):
+eduVPN einrichten	Set up eduVPN
 Effekt bei Clip {0}	Effect on clip {0}
 Eigene Namen, einer je Zeile (z. B. die Teilnehmerliste)	Names of your own, one per line (e.g. the list of participants)
 Ein Klick geht zurück bis direkt nach diesem Schritt; Wiederholen (Strg+Y) holt die Schritte danach zurück.	A click goes back to right after this step; Redo (Ctrl+Y) brings the later steps back.
@@ -227,6 +237,7 @@ Einstellungen geändert	Settings changed
 Elemente	Elements
 Empfehlung für diesen PC: {0}	Recommendation for this PC: {0}
 Ergebnisse, Notizen und Bildschirmfotos dieses Geräts werden gelöscht; alle Schritte sind wieder offen.	Results, notes and screenshots of this device are deleted; all steps are open again.
+Erneut prüfen	Check again
 Ersetzt: „{0}“ durch „{1}“	Replaced “{0}” with “{1}”
 Erst ein Modell laden (Einstellungen › Lokale Modelle), sonst gibt es keine Vorschläge.	Load a model first (Settings › Local models), otherwise there are no proposals.
 Etwas anderes	Something else
@@ -248,6 +259,7 @@ Gesichter in {0} Clip(s), die nicht verpixelt sind	Faces in {0} clip(s) that are
 Gesichter und Namen schützen, bevor das Video die Uni verlässt. Alles läuft auf diesem Computer.	Protect faces and names before the video leaves the university. Everything runs on this computer.
 Gruppieren	Group
 Hingehen	Go there
+Hinweis zum Uni-Server	Notice about the university server
 Horizontal zentrieren	Center horizontally
 Im Ton habe ich keine Namen gefunden.	I found no names in the sound.
 In den Hintergrund	Send to back
@@ -257,6 +269,7 @@ Kein Clip hat ein Transkript – erst in der Transkript-Leiste transkribieren od
 Kein Clip hat ein Transkript – erst transkribieren, dann finde ich die Namen.	No clip has a transcript – transcribe first, then I will find the names.
 Keine Gesichter und Namen gefunden, die noch offen sind.	No open faces or names found.
 Keine Namen gefunden.	No names found.
+Laut Statusseite des Uni-Servers sind gerade alle Modelle gestört.	According to the status page of the university server, all models are disrupted right now.
 Lautstärke von Clip {0}	Volume of clip {0}
 Leerraum geändert	Spacing changed
 Leerzeichen eingefügt	Space inserted
@@ -272,6 +285,8 @@ Marker gelöscht	Marker deleted
 Marker gesetzt	Marker set
 Marker verschoben	Marker moved
 Medien geändert	Media changed
+Modelle auf diesem Gerät funktionieren weiter.	Models on this device keep working.
+Modelle auf diesem Gerät funktionieren weiter. Kana meldet sich, sobald der Uni-Server wieder erreichbar ist.	Models on this device keep working. Kana lets you know as soon as the university server can be reached again.
 Namen im Ton ({0}) …	Names in the sound ({0}) …
 Namen im Ton im Video „{0}“: {1} Stelle(n) gefunden.	Names in the sound of the video “{0}”: {1} place(s) found.
 Namen im Ton im Video „{0}“: {1} Stelle(n) {2} (Kana).	Names in the sound of the video “{0}”: {1} place(s) {2} (Kana).
@@ -295,6 +310,8 @@ Piepen	Beep
 Prüfe Gesichter, Namen im Ton und in Untertiteln …	Checking faces, names in the sound and in subtitles …
 Prüfung beginnen	Start checking
 Prüfungen am Gerät	Checks on the device
+Quelle: Betriebsstatus der TU Dresden (automatisch abgerufen)	Source: service status of TU Dresden (fetched automatically)
+Quelle: Wartungsseite des Uni-Servers (automatisch abgerufen)	Source: maintenance page of the university server (fetched automatically)
 Rechts ausrichten	Align right
 Rechts die Eigenschaften dessen, was gewählt ist.	On the right the properties of what is selected.
 Schützt {0} Stelle(n) mit Namen im Ton …	Protecting {0} place(s) with names in the sound …
@@ -326,6 +343,9 @@ Ton und Musik	Sound and music
 Trotzdem exportieren	Export anyway
 Umbenannt in „{0}“	Renamed to “{0}”
 Ungespeicherte Arbeit wiederherstellen?	Restore unsaved work?
+Uni-Server antwortet nicht	University server is not answering
+Uni-Server nur mit VPN erreichbar	University server only reachable with VPN
+Uni-Server vorübergehend nicht erreichbar	University server temporarily unavailable
 Unten ausrichten	Align bottom
 Unten die Frage an beide Modelle eingeben.	Type the question for both models at the bottom.
 Untertitel eingefügt	Subtitle inserted
@@ -334,8 +354,11 @@ Untertitel geändert	Subtitle changed
 Verlauf	History
 Verlauf der Schritte	History of steps
 Verlauf der Schritte …	History of steps …
+Verstanden	Got it
 Vertikal zentrieren	Center vertically
 Video „{0}“ trotz offener Datenschutz-Punkte exportiert: {1}	Video “{0}” exported despite open privacy points: {1}
+Voraussichtlich wieder ohne VPN ab {0}.	Expected to work without VPN again from {0}.
+Voraussichtlich wieder verfügbar ab {0}.	Expected to be available again from {0}.
 Vorführen ab hier	Present from here
 Vorher: {0}	Before: {0}
 Vorschau wird vorbereitet ({0})	Preparing preview ({0})

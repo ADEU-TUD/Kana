@@ -140,7 +140,7 @@ quellen: data/ChatFilter.kt net/LlmClient.kt ui/AiUseNoteUi.kt ui/Notices.kt ui/
 tests: Chat*Test MarkdownHidingTest ModesAndQuestionsTest GamesAndAiNoteTest HoverLookTest
 
 [oberflaeche] Einstellungen, Seitenleiste, Fenster, Updates, Verbindungen und die übrigen Bildschirme
-quellen: ui/Settings*.kt ui/*Settings.kt ui/AppDrawer.kt ui/Welcome.kt ui/HelpScreen.kt ui/UpdatePrompt.kt update/**
+quellen: ui/Settings*.kt ui/*Settings.kt ui/AppDrawer.kt ui/Welcome.kt ui/HelpScreen.kt ui/UpdatePrompt.kt ui/OutagePrompt.kt update/**
 quellen: desktop/** ui/ExtraWindows.kt ui/PanelResizer.kt ui/CtrlWheel.kt ui/NavRules.kt ui/WindowHooks.kt
 quellen: ui/BrowserPanel.kt ui/ShellRequests.kt ui/Chips.kt ui/UsageScreen.kt data/UsageStore.kt data/Accounts.kt
 quellen: net/** data/McpServers.kt ui/RepoPicker.kt data/UniWatch.kt ui/ErrorHelp.kt tasks/** ui/TasksScreen.kt
@@ -151,6 +151,6 @@ quellen: data/DeviceChecks.kt ui/DeviceChecksSection.kt ui/ScreenCapture.kt /app
 quellen: ui/StepHistory.kt ui/RecoveryPrompt.kt ui/Motion.kt ui/MotionPlatform.kt
 quellen: /desktop/src/main/resources/lizenzen/** /desktop/src/main/resources/icon.png /desktop/src/main/resources/tray.png
 tests: AccountsTest UpdatesTest ExtensionsTest ExtraWindowsTest ZoomTest PanelResizerTest MacClickFixTest AppShortcutsTest
-tests: NewToolsLookTest Round2EndLookTest BrowserLiveTest ConnectionsTest ServerStatusTest ProposalTest GamesAndAiNoteTest
+tests: NewToolsLookTest Round2EndLookTest BrowserLiveTest ConnectionsTest ServerStatusTest OutageWatchTest ProposalTest GamesAndAiNoteTest
 tests: ChatFoldersTest LoraHelpTest BedienungReviewTest HoverLookTest LoraPanelLookTest ToolsAndDrawerTest
 tests: DeviceChecksTest NothingLostTest MotionTest KernaufgabenTest
