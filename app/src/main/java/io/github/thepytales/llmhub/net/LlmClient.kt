@@ -149,6 +149,8 @@ class LlmClient(private val settings: SettingsStore, private val usage: UsageSto
     var placeCheck: ((Area) -> Unit)? = null
     /** Rückfall (AP-112): how requests to the main provider end, to notice when the Uni-Server is gone for good. */
     var uniWatch: io.github.thepytales.llmhub.data.UniWatch? = null
+    /** The main provider answered a request (AP-158: a disruption still shown is over). */
+    var uniAnswered: (() -> Unit)? = null
 
     /** The area of the running request: set by its caller, else the chat. */
     private suspend fun area(default: Area = Area.CHAT): Area = coroutineContext[PlaceScope]?.area ?: default
@@ -163,7 +165,7 @@ class LlmClient(private val settings: SettingsStore, private val usage: UsageSto
         if (!toUniServer(model)) return
         if (settings.current.apiKey.isBlank()) return
         when {
-            error == null -> w.ok()
+            error == null -> { w.ok(); uniAnswered?.invoke() }
             (error as? ApiException)?.code in setOf(401, 403) -> w.failed(refused = true)
             io.github.thepytales.llmhub.data.UniWatch.unreachable(error) -> w.failed(refused = false)
         }

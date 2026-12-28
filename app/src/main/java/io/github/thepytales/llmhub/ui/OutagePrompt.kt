@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.VpnKey
@@ -58,6 +59,19 @@ fun OutagePrompt(c: AppContainer) {
     val scope = rememberCoroutineScope()
     popup?.takeUnless { asking }?.let { o ->
         OutageDialog(o, checking, onCheck = { scope.launch { c.outages.check() } }, onClose = c.outages::read)
+    }
+}
+
+/** The sign of a disruption in the top bar of the chat: red while the server is gone or its models are, an „i“ for a mere notice. */
+@Composable
+internal fun OutageButton(o: Outage, onClick: () -> Unit) {
+    val notice = o.kind == Kind.ANNOUNCED
+    IconButton(onClick = onClick) {
+        Icon(
+            if (notice) Icons.Outlined.Info else Icons.Filled.Error,
+            contentDescription = tr("{0} – Meldung ansehen", title(o)),
+            tint = if (notice) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+        )
     }
 }
 
@@ -141,7 +155,26 @@ internal fun OutageCard(c: AppContainer) {
 @Composable
 internal fun OutageSettings(c: AppContainer) {
     var auto by remember { mutableStateOf(c.outages.auto) }
+    val scope = rememberCoroutineScope()
+    val checked by c.outages.checked.collectAsState()
+    val checking by c.outages.checking.collectAsState()
+    val outage by c.outages.outage.collectAsState()
     OutageCard(c)
+    checked?.let { s ->
+        val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.GERMANY).format(java.util.Date(s.at))
+        val works = s.result == OutageWatch.Result.WORKS && outage?.kind != Kind.MODELS_DOWN
+        Text(
+            when (s.result) {
+                OutageWatch.Result.WORKS -> tr("Uni-Server antwortet (zuletzt geprüft um {0} Uhr).", time)
+                OutageWatch.Result.GONE -> tr("Uni-Server nicht erreichbar (zuletzt geprüft um {0} Uhr).", time)
+                OutageWatch.Result.OFFLINE -> tr("Keine Internetverbindung (zuletzt geprüft um {0} Uhr).", time)
+                OutageWatch.Result.UNUSED -> tr("Wird nicht geprüft: Der Uni-Server ist gerade nicht in Benutzung.")
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = if (works) LocalChatLook.current.success else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    TextButton(enabled = !checking, onClick = { scope.launch { c.outages.check() } }) { Text(if (checking) tr("Wird geprüft …") else tr("Jetzt auf Störungen prüfen")) }
     ToggleRow(
         tr("Bei Störungen Bescheid geben"),
         tr("Antwortet der Uni-Server nicht oder nur über VPN, zeigt Kana ein Fenster mit Grund und Dauer. Dafür liest die App öffentliche Statusseiten der TU Dresden – ohne API-Key und ohne Inhalte."),

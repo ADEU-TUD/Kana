@@ -265,9 +265,11 @@ Im Ton habe ich keine Namen gefunden.	I found no names in the sound.
 In den Hintergrund	Send to back
 In den Vordergrund	Bring to front
 In/Out gesetzt	In/Out set
+Jetzt auf Störungen prüfen	Check for disruptions now
 Kein Clip hat ein Transkript – erst in der Transkript-Leiste transkribieren oder zuordnen.	No clip has a transcript – transcribe or assign one in the transcript panel first.
 Kein Clip hat ein Transkript – erst transkribieren, dann finde ich die Namen.	No clip has a transcript – transcribe first, then I will find the names.
 Keine Gesichter und Namen gefunden, die noch offen sind.	No open faces or names found.
+Keine Internetverbindung (zuletzt geprüft um {0} Uhr).	No Internet connection (last checked at {0}).
 Keine Namen gefunden.	No names found.
 Laut Statusseite des Uni-Servers sind gerade alle Modelle gestört.	According to the status page of the university server, all models are disrupted right now.
 Lautstärke von Clip {0}	Volume of clip {0}
@@ -343,7 +345,9 @@ Ton und Musik	Sound and music
 Trotzdem exportieren	Export anyway
 Umbenannt in „{0}“	Renamed to “{0}”
 Ungespeicherte Arbeit wiederherstellen?	Restore unsaved work?
+Uni-Server antwortet (zuletzt geprüft um {0} Uhr).	University server answers (last checked at {0}).
 Uni-Server antwortet nicht	University server is not answering
+Uni-Server nicht erreichbar (zuletzt geprüft um {0} Uhr).	University server not reachable (last checked at {0}).
 Uni-Server nur mit VPN erreichbar	University server only reachable with VPN
 Uni-Server vorübergehend nicht erreichbar	University server temporarily unavailable
 Unten ausrichten	Align bottom
@@ -366,6 +370,7 @@ Was in den letzten Paketen neu ist, wird hier Schritt für Schritt am Gerät gep
 Weiter prüfen	Continue checking
 Wie vor dem ersten Schritt	As before the first step
 Wieder offen	Open again
+Wird nicht geprüft: Der Uni-Server ist gerade nicht in Benutzung.	Not checked: the university server is not in use right now.
 Zeile eingefügt	Row inserted
 Zeile gelöscht	Row deleted
 Zelle {0} geleert	Cell {0} cleared
@@ -6049,6 +6054,7 @@ zugeklappt	folded
 {0} Änderungen offen · alle annehmen	{0} changes open · accept all
 {0} Überschriften mit Formatvorlage (Navigation möglich).	{0} headings with styles (navigation possible).
 {0} Überschriften, {1} Absätze, {2} Listenpunkte, {3} Abbildungen, {4} Teile als Dekoration.	{0} headings, {1} paragraphs, {2} list items, {3} figures, {4} parts as decoration.
+{0} – Meldung ansehen	{0} – view message
 {0} – neuer Versuch in {1} s.	{0} – trying again in {1} s.
 {0} – Rückmeldungen.zip	{0} – feedback.zip
 {0} – {1} s gewartet	{0} – waited {1} s

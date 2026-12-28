@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -49,12 +51,34 @@ class OutageWatch(
     private val baseUrl: () -> String,
     /** Whether the server is used at all (a key is there, not „Alles auf diesem Gerät“); otherwise nothing is asked. */
     private val active: () -> Boolean,
-    private val confirmMs: Long = 5_000L,
+    private val pace: Pace = Pace(),
     private val now: () -> Long = System::currentTimeMillis,
     /** GET of a public page; null if nothing answered. */
     private val fetch: (String) -> Page?,
 ) {
     data class Page(val code: Int, val body: String)
+
+    /** How often is asked (ms). [offline]: nothing answered – the Wi-Fi is often back in a moment. */
+    data class Pace(
+        val start: Long = 4_000L,
+        val normal: Long = 30 * 60_000L,
+        val outage: Long = 5 * 60_000L,
+        val offline: Long = 2 * 60_000L,
+        val confirm: Long = 5_000L,
+    )
+
+    enum class Result {
+        /** The Uni-Server answered. */
+        WORKS,
+        /** It did not, but the Internet works. */
+        GONE,
+        /** Nothing answered at all: this device is offline. */
+        OFFLINE,
+        /** Not asked: no key, another provider or „Alles auf diesem Gerät“. */
+        UNUSED,
+    }
+
+    data class Checked(val at: Long, val result: Result)
 
     /** What is remembered on this device: whether to watch and which messages were already read. */
     interface Store {
@@ -107,7 +131,7 @@ class OutageWatch(
     val outage: StateFlow<Outage?> = _outage.asStateFlow()
 
     private val _popup = MutableStateFlow<Outage?>(null)
-    /** The disruption to show as a popup: not read yet. */
+    /** The disruption to show as a popup: not read yet, or opened again with the symbol in the chat. */
     val popup: StateFlow<Outage?> = _popup.asStateFlow()
 
     private val _checking = MutableStateFlow(false)
@@ -115,7 +139,11 @@ class OutageWatch(
 
     private val lock = Mutex()
     private var job: Job? = null
-    @Volatile private var checkedAt = 0L
+    private val wake = Channel<Unit>(Channel.CONFLATED)
+
+    private val _checked = MutableStateFlow<Checked?>(null)
+    /** When was asked last and what came out (Einstellungen › API-Zugang). */
+    val checked: StateFlow<Checked?> = _checked.asStateFlow()
 
     var auto: Boolean
         get() = store.auto
@@ -124,12 +152,12 @@ class OutageWatch(
             if (!value) _popup.value = null
         }
 
-    /** Watches while the app runs: shortly after the start, then every half hour, more often during a disruption. */
+    /** Watches while the app runs: shortly after the start, then every half hour, more often during a disruption or offline. */
     fun start(onBack: () -> Unit) {
         this.onBack = onBack
         if (job != null) return
         job = CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            delay(START_MS)
+            delay(pace.start)
             while (true) {
                 if (auto) {
                     try {
@@ -140,7 +168,12 @@ class OutageWatch(
                         ErrorLog.record("Störungen prüfen", e)
                     }
                 }
-                delay(if (_outage.value?.kind?.serverGone == true) PERIOD_OUTAGE_MS else PERIOD_MS)
+                val wait = when {
+                    _outage.value?.kind?.serverGone == true -> pace.outage
+                    _checked.value?.result == Result.WORKS || !auto -> pace.normal
+                    else -> pace.offline // offline, or no key yet (then nothing is asked)
+                }
+                withTimeoutOrNull(wait) { wake.receive() }
             }
         }
     }
@@ -148,8 +181,15 @@ class OutageWatch(
     /** Called when the server answers again after a disruption. */
     @Volatile private var onBack: (() -> Unit)? = null
 
-    /** The last check got an answer from the server. */
-    @Volatile private var reached = false
+    /** A request to the Uni-Server was answered: a disruption still shown is over (e.g. the VPN is on now) – look at once. */
+    fun answered() {
+        if (_outage.value?.kind?.serverGone == true) wake.trySend(Unit)
+    }
+
+    /** Tests: a disruption without asking anyone. */
+    internal fun pretend(o: Outage?) {
+        _outage.value = o
+    }
 
     /** „Verstanden“: this message does not pop up again. */
     fun read() {
@@ -158,7 +198,7 @@ class OutageWatch(
         _popup.value = null
     }
 
-    /** Shows the popup of the current disruption again (Modelle › Details). */
+    /** Shows the popup of the current disruption again (symbol in the chat, Modelle › Details). */
     fun show() {
         _popup.value = _outage.value
     }
@@ -171,14 +211,19 @@ class OutageWatch(
         lock.withLock {
             _checking.value = true
             try {
-                val gone = _outage.value?.kind?.serverGone == true
-                val found = look(failed)
+                val before = _outage.value
+                val gone = before?.kind?.serverGone == true
+                val (result, seen) = look(failed)
+                val reached = result == Result.WORKS
+                // Offline says nothing about the server: a known disruption stays.
+                val found = if (result == Result.OFFLINE) before else seen
                 _outage.value = found
-                checkedAt = now()
+                _checked.value = Checked(now(), result)
                 // A disruption without a text of its own has no other mark: once it is over, the next one is new.
                 if (reached && found?.kind?.serverGone != true) forget(Kind.UNREACHABLE)
                 if (reached && found?.kind != Kind.MODELS_DOWN) forget(Kind.MODELS_DOWN)
-                _popup.value = found?.takeIf { auto && it.key !in store.read }
+                // An open window stays open (also one opened again), with what is known now.
+                _popup.value = found?.takeIf { _popup.value != null || auto && it.key !in store.read }
                 if (gone && reached && found?.kind?.serverGone != true) onBack?.invoke()
                 found
             } finally {
@@ -194,15 +239,16 @@ class OutageWatch(
 
     /** Why a request to the Uni-Server failed, in plain words; null if the server works or this device is offline. */
     suspend fun explain(): String? {
-        val o = _outage.value?.takeIf { it.kind.serverGone && now() - checkedAt < FRESH_MS } ?: check(failed = true)
-        return o?.takeIf { it.kind.serverGone }?.sentence
+        val last = _checked.value
+        val fresh = last != null && last.result == Result.GONE && now() - last.at < FRESH_MS
+        val o = if (fresh) _outage.value else check(failed = true)
+        return o?.takeIf { it.kind.serverGone && _checked.value?.result == Result.GONE }?.sentence
     }
 
-    private suspend fun look(failed: Boolean): Outage? {
-        reached = false
-        if (!active()) return null
-        val host = runCatching { URI(baseUrl()).host }.getOrNull()?.lowercase() ?: return null
-        if (host != "scads.ai" && !host.endsWith(".scads.ai")) return null
+    private suspend fun look(failed: Boolean): Pair<Result, Outage?> {
+        if (!active()) return Result.UNUSED to null
+        val host = runCatching { URI(baseUrl()).host }.getOrNull()?.lowercase() ?: return Result.UNUSED to null
+        if (host != "scads.ai" && !host.endsWith(".scads.ai")) return Result.UNUSED to null
 
         var answer = ask(host)
         if (!answer.works) {
@@ -213,23 +259,22 @@ class OutageWatch(
                 page != null -> {
                     val vpn = listOfNotNull(page.first, page.second).any { it.text.contains("VPN", ignoreCase = true) }
                     val about = board?.let { current(it, if (vpn) setOf(LLM, VPN) else setOf(LLM)) }.orEmpty()
-                    return Outage(if (vpn) Kind.VPN_ONLY else Kind.MAINTENANCE, page.first, page.second, about)
+                    return Result.GONE to Outage(if (vpn) Kind.VPN_ONLY else Kind.MAINTENANCE, page.first, page.second, about)
                 }
-                board == null -> return null // nothing answers at all: this device is offline
+                board == null -> return Result.OFFLINE to null // nothing answers at all: this device is offline
                 else -> {
                     if (!failed) {
                         // Once more before alarming anyone: a short gap (Wi-Fi just connected) is no disruption.
-                        delay(confirmMs)
+                        delay(pace.confirm)
                         answer = ask(host)
                     }
-                    if (!answer.works) return Outage(Kind.UNREACHABLE, issues = current(board, setOf(LLM, VPN, NETWORK)))
+                    if (!answer.works) return Result.GONE to Outage(Kind.UNREACHABLE, issues = current(board, setOf(LLM, VPN, NETWORK)))
                 }
             }
         }
-        reached = true
-        if (answer.allDown) return Outage(Kind.MODELS_DOWN)
+        if (answer.allDown) return Result.WORKS to Outage(Kind.MODELS_DOWN)
         val issues = board()?.let { relevant(it, setOf(LLM)) }.orEmpty()
-        return if (issues.isEmpty()) null else Outage(Kind.ANNOUNCED, issues = issues)
+        return Result.WORKS to if (issues.isEmpty()) null else Outage(Kind.ANNOUNCED, issues = issues)
     }
 
     private class Answer(val works: Boolean, val allDown: Boolean, val maintenance: Pair<Words?, Words?>?)
@@ -278,9 +323,6 @@ class OutageWatch(
         const val MAINTENANCE = "Der Uni-Server ist gerade abgeschaltet oder in Wartung."
         const val UNREACHABLE = "Der Uni-Server antwortet gerade nicht. Das Internet funktioniert – es liegt also wahrscheinlich nicht an deinem Gerät."
 
-        private const val START_MS = 4_000L
-        private const val PERIOD_MS = 30 * 60_000L
-        private const val PERIOD_OUTAGE_MS = 10 * 60_000L
         private const val FRESH_MS = 2 * 60_000L
         private const val AHEAD_MS = 14 * 24 * 3_600_000L
         private const val MAX_TEXT = 700

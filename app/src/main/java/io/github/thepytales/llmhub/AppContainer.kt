@@ -264,6 +264,7 @@ class AppContainer(context: Context) {
             }
         }
         llm.uniWatch = uniWatch
+        llm.uniAnswered = { outages.answered() }
         io.github.thepytales.llmhub.update.Updates.onInternet = { uniWatch.internet() }
         privacy.model = { text -> piiModel.find(text) }
         privacy.onUse = { piiModel.offerIfNeeded() }
