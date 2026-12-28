@@ -125,6 +125,9 @@ bei einem Ausfall die Wartungsseite des ZIH (Port 80; unter HTTPS bricht die Ver
 Dresden (cState mit `index.json`/`index.xml`). Fünf Fälle: nur mit VPN, Wartung, antwortet nicht (Internet geht), alle Modelle
 gestört, angekündigte Meldung. Pop-up einmal je Meldung (`ui/OutagePrompt.kt`), danach Karte unter *Modelle* und
 *Einstellungen › API-Zugang*, Klartext im Chat (`uni-server-stoerung` in `ErrorHelp`), Banner, wenn der Server wieder da ist.
+**Nachtrag 28.12.2026 (Wunsch Hauptnutzer):** rotes Ausrufezeichen oben im Chat, solange eine Störung dauert – öffnet die
+Meldung wieder; ohne Störung kein Symbol. Abfrage robuster: ohne Netz nach zwei Minuten erneut, bei Störung alle fünf, sofort
+nach einer erfolgreichen Anfrage; kurz offline löscht eine bekannte Störung nicht.
 **Grenze:** Die Weihnachtsschließung stand nicht im Betriebsstatus, nur auf der Wartungsseite; ändert das ZIH deren Aufbau,
 meldet die App nur noch „antwortet nicht“ ohne Datum. Android erlaubt dafür Port 80 nur zu `llm.scads.ai`
 (`network_security_config.xml`). Test: `OutageWatchTest` (echte Wartungsseite, `LIVE_WEB=1` liest die echten Seiten).

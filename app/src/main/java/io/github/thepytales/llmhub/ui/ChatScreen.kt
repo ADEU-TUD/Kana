@@ -403,6 +403,7 @@ fun ChatScreen(
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val sideBySide = maxWidth >= 1000.dp
     val narrow = maxWidth < 640.dp
+    val outage by c.outages.outage.collectAsStateWithLifecycle()
     DisposableEffect(sideBySide, current.id) {
         val host: ((String) -> Boolean)? = if (sideBySide) ({ id -> docPanel = id; true }) else null
         DocsHandoff.sidePanel = host
@@ -449,9 +450,11 @@ fun ChatScreen(
                     }
                 },
                 actions = {
+                    // Störung des Uni-Servers (AP-158): only while there is one; opens its message again.
+                    outage?.let { OutageButton(it, c.outages::show) }
                     // Kana, the helper (Strg+L): her panel with suggestions for this chat – „Frag Kana“ with her face; only the
                     // face on narrow windows with a chat title.
-                    LoraTopBarButton(c, current.folderId, compact = hasMessages && narrow)
+                    LoraTopBarButton(c, current.folderId, compact = narrow && (hasMessages || outage != null))
                     if (!hasMessages) {
                         // Temporary chat: nothing is saved (like the incognito mode of other apps).
                         IconButton(onClick = {

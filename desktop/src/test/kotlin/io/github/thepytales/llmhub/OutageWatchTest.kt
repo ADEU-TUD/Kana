@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -46,12 +47,12 @@ class OutageWatchTest {
 
     private class Memory(override var auto: Boolean = true, override var read: List<String> = emptyList()) : OutageWatch.Store
 
-    private val pages = mutableMapOf<String, Page>()
+    private val pages = java.util.concurrent.ConcurrentHashMap<String, Page>()
     private val asked = java.util.Collections.synchronizedList(mutableListOf<String>())
     private var active = true
     private var url = "https://llm.scads.ai/v1"
     private val store = Memory()
-    private fun watch() = OutageWatch(store, { url }, { active }, confirmMs = 1, now = { today }) { u -> asked += u; pages[u] }
+    private fun watch() = OutageWatch(store, { url }, { active }, pace = OutageWatch.Pace(start = 1, normal = 60_000, outage = 20, offline = 20, confirm = 1), now = { today }) { u -> asked += u; pages[u] }
 
     private val state = "https://llm.scads.ai/status/state.json"
     private val models = "https://llm.scads.ai/v1/models"
@@ -201,6 +202,63 @@ class OutageWatchTest {
         assertNull(OutageWatch.maintenance(swapped)!!.first!!.link)
     }
 
+    /** The watching itself: from the start on, by itself, and quickly again while something is wrong. */
+    @Test
+    fun theWatchNoticesTheEndByItself() {
+        val back = java.util.concurrent.atomic.AtomicInteger()
+        fun until(what: String, cond: () -> Boolean) {
+            repeat(300) { if (cond()) return; Thread.sleep(10) }
+            throw AssertionError(what)
+        }
+        val w = watch()
+        w.start { back.incrementAndGet() }
+        // Started without a network: asked again soon instead of after half an hour.
+        until("offline") { w.checked.value?.result == OutageWatch.Result.OFFLINE }
+        assertNull(w.outage.value)
+        pages[index] = board()
+        pages[port80] = closed
+        until("Störung") { w.popup.value?.kind == Kind.VPN_ONLY }
+        w.read()
+        // Offline for a moment: the known disruption stays, nobody says „wieder erreichbar“.
+        pages.clear()
+        until("wieder offline") { w.checked.value?.result == OutageWatch.Result.OFFLINE }
+        assertEquals(Kind.VPN_ONLY, w.outage.value?.kind)
+        assertEquals(0, back.get())
+        pages[state] = Page(200, up)
+        until("wieder da") { back.get() == 1 }
+        assertNull(w.outage.value)
+        assertEquals(OutageWatch.Result.WORKS, w.checked.value?.result)
+    }
+
+    @Test
+    fun anAnswerEndsTheDisruptionAtOnce() {
+        val back = java.util.concurrent.atomic.AtomicInteger()
+        pages[port80] = closed
+        val w = OutageWatch(store, { url }, { true }, OutageWatch.Pace(start = 1, outage = 600_000, confirm = 1), { today }) { u -> pages[u] }
+        w.start { back.incrementAndGet() }
+        repeat(300) { if (w.outage.value == null) Thread.sleep(10) }
+        assertNotNull(w.outage.value)
+        pages[models] = Page(401, "{}")
+        w.answered()
+        repeat(300) { if (back.get() == 0) Thread.sleep(10) }
+        assertEquals(1, back.get())
+        assertNull(w.outage.value)
+    }
+
+    @Test
+    fun aWindowOpenedAgainStaysOpenWhileChecking() = runBlocking {
+        pages[port80] = closed
+        val w = watch()
+        w.check()
+        w.read()
+        w.show()
+        w.check()
+        assertNotNull(w.popup.value, "„Erneut prüfen“ schließt das Fenster nicht")
+        pages[state] = Page(200, up)
+        w.check()
+        assertNull(w.popup.value)
+    }
+
     /** `LIVE_WEB=1 ./gradlew -p desktop test --tests '*OutageWatchTest*'`: what the real pages say right now. */
     @Test
     fun live() = runBlocking {
@@ -233,6 +291,63 @@ class OutageWatchTest {
                 mainClock.advanceTimeBy(300)
                 assertTrue(closedByUser)
             }
+        }
+    }
+
+    private val owner = object : androidx.lifecycle.LifecycleOwner {
+        val registry = androidx.lifecycle.LifecycleRegistry.createUnsafe(this).apply { currentState = androidx.lifecycle.Lifecycle.State.RESUMED }
+        override val lifecycle: androidx.lifecycle.Lifecycle get() = registry
+    }
+
+    /** The whole app with a new chat: the red sign is there only during a disruption and opens the message again. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun theSignInANewChat() {
+        val base = java.nio.file.Files.createTempDirectory("adeu-stoerung").toFile()
+        if (System.getProperty("adeu.data").isNullOrBlank()) System.setProperty("adeu.data", File(base, "daten").absolutePath)
+        val c = AppContainer(android.content.Context(File(base, "files").apply { mkdirs() }, File(base, "cache").apply { mkdirs() }))
+        // A key, but an address where nobody answers: nothing leaves this computer.
+        c.settings.update { AppSettings(apiKey = "sk-test", baseUrl = "http://127.0.0.1:9/v1", loraIntroDone = true, modelsIntroDone = true, loraTours = false, loraHints = false) }
+        pages[port80] = closed
+        val o = runBlocking { watch().check() }!!
+        val sign = "Uni-Server nur mit VPN erreichbar – Meldung ansehen"
+        try {
+            for ((name, width) in listOf("stoerung-symbol" to 1280f, "stoerung-symbol-handy" to 380f)) {
+                c.outages.pretend(null)
+                runSkikoComposeUiTest(Size(width * 2, 760f * 2), Density(2f)) {
+                    mainClock.autoAdvance = false
+                    fun settle() = repeat(12) { Thread.sleep(40); mainClock.advanceTimeBy(300) }
+                    setContent {
+                        androidx.compose.runtime.CompositionLocalProvider(androidx.lifecycle.compose.LocalLifecycleOwner provides owner) {
+                            LlmHubTheme(c.settings.current) {
+                                io.github.thepytales.llmhub.ui.AppRoot(c, io.github.thepytales.llmhub.ui.Navigation.openChat, io.github.thepytales.llmhub.ui.Navigation.openRoute)
+                            }
+                        }
+                    }
+                    settle()
+                    fun shot(n: String) {
+                        File("build/screenshots").mkdirs()
+                        ImageIO.write(onAllNodes(androidx.compose.ui.test.isRoot()).onFirst().captureToImage().toAwtImage(), "png", File("build/screenshots/$n.png"))
+                    }
+                    assertTrue(onAllNodes(hasContentDescription(sign)).fetchSemanticsNodes().isEmpty(), "ohne Störung kein Symbol")
+                    shot("$name-vorher")
+                    c.outages.pretend(o)
+                    settle()
+                    val node = onAllNodes(hasContentDescription(sign)).fetchSemanticsNodes().single().boundsInRoot
+                    assertTrue(node.left >= 0 && node.right <= width * 2, "$node")
+                    shot(name)
+                    onAllNodes(hasContentDescription(sign)).onFirst().performClick()
+                    settle()
+                    assertTrue(onAllNodesWithText("Verstanden").fetchSemanticsNodes().isNotEmpty(), "Meldung öffnet sich")
+                    onAllNodesWithText("Verstanden").onFirst().performClick()
+                    settle()
+                    assertTrue(onAllNodesWithText("Verstanden").fetchSemanticsNodes().isEmpty())
+                    assertTrue(onAllNodes(hasContentDescription(sign)).fetchSemanticsNodes().isNotEmpty(), "Symbol bleibt")
+                }
+            }
+        } finally {
+            c.settings.update { AppSettings() }
+            base.deleteRecursively()
         }
     }
 }
