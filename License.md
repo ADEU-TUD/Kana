@@ -4,19 +4,30 @@ Diese Bedingungen gelten für den Harness „Kana“ (dieses Repository) und fü
 **Kana Namensschutz** (`lora-namensschutz-pytales.*`) und **Kana Befehle** (`lora-befehle-pytales.*`) – bis 1.0.77 „Lora …“; die Dateinamen bleiben. Urheber:
 PyTales / Dominik Töpper.
 
-## 1. Nutzungsrecht
-Die Nutzung dieses Harnesses sowie der bereitgestellten Modelle ist für alle dauerhaft kostenlos.
+**Copyright © 2026 PyTales / Dominik Töpper. Alle Rechte vorbehalten. All rights reserved.**
 
-## 2. Modifikationen und Weiterverbreitung
-Es ist strikt untersagt, den Code oder die Modelle ohne vorherige schriftliche Genehmigung des Urhebers (PyTales / Dominik Töpper) zu modifizieren, zu verändern oder in abgeänderter Form zu verbreiten. 
-Die Weiterverbreitung (Distribution) der originalen oder modifizierten Dateien auf anderen Plattformen, Repositories oder Webseiten ist nicht gestattet. Nutzende müssen auf dieses originale Repository verweisen.
-Für Anfragen bezüglich Modifikationen oder kommerzieller Integrationen kontaktieren Sie bitte: dominik.toepper@tu-dresden.de
+Kana ist **keine Open-Source-Software**. Dass der Quellcode öffentlich einsehbar ist, räumt keine Nutzungsrechte daran ein.
 
-Unberührt bleiben die Rechte, die die Nutzungsbedingungen von GitHub für öffentliche Repositories einräumen (Ansehen und
-Forken innerhalb von GitHub).
+## 1. Alle Rechte vorbehalten
+Alle Rechte am Quellcode, an den Modellen, Texten, Grafiken und an der Dokumentation bleiben beim Urheber. Ohne seine
+vorherige schriftliche Genehmigung ist es insbesondere nicht gestattet, sie ganz oder in Teilen
+
+- zu kopieren, zu verändern, zu übersetzen oder in andere Projekte zu übernehmen,
+- in originaler oder abgeänderter Form weiterzugeben, zu veröffentlichen oder auf anderen Plattformen bereitzustellen,
+- zu verkaufen, unterzulizenzieren oder kommerziell zu verwerten.
+
+Unberührt bleiben gesetzlich zwingende Rechte und die Rechte, die die Nutzungsbedingungen von GitHub für öffentliche
+Repositories einräumen (Ansehen und Forken innerhalb von GitHub).
+
+Anfragen für Genehmigungen: dominik.toepper@tu-dresden.de
+
+## 2. Nutzung der fertigen App
+Die vom Urheber veröffentlichten, fertigen Versionen von Kana und die beiden Modelle dürfen in unveränderter Form
+kostenlos heruntergeladen, installiert und mit Kana benutzt werden. Weitere Rechte sind damit nicht verbunden; ein
+Anspruch auf künftige Versionen oder deren kostenlose Bereitstellung besteht nicht.
 
 ## 3. Bestandteile Dritter
-Die Bedingungen in Abschnitt 2 gelten für die Arbeit von PyTales: den eigenen Code, die eigenen Änderungen und die daraus
+Die Bedingungen in den Abschnitten 1 und 2 gelten für die Arbeit von PyTales: den eigenen Code, die eigenen Änderungen und die daraus
 entstandenen Werke als Ganzes. Bestandteile Dritter bleiben unter ihren eigenen Lizenzen; deren Rechte werden durch diese
 Bedingungen weder eingeschränkt noch erweitert.
 
